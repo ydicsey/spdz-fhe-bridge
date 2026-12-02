@@ -1,4 +1,4 @@
 # SDK declares Pydantic 1.x; Python 3.13.
 numpy==2.3.5
-pydantic==1.10.22
+pydantic==2.14.4
 pytest==9.0.2

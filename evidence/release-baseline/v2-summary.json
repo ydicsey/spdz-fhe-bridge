@@ -1,0 +1,214 @@
+{
+  "status": "PASS",
+  "comparisons": [
+    {
+      "workload": "matvec8",
+      "modes": {
+        "naive": {
+          "pisa": 4520,
+          "n": 3,
+          "compile_seconds": 1.5668077919999632,
+          "execution_ms_median": 158.99,
+          "execution_ms_min": 157.299,
+          "execution_ms_max": 159.518,
+          "wall_seconds_median": 0.9704326080000101,
+          "wall_seconds_min": 0.9694462969998767,
+          "wall_seconds_max": 0.9745525450000514,
+          "mapper_seconds_median": 0.06597783899997012,
+          "mapper_seconds_min": 0.06557657400003336,
+          "mapper_seconds_max": 0.066483382999877
+        },
+        "bsgs": {
+          "pisa": 2660,
+          "n": 3,
+          "compile_seconds": 1.066279588000043,
+          "execution_ms_median": 92.0534,
+          "execution_ms_min": 91.119,
+          "execution_ms_max": 94.0095,
+          "wall_seconds_median": 0.6229484479999883,
+          "wall_seconds_min": 0.6200367930000539,
+          "wall_seconds_max": 0.6253134579999369,
+          "mapper_seconds_median": 0.04029544600007284,
+          "mapper_seconds_min": 0.03960335900001155,
+          "mapper_seconds_max": 0.04069690999995146
+        },
+        "joint": {
+          "pisa": 2414,
+          "n": 3,
+          "compile_seconds": 0.8659692930000347,
+          "execution_ms_median": 81.0841,
+          "execution_ms_min": 81.0177,
+          "execution_ms_max": 82.2777,
+          "wall_seconds_median": 0.6106668840000111,
+          "wall_seconds_min": 0.6082801630000176,
+          "wall_seconds_max": 0.6118155409999417,
+          "mapper_seconds_median": 0.03811001999997643,
+          "mapper_seconds_min": 0.03793526899994504,
+          "mapper_seconds_max": 0.03863726999998107
+        }
+      },
+      "naive_over_joint_pisa": 1.8724109362054682,
+      "naive_over_joint_execution": 1.9608036594104146,
+      "naive_over_joint_modeler_wall": 1.5891358012464163,
+      "bsgs_over_joint_execution": 1.1352829962964377
+    },
+    {
+      "workload": "matvec16",
+      "modes": {
+        "naive": {
+          "pisa": 9672,
+          "n": 3,
+          "compile_seconds": 2.2682659439999497,
+          "execution_ms_median": 393.649,
+          "execution_ms_min": 390.623,
+          "execution_ms_max": 397.718,
+          "wall_seconds_median": 2.0490064890000212,
+          "wall_seconds_min": 2.0356308840000565,
+          "wall_seconds_max": 2.0629607040000337,
+          "mapper_seconds_median": 0.14244678199997907,
+          "mapper_seconds_min": 0.1398564199998873,
+          "mapper_seconds_max": 0.14529802599986397
+        },
+        "bsgs": {
+          "pisa": 4092,
+          "n": 3,
+          "compile_seconds": 1.3163742360000015,
+          "execution_ms_median": 142.184,
+          "execution_ms_min": 137.793,
+          "execution_ms_max": 164.457,
+          "wall_seconds_median": 0.9312884879998364,
+          "wall_seconds_min": 0.9267007009998451,
+          "wall_seconds_max": 0.9529707870001403,
+          "mapper_seconds_median": 0.06183271400004742,
+          "mapper_seconds_min": 0.06155379000006178,
+          "mapper_seconds_max": 0.06313725400013936
+        },
+        "joint": {
+          "pisa": 3846,
+          "n": 3,
+          "compile_seconds": 1.1164038720000917,
+          "execution_ms_median": 130.644,
+          "execution_ms_min": 130.089,
+          "execution_ms_max": 131.026,
+          "wall_seconds_median": 0.9157932089999576,
+          "wall_seconds_min": 0.914938882000115,
+          "wall_seconds_max": 0.918223775999877,
+          "mapper_seconds_median": 0.05956275500011543,
+          "mapper_seconds_min": 0.059398862999842095,
+          "mapper_seconds_max": 0.06004730700010441
+        }
+      },
+      "naive_over_joint_pisa": 2.514820592823713,
+      "naive_over_joint_execution": 3.013142585958789,
+      "naive_over_joint_modeler_wall": 2.237411752853603,
+      "bsgs_over_joint_execution": 1.0883316493677475
+    },
+    {
+      "workload": "sparse8",
+      "modes": {
+        "naive": {
+          "pisa": 3232,
+          "n": 3,
+          "compile_seconds": 1.1162654780000594,
+          "execution_ms_median": 110.509,
+          "execution_ms_min": 109.473,
+          "execution_ms_max": 112.904,
+          "wall_seconds_median": 0.7203069790000427,
+          "wall_seconds_min": 0.7172081940000226,
+          "wall_seconds_max": 0.7246093799999471,
+          "mapper_seconds_median": 0.05120410300014555,
+          "mapper_seconds_min": 0.05118992499978958,
+          "mapper_seconds_max": 0.05162855799994759
+        },
+        "bsgs": {
+          "pisa": 1992,
+          "n": 3,
+          "compile_seconds": 0.9158663600001091,
+          "execution_ms_median": 66.0153,
+          "execution_ms_min": 65.119,
+          "execution_ms_max": 66.7359,
+          "wall_seconds_median": 0.48328583200009234,
+          "wall_seconds_min": 0.4829318780000449,
+          "wall_seconds_max": 0.4842521040000065,
+          "mapper_seconds_median": 0.03191447200015318,
+          "mapper_seconds_min": 0.03155172400010997,
+          "mapper_seconds_max": 0.03230680499996197
+        },
+        "joint": {
+          "pisa": 1920,
+          "n": 3,
+          "compile_seconds": 0.8155075469999247,
+          "execution_ms_median": 64.1704,
+          "execution_ms_min": 62.9353,
+          "execution_ms_max": 65.0374,
+          "wall_seconds_median": 0.48022564200005036,
+          "wall_seconds_min": 0.4766673270000865,
+          "wall_seconds_max": 0.4825120339999103,
+          "mapper_seconds_median": 0.031029049999915514,
+          "mapper_seconds_min": 0.03074600200011446,
+          "mapper_seconds_max": 0.031180812999991758
+        }
+      },
+      "naive_over_joint_pisa": 1.6833333333333333,
+      "naive_over_joint_execution": 1.7221179858626408,
+      "naive_over_joint_modeler_wall": 1.4999344391525997,
+      "bsgs_over_joint_execution": 1.0287500155835088
+    },
+    {
+      "workload": "chain8",
+      "modes": {
+        "naive": {
+          "pisa": 9040,
+          "n": 3,
+          "compile_seconds": 1.4168593500000952,
+          "execution_ms_median": 331.907,
+          "execution_ms_min": 329.353,
+          "execution_ms_max": 337.944,
+          "wall_seconds_median": 1.278002547000142,
+          "wall_seconds_min": 1.2674872219999997,
+          "wall_seconds_max": 1.306896947000041,
+          "mapper_seconds_median": 0.13365089100011573,
+          "mapper_seconds_min": 0.13195504300006178,
+          "mapper_seconds_max": 0.1353104560000702
+        },
+        "bsgs": {
+          "pisa": 5320,
+          "n": 3,
+          "compile_seconds": 1.0662304439999843,
+          "execution_ms_median": 187.667,
+          "execution_ms_min": 184.034,
+          "execution_ms_max": 201.957,
+          "wall_seconds_median": 0.8145341350000308,
+          "wall_seconds_min": 0.8127915830000347,
+          "wall_seconds_max": 0.8275220420000551,
+          "mapper_seconds_median": 0.07696781899994676,
+          "mapper_seconds_min": 0.07683522100001028,
+          "mapper_seconds_max": 0.07832875999997668
+        },
+        "joint": {
+          "pisa": 4828,
+          "n": 3,
+          "compile_seconds": 0.8657039140000506,
+          "execution_ms_median": 175.499,
+          "execution_ms_min": 175.406,
+          "execution_ms_max": 175.654,
+          "wall_seconds_median": 0.8027087239997854,
+          "wall_seconds_min": 0.7971225310000136,
+          "wall_seconds_max": 0.8076270809999642,
+          "mapper_seconds_median": 0.0708272520000719,
+          "mapper_seconds_min": 0.06989641899986054,
+          "mapper_seconds_max": 0.07083306599997741
+        }
+      },
+      "naive_over_joint_pisa": 1.8724109362054682,
+      "naive_over_joint_execution": 1.89121875338321,
+      "naive_over_joint_modeler_wall": 1.5921124422717543,
+      "bsgs_over_joint_execution": 1.0693337283973128
+    }
+  ],
+  "verified_trials": 48,
+  "benchmark_baseline": "packed naive diagonal (not original scalar P0)",
+  "100x_acceptance": "NOT_MEASURED",
+  "timing_scope": "CPU modeler execution and modeler subprocess wall; excludes client encryption/decryption/keygen and hardware transport",
+  "environment": "environment.json"
+}

@@ -3,6 +3,17 @@ on:
   pull_request:
     paths:
       - 'tools/semantic_ir.py'
+      - 'tools/noise.py'
+      - 'tools/diagnose_layout_noise.py'
+      - 'tools/validate.py'
+      - 'tools/prototype.py'
+      - 'tools/compiler.py'
+      - 'tools/test_native.py'
+      - 'tools/check_rotate.py'
+      - 'tools/hoisted_rotation.py'
+      - 'tools/check.py'
+      - 'patches/**'
+      - 'tests/test_layout_noise.py'
       - 'tools/compile_mpc.py'
       - 'tools/verify.py'
       - 'tests/test_semantic_layout.py'
@@ -54,6 +65,7 @@ jobs:
           name: semantic-layout-${{ matrix.suite }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             results/layout/summary.json
+            results/layout/original-noise-diagnosis.json
             results/layout/samples.json
             results/layout/environment.json
             results/layout/**/semantic_ir.json

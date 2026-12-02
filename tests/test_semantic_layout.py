@@ -34,7 +34,8 @@ def test_identity():
 
 def test_native_graph_import():
     src=source(Path(__file__).parent/'fixtures/matvec8_graph.json');profile=dict(period=16,input=list(range(8)),stages=[list(range(0,16,2))],output=list(range(7,-1,-1)))
-    p=lower(src,profile);assert certify_layout(p)==128;assert len(p['conversions'])==2
+    with pytest.raises(ValueError,match='unqualified explicit layout plan'):lower(src,profile)
+    p=lower(src,profile,allow_absorb=True);assert certify_layout(p)==128;assert p['semantic_ir']['lowering']=='absorb-conversions' and len(p['requested_semantic_ir']['nodes'])==4
     for field,value in [('components',3),('active_rns',2),('key_id','wrong'),('representation','coeff')]:
         q=copy.deepcopy(p);q['semantic_ir']['nodes'][1]['type'][field]=value
         with pytest.raises(ValueError):certify_layout(q)

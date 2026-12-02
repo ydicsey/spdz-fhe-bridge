@@ -9,6 +9,7 @@ from hoisted_rotation import inverse_keys
 from check import run
 from compiler import D,ORBIT,T,certify,interpret,source
 from semantic_ir import certify_layout,endpoints
+from noise import encode_period
 B=Path(sys.argv[1]); S=Path(sys.argv[2]); orbit=np.array([(pow(5,i,2*v.N)-1)//2 for i in range(ORBIT)])
 
 def pack(x):
@@ -45,7 +46,7 @@ def trial(name,seed,cache_check=False):
     x=np.random.default_rng(seed+9900).integers(-20,21,p['src']['input']['n'] if typed else p['n']);physical_input=in_layout.embed(x) if typed else x;v.encrypt(m,'ctin',pack(physical_input),secret,rng)
     val={'ctin':v.extract(m,'ctin',2)}
     for z,pt in p['pts'].items():
-        coef=v.ntt(pack(pt)%T,T,3,True);coef=np.where(coef>T//2,coef-T,coef)
+        coef=encode_period(pt)
         ct=[[v.ntt(coef,q,g) for q,g in zip(v.Q,v.G)]];store(m,z,ct);val[z]=ct
     name0=lambda f:f.split('-')[0]
     for row in p['rows']:
@@ -63,6 +64,7 @@ def trial(name,seed,cache_check=False):
     physical_output=out_layout.embed(want) if typed else want
     np.testing.assert_array_equal(interpret(p,physical_input),physical_output)
     got,stats=run(path,m,tw,itw,ref,f'modeler-seed{seed}');np.testing.assert_array_equal(v.decrypt(got,p['output'],secret),pack(physical_output))
+    if typed:stats['noise']=p['noise']
     stats.update(case=name,seed=seed,mapper_seconds=t,slots_checked=v.N,logical_basis_coefficients=basis_count,opcodes=dict(count),output=want.tolist(),selected=p['selected'],standard_ge=sorted(standard),hoist_ge=sorted(hoisted),hashes=hashes,cache_on_off_identical=cache_check,validation='PASS')
     out=path/f'verified-seed{seed}.json';out.write_text(json.dumps(stats,indent=2)+'\n'); print(name,seed,'PASS',stats['pisa'],stats['execution_ms'],flush=True)
     return stats

@@ -6,6 +6,7 @@ from dataclasses import dataclass, asdict
 from collections import Counter
 import numpy as np
 from compiler import N, T, ORBIT, PREFIX, require, partition, build, interpret
+from noise import phase_bound
 
 @dataclass(frozen=True)
 class Layout:
@@ -63,7 +64,7 @@ def matrix(a, n):
     return x.astype(np.int64)%T
 
 
-def make_ir(src, profile):
+def make_ir(src, profile, absorbed=False):
     """Import the verified native linear chain; explicit layout constraints at each boundary."""
     require(isinstance(profile,dict) and set(profile)=={'period','input','stages','output'}, 'invalid layout profile fields')
     n=src['input']['n']; depth=len(src['stages']); period=profile['period']
@@ -75,10 +76,19 @@ def make_ir(src, profile):
         name=f'v{len(nodes)}';nodes.append(dict(name=name,op=op,operands=list(args),type=CipherType(l).json(),**kw));return name
     cur=node('input',layouts[0]); old=layouts[0]
     for i,(stage,l) in enumerate(zip(src['stages'],layouts[1:-1])):
-        if l!=old:cur=node('convert',l,[cur]);old=l
-        cur=node('matvec',l,[cur],matrix=matrix(stage['matrix'],n).tolist(),source_stage=i)
+        if absorbed:
+            # Internal profile boundaries are layout preferences, not observable outputs.
+            # Absorb incoming and final conversions into a rectangular physical map.
+            target=layouts[-1] if i==depth-1 else l
+            cur=node('matvec',target,[cur],matrix=matrix(stage['matrix'],n).tolist(),source_stage=i)
+            old=target
+        else:
+            if l!=old:cur=node('convert',l,[cur]);old=l
+            cur=node('matvec',l,[cur],matrix=matrix(stage['matrix'],n).tolist(),source_stage=i)
     if old!=layouts[-1]:cur=node('convert',layouts[-1],[cur])
-    return dict(version='fhe-semantic-ir-v3',logical_shape=[n],nodes=nodes,output=cur)
+    ir=dict(version='fhe-semantic-ir-v3',logical_shape=[n],nodes=nodes,output=cur)
+    if absorbed:ir['lowering']='absorb-conversions'
+    return ir
 
 
 def read_type(d):
@@ -91,7 +101,7 @@ def read_type(d):
 def validate_ir(ir,src,profile):
     # Reconstruct independently from the original post-DCE graph and public constraints.
     # Exact equality also checks the SSA order, type/context, source-stage and final sink.
-    require(ir==make_ir(src,profile),'semantic IR does not match original graph/profile')
+    require(ir==make_ir(src,profile,absorbed=ir.get('lowering')=='absorb-conversions'),'semantic IR does not match original graph/profile')
     for node in ir['nodes']:read_type(node['type'])
     return ir
 
@@ -168,8 +178,8 @@ class Emitter:
         return result,{'kind':'translation-masks','shifts':shifts,'groups':list(groups),'bsgs_pisa':p['estimated_pisa'],'estimated_pisa':direct}
 
 
-def lower(src,profile,cap=8):
-    ir=make_ir(src,profile);validate_ir(ir,src,profile);em=Emitter(cap);values={};types={};conversions=[];selected=[]
+def _lower_candidate(src,profile,cap=8,absorbed=False):
+    ir=make_ir(src,profile,absorbed=absorbed);validate_ir(ir,src,profile);em=Emitter(cap);values={};types={};conversions=[];selected=[]
     for node in ir['nodes']:
         name=node['name'];typ=read_type(node['type']);types[name]=typ
         if node['op']=='input':values[name]='ctin';continue
@@ -177,12 +187,32 @@ def lower(src,profile,cap=8):
         if node['op']=='convert':
             cur,c=em.convert(cur,types[operand].layout,l);conversions.append(dict(node=name,**c))
         elif node['op']=='matvec':
-            a=np.zeros((l.period,l.period),dtype=np.int64);a[np.ix_(l.positions,l.positions)]=matrix(node['matrix'],len(l.positions))
+            a=np.zeros((l.period,l.period),dtype=np.int64);a[np.ix_(l.positions,types[operand].layout.positions)]=matrix(node['matrix'],len(l.positions))
             p=matrix_plan(a,cap);cur=em.append(p,cur);selected.extend(p['selected'])
         else:raise ValueError('unsupported semantic operation')
         values[name]=cur
     plan=dict(bindings=values,n=profile['period'],mode='semantic-layout',src=src,semantic_ir=ir,layout_profile=profile,rows=em.rows,pts=em.pts,output=values[ir['output']],selected=selected,conversions=conversions,estimated_pisa=em.cost,counts=dict(Counter(r[0] for r in em.rows)))
-    certify_layout(plan);return plan
+    if absorbed:plan['requested_semantic_ir']=make_ir(src,profile)
+    certify_layout(plan, check_noise=False)
+    return plan
+
+
+def lower(src,profile,cap=8,allow_absorb=False):
+    """Prefer the explicitly materialized layout path when qualified.
+    If not, absorb conversion into adjacent public maps; never emit an
+    unqualified plan. The original profile and logical graph stay intact.
+    """
+    explicit=_lower_candidate(src,profile,cap)
+    bound=phase_bound(explicit)
+    if bound['qualified']:
+        explicit['noise']=bound;certify_layout(explicit);return explicit
+    require(allow_absorb,'unqualified explicit layout plan: phase bound exceeds centered modulus; opt in to conversion absorption')
+    absorbed=_lower_candidate(src,profile,cap,absorbed=True)
+    absorbed['noise']=phase_bound(absorbed)
+    absorbed['requested_semantic_ir']=explicit['semantic_ir']
+    absorbed['rejected_explicit']={'estimated_pisa':explicit['estimated_pisa'],'noise':bound}
+    require(absorbed['noise']['qualified'],'unqualified layout plan: both explicit and absorbed paths exceed phase bound')
+    certify_layout(absorbed);return absorbed
 
 
 def endpoints(p):
@@ -196,7 +226,7 @@ def logical_reference(p,x):
     return y
 
 
-def certify_layout(p):
+def certify_layout(p, check_noise=True):
     a,b=endpoints(p);n=len(a.positions)
     require(p['n']==a.period==b.period,'physical period mismatch')
     # A plan must not expose extra live results via native dstore. Also keep
@@ -220,4 +250,10 @@ def certify_layout(p):
         expected=read_type(node['type']).layout.embed(want)
         require(np.array_equal(interpret({**p,'output':bindings[node['name']]},physical),expected),'emitted layout trace differs from original logical graph at '+node['name'])
     require(np.array_equal(want,logical_reference(p,x)),'logical reference mismatch')
+    if p['semantic_ir'].get('lowering')=='absorb-conversions':
+        require(p.get('requested_semantic_ir')==make_ir(p['src'],p['layout_profile']),'missing original requested layout IR')
+    if check_noise:
+        bound=phase_bound(p)
+        require(bound['qualified'],'unqualified layout plan: phase bound exceeds centered modulus')
+        require(p.get('noise')==bound,'phase-bound certificate mismatch')
     return n*a.period

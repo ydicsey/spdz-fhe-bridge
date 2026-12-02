@@ -1,0 +1,205 @@
+{
+  "status": "PASS",
+  "scope": "standalone native Mod via typed Kerngen; Mapper CSV and hardware not qualified",
+  "samples": [
+    {
+      "pisa": 140,
+      "coefficients_checked": 65536,
+      "execution_ms": 42.5664,
+      "wall_seconds": 0.9458186839999598,
+      "fixture_sha256": "b50633fdb3c100f93a2f31ddf8ca037d953b7974d97d4a8042fa6b445b877b6d",
+      "output_sha256": "6c9b8709ced3bfbc38454c7a17d8c9710e248e635dd32edf4e3289ec2a39cd9e",
+      "validation": "PASS",
+      "seed": 2701,
+      "evaluated_input": false,
+      "slots_checked": 16384,
+      "actual_phase_bound": "11598138",
+      "plan": {
+        "policy": "terminal-output-level-v1",
+        "selected": {
+          "level": {
+            "limbs": 2,
+            "bound": 1073823744,
+            "factor": 56510
+          },
+          "extra_pisa": 140,
+          "output_bytes": 262144,
+          "qualified": true
+        },
+        "candidates": [
+          {
+            "level": {
+              "limbs": 3,
+              "bound": 98305,
+              "factor": 1
+            },
+            "extra_pisa": 0,
+            "output_bytes": 393216,
+            "qualified": true
+          },
+          {
+            "level": {
+              "limbs": 2,
+              "bound": 1073823744,
+              "factor": 56510
+            },
+            "extra_pisa": 140,
+            "output_bytes": 262144,
+            "qualified": true
+          }
+        ],
+        "security": "NOT_ESTIMATED"
+      }
+    },
+    {
+      "pisa": 140,
+      "coefficients_checked": 65536,
+      "execution_ms": 40.6698,
+      "wall_seconds": 0.9484901700000137,
+      "fixture_sha256": "dc1529f4953b943dba395dbd92b73be6ce3e205957b5e5773d3196e7884830ce",
+      "output_sha256": "29d9a03b6ab15a2ba4a0a93cd7f79bab68219c98f4d1dee36afd6c79dd7f2310",
+      "validation": "PASS",
+      "seed": 2702,
+      "evaluated_input": false,
+      "slots_checked": 16384,
+      "actual_phase_bound": "13531382",
+      "plan": {
+        "policy": "terminal-output-level-v1",
+        "selected": {
+          "level": {
+            "limbs": 2,
+            "bound": 1073823744,
+            "factor": 56510
+          },
+          "extra_pisa": 140,
+          "output_bytes": 262144,
+          "qualified": true
+        },
+        "candidates": [
+          {
+            "level": {
+              "limbs": 3,
+              "bound": 98305,
+              "factor": 1
+            },
+            "extra_pisa": 0,
+            "output_bytes": 393216,
+            "qualified": true
+          },
+          {
+            "level": {
+              "limbs": 2,
+              "bound": 1073823744,
+              "factor": 56510
+            },
+            "extra_pisa": 140,
+            "output_bytes": 262144,
+            "qualified": true
+          }
+        ],
+        "security": "NOT_ESTIMATED"
+      }
+    },
+    {
+      "pisa": 140,
+      "coefficients_checked": 65536,
+      "execution_ms": 32.0764,
+      "wall_seconds": 0.9546948570000495,
+      "fixture_sha256": "365d430d2ad3e213bb121dc1ecdf8f0011d39e2e2d614686a55da1e1a9a10c2d",
+      "output_sha256": "ecf086e013e3fd7831f0bf84fede599bbfaf2beaf84b856e08a088c411d18832",
+      "validation": "PASS",
+      "seed": 2701,
+      "evaluated_input": true,
+      "slots_checked": 16384,
+      "actual_phase_bound": "12797411",
+      "plan": {
+        "policy": "terminal-output-level-v1",
+        "selected": {
+          "level": {
+            "limbs": 2,
+            "bound": 1074024561,
+            "factor": 56510
+          },
+          "extra_pisa": 140,
+          "output_bytes": 262144,
+          "qualified": true
+        },
+        "candidates": [
+          {
+            "level": {
+              "limbs": 3,
+              "bound": 158337179343524,
+              "factor": 1
+            },
+            "extra_pisa": 0,
+            "output_bytes": 393216,
+            "qualified": true
+          },
+          {
+            "level": {
+              "limbs": 2,
+              "bound": 1074024561,
+              "factor": 56510
+            },
+            "extra_pisa": 140,
+            "output_bytes": 262144,
+            "qualified": true
+          }
+        ],
+        "security": "NOT_ESTIMATED"
+      }
+    },
+    {
+      "pisa": 140,
+      "coefficients_checked": 65536,
+      "execution_ms": 35.4676,
+      "wall_seconds": 0.9231831189999866,
+      "fixture_sha256": "810f2d547cf7cb9fe289302af43a43e3b40d7e8bea9206a94f37ed65f7244e3b",
+      "output_sha256": "8446f68407419d75da07913bdc0e733cf9eb8c57cdd24dade25bc34f2cf27a77",
+      "validation": "PASS",
+      "seed": 2702,
+      "evaluated_input": true,
+      "slots_checked": 16384,
+      "actual_phase_bound": "13390469",
+      "plan": {
+        "policy": "terminal-output-level-v1",
+        "selected": {
+          "level": {
+            "limbs": 2,
+            "bound": 1074024561,
+            "factor": 56510
+          },
+          "extra_pisa": 140,
+          "output_bytes": 262144,
+          "qualified": true
+        },
+        "candidates": [
+          {
+            "level": {
+              "limbs": 3,
+              "bound": 158337179343524,
+              "factor": 1
+            },
+            "extra_pisa": 0,
+            "output_bytes": 393216,
+            "qualified": true
+          },
+          {
+            "level": {
+              "limbs": 2,
+              "bound": 1074024561,
+              "factor": 56510
+            },
+            "extra_pisa": 140,
+            "output_bytes": 262144,
+            "qualified": true
+          }
+        ],
+        "security": "NOT_ESTIMATED"
+      }
+    }
+  ],
+  "verified_trials": 4,
+  "coefficients_checked": 262144,
+  "slots_checked": 65536
+}

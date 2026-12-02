@@ -80,3 +80,7 @@ Original graph/DCE and public-constant proof precede fusion. `--mode global` cho
 4. Extend general DAG/level planning and calibrated memory/key costs; repair HBM linker; measure complete end-to-end costs on matched complex workloads.
 
 All pass additions require source references, algebra/legality preconditions, failure behavior, native and negative tests, and reviewable benchmark evidence. Keep architecture accurate rather than silently marking proposed passes as done.
+
+## BGV terminal output-level planning (ADR-018)
+
+`tools/level_modulus.py` qualifies explicit level and plaintext-factor states, enumerates keep/drop terminal output choices under operation and byte budgets, and carries conservative rounding-correction phase bounds. `tools/level_native.py` verifies native Mod with explicit typed Polys, independent ring oracle and all-slot factor-corrected decoding. This is a standalone 3-to-2 test-context primitive; no general in-DAG levels or Mapper CSV integration yet. See `docs/level-modulus.md`.

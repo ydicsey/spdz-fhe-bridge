@@ -1,0 +1,92 @@
+{
+  "scope": "local standalone native Debug kernel experiment, not full P6 or release benchmark",
+  "source_baseline": "2f97f55b094d3d10887eeb5e60753e8f6f65463f",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "build": "-O0 -g0",
+  "threads": 2,
+  "binaries": {
+    "program_mapper": "aead6da38d7ea84e547004f4e516263627b93ccd1f5a12ff5c4bc8600d2e81c9",
+    "functional_modeler": "69800fb96773c1e48d792820bb58c249ec3399a7b6a9296dcc1f08e948ced3b2"
+  },
+  "upstream_lock": "8b7920b4648e1a580598d388343bcdcf164183d5846ddab3291f9ce01f269486",
+  "patches": {
+    "rotation_v1.patch": "7eb1a97385eca12587330c3c9d890782c2f25678f9d9d0d6b8a73a3ecdb7e171",
+    "assembler_iterator.patch": "a761a74846c578a0db9aacd08e2e35c13f2fab8e026442c0f0b242612bc9fef0",
+    "build_snap.patch": "0a8dc373b3ca8756d7ba1a6dde64bcded4136145905708bdbce033a611bbdf98",
+    "hoist_v2.patch": "d4adcc959b527d0ce0c642f46f3fe5850b18223156bb8ce6c2f59b84df478ff9"
+  },
+  "wrapper_blob": "33d0f8e76e60a762495471b04c754478392b0aa5",
+  "relin": [
+    {
+      "pisa": 524,
+      "coefficients_checked": 98304,
+      "execution_ms": 130.686,
+      "wall_seconds": 1.3850729729999784,
+      "fixture_sha256": "03ccac28bddcc9aa0b293ce92134d6b3873921acdb05794f1393d04b39203566",
+      "output_sha256": "7f7f34a7b86fed974255e03cb5c8c590e09b049c5ccd755fc30b94f6681b098e",
+      "mode": "base",
+      "seed": 2401,
+      "validation": "PASS",
+      "slots_checked": 16384
+    },
+    {
+      "pisa": 476,
+      "coefficients_checked": 98304,
+      "execution_ms": 105.376,
+      "wall_seconds": 1.3251239989999704,
+      "fixture_sha256": "03ccac28bddcc9aa0b293ce92134d6b3873921acdb05794f1393d04b39203566",
+      "output_sha256": "7f7f34a7b86fed974255e03cb5c8c590e09b049c5ccd755fc30b94f6681b098e",
+      "mode": "opt",
+      "seed": 2401,
+      "validation": "PASS",
+      "slots_checked": 16384
+    }
+  ],
+  "hoist": [
+    {
+      "pisa": 1614,
+      "coefficients_checked": 294912,
+      "execution_ms": 669.739,
+      "wall_seconds": 4.70614130499996,
+      "fixture_sha256": "026dd6cb8ba190019cfb38a602f1ebcf0c5e6451845eba85f47603686743433a",
+      "output_sha256": "0d2dbc4cdfe6048d050ec00f8bfd617c2dee14378f123a7c3886b79c14921ddf",
+      "mode": "base",
+      "seed": 2402,
+      "validation": "PASS",
+      "slots_checked": 49152
+    },
+    {
+      "pisa": 1566,
+      "coefficients_checked": 294912,
+      "execution_ms": 499.348,
+      "wall_seconds": 4.271962599999938,
+      "fixture_sha256": "026dd6cb8ba190019cfb38a602f1ebcf0c5e6451845eba85f47603686743433a",
+      "output_sha256": "0d2dbc4cdfe6048d050ec00f8bfd617c2dee14378f123a7c3886b79c14921ddf",
+      "mode": "opt",
+      "seed": 2402,
+      "validation": "PASS",
+      "slots_checked": 49152
+    }
+  ],
+  "nonidentity_rotate_byte_identical": true,
+  "relin_op_counts": {
+    "native": {
+      "ntt": 252,
+      "muli": 84,
+      "intt": 70,
+      "mul": 62,
+      "mac": 32,
+      "add": 24
+    },
+    "diagonal": {
+      "ntt": 210,
+      "muli": 78,
+      "intt": 70,
+      "mul": 56,
+      "mac": 32,
+      "add": 24,
+      "copy": 6
+    }
+  }
+}

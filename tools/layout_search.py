@@ -15,6 +15,8 @@ from batch_ir import center
 
 FAMILIES=('P','F')
 MAX_PERIOD=128
+DECOMP_SAVINGS=48
+BACKEND_DECOMP=('native','diagonal')
 
 def check_shape(n,batch):
     require(type(n) is int and type(batch) is int and 2<=n<=16 and batch>=1 and n*batch<=MAX_PERIOD and ORBIT%(n*batch)==0,'unsupported shared orbit tile')
@@ -50,7 +52,9 @@ def matplan(n,batch,flat):
     return build({'input':{'n':n*batch},'stages':[{'matrix':a.tolist()}]},'joint')
 
 class Emitter:
-    def __init__(self,n,batch,family):
+    def __init__(self,n,batch,family,backend_decomp='native'):
+        require(backend_decomp in BACKEND_DECOMP,'backend decomposition policy')
+        self.diagonal=backend_decomp=='diagonal'
         self.n=n;self.batch=batch;self.period=n*batch;self.inputs=['in'+str(i) for i in range(1 if family=='P' else n)]
         self.parts={z:2 for z in self.inputs};self.rows=[];self.pts={};self.ptcache={};self.reduced={};self.converted={};self.serial=0;self.cost=0
     def fresh(self,k):
@@ -63,7 +67,7 @@ class Emitter:
         return self.ptcache[key]
     def op(self,op,*args,shift=0):
         a=self.parts[args[0]]
-        if op=='relin':require(a==3,'relin type');k=2;cost=524
+        if op=='relin':require(a==3,'relin type');k=2;cost=524-DECOMP_SAVINGS*int(self.diagonal)
         elif op=='rotate':require(a==2 and 0<shift<self.period,'rotation type');k=2;cost=620
         elif op=='add':require(a==self.parts[args[1]] and a in (2,3),'add type');k=a;cost=6*k
         elif op=='mul':
@@ -76,7 +80,7 @@ class Emitter:
     def hoist(self,x,shifts):
         require(self.parts[x]==2 and 2<=len(shifts)<=8,'hoist type');zs=[self.fresh(2) for _ in shifts]
         self.rows.append(['hoist',*PREFIX,*(self.field(z) for z in zs),self.field(x),';'.join(str(pow(5,k,2*N)) for k in shifts)])
-        self.cost+=276+446*len(shifts);return zs
+        self.cost+=276+446*len(shifts)-DECOMP_SAVINGS*int(self.diagonal);return zs
     def relin(self,x):
         if self.parts[x]==2:return x
         if x not in self.reduced:self.reduced[x]=self.op('relin',x)
@@ -135,23 +139,25 @@ def emit_step(e,o,layouts,bindings,edges,decisions):
     bindings[o['out']]=zs
 
 
-def emit(src,batch,assignment,decisions,output_family):
+def emit(src,batch,assignment,decisions,output_family,backend_decomp='native'):
     n=src['input']['n'];check_shape(n,batch)
     eligible={o['out'] for o in src['ops'] if o['degree']==2};require(set(decisions)<=eligible and len(set(decisions))==len(decisions),'placement decisions');regs=[src['input']['reg'],*(o['out'] for o in src['ops'])]
     require(len(assignment)==len(regs) and set(assignment)<=set(FAMILIES) and output_family in FAMILIES,'layout assignment')
-    layouts=dict(zip(regs,assignment));e=Emitter(n,batch,assignment[0]);bindings={regs[0]:e.inputs};edges=[]
+    layouts=dict(zip(regs,assignment));e=Emitter(n,batch,assignment[0],backend_decomp);bindings={regs[0]:e.inputs};edges=[]
     for o in src['ops']:
         emit_step(e,o,layouts,bindings,edges,decisions)
     r=src['output'];zs=e.convert(bindings[r],layouts[r],output_family)
     if layouts[r]!=output_family:edges.append({'from':r,'to':'output','source':layouts[r],'target':output_family,'values':zs})
     outputs=[e.relin(z) for z in zs]
-    return dict(version='p6-shared-orbit-v1',src=src,batch=batch,period=n*batch,layouts=layouts,decisions=sorted(decisions),output_family=output_family,inputs=e.inputs,outputs=outputs,rows=e.rows,pts=e.pts,bindings=bindings,conversions=edges,estimated_pisa=e.cost)
+    return dict(version='p6-shared-orbit-v1',**({'backend_decomp':backend_decomp} if backend_decomp!='native' else {}),src=src,batch=batch,period=n*batch,layouts=layouts,decisions=sorted(decisions),output_family=output_family,inputs=e.inputs,outputs=outputs,rows=e.rows,pts=e.pts,bindings=bindings,conversions=edges,estimated_pisa=e.cost)
 
 def certify(p):
     """Complete degree-two witnesses across *all* independent sample variables.
     Include physical padding and every original source SSA boundary. Exact
     phase and resource accounting is performed on actual emitted trace.
     """
+    mode=p.get('backend_decomp','native');require(mode in BACKEND_DECOMP,'backend decomposition policy')
+    saved=DECOMP_SAVINGS if mode=='diagonal' else 0
     src=p['src'];n=src['input']['n'];b=p['batch'];period=n*b
     check_shape(n,b);require(period==p['period'] and p['version']=='p6-shared-orbit-v1','period/version')
     regs=[src['input']['reg'],*(o['out'] for o in src['ops'])];layout=p['layouts'];require(set(layout)==set(regs) and set(layout.values())<=set(FAMILIES),'layouts')
@@ -179,11 +185,11 @@ def certify(p):
         op=row[0];require(row[1:4]==PREFIX,'context');f=row[4:];new=[]
         if op in ('rotate','hoist'):
             if op=='rotate':require(len(f)==6 and f[3:]==['1','3','3'],'rotation shape');a=read(f[1]);zz=f[:1];gg=[int(f[2])];standard.update(gg);cost+=620
-            else:gg=list(map(int,f[-1].split(';')));zz=f[:-2];require(2<=len(gg)<=8 and len(gg)==len(zz)==len(set(gg)),'hoist shape');a=read(f[-2]);hoisted.update(gg);cost+=276+446*len(gg)
+            else:gg=list(map(int,f[-1].split(';')));zz=f[:-2];require(2<=len(gg)<=8 and len(gg)==len(zz)==len(set(gg)),'hoist shape');a=read(f[-2]);hoisted.update(gg);cost+=276+446*len(gg)-saved
             require(parts[a]==2 and all(g in gs for g in gg),'rotation type');ins=[a]
             for z,g in zip(zz,gg):new.append(write(z,np.roll(val[a],-gs[g],axis=-1),2,deg[a],bounds[a]+SWITCH_BOUND))
         elif op=='relin':
-            require(len(f)==2,'relin arity');a=read(f[1]);require(parts[a]==3,'relin type');ins=[a];new=[write(f[0],val[a],2,deg[a],bounds[a]+SWITCH_BOUND)];cost+=524
+            require(len(f)==2,'relin arity');a=read(f[1]);require(parts[a]==3,'relin type');ins=[a];new=[write(f[0],val[a],2,deg[a],bounds[a]+SWITCH_BOUND)];cost+=524-saved
         elif op in ('add','mul'):
             require(len(f)==3,'binary arity');a,c=map(read,f[1:]);pa,pc=parts[a],parts[c];ins=[a,c]
             if a==c:cost+=6*pa
@@ -201,7 +207,7 @@ def certify(p):
     check(p['outputs'],w[src['output']],p['output_family'])
     # Reconstruct the expected conversions and policy from public source and
     # assignment; bind their metadata to the exact actual certified trace.
-    expected=emit(src,b,[layout[r] for r in regs],p['decisions'],p['output_family'])
+    expected=emit(src,b,[layout[r] for r in regs],p['decisions'],p['output_family'],mode)
     if 'schedule' in p:
         from lifetime import schedule_plan
         expected=schedule_plan(expected)
@@ -216,11 +222,12 @@ def certify(p):
     relins=sum(r[0]=='relin' for r in p['rows']);keys=len(standard)+len(hoisted)+bool(relins)
     return dict(qualified=first is None,first_unqualified=first,limit=str(LIMIT),modulus=str(Q),max_bound=str(max(bounds.values())),witnesses=len(x),witness_method='full' if period<=32 else 'sample-translation-representatives',boundary_slots=len(x)*period*sum(len(z) for z in p['bindings'].values()),pisa=cost,relins=relins,standard_ge=sorted(standard),hoisted_ge=sorted(hoisted),evaluation_keys=keys,input_ciphertexts=len(p['inputs']),output_ciphertexts=len(p['outputs']),peak_live_components=peak)
 
-def select(src,batch=1,*,input_family='auto',output_family='auto',max_inputs=16,max_outputs=16,max_keys=64,max_live_components=256,uniform=False,placement='full',search_order='cost',node_budget=10000,schedule='source'):
+def select(src,batch=1,*,input_family='auto',output_family='auto',max_inputs=16,max_outputs=16,max_keys=64,max_live_components=256,uniform=False,placement='full',search_order='cost',node_budget=10000,schedule='source',backend_decomp='native'):
+    require(backend_decomp in BACKEND_DECOMP,'backend decomposition policy')
     require(schedule in ('source','lifetime'),'schedule policy')
     if search_order=='prefix':
         from prefix_search import select_prefix
-        return select_prefix(src,batch,input_family=input_family,output_family=output_family,max_inputs=max_inputs,max_outputs=max_outputs,max_keys=max_keys,max_live_components=max_live_components,uniform=uniform,placement=placement,node_budget=node_budget,schedule=schedule)
+        return select_prefix(src,batch,input_family=input_family,output_family=output_family,max_inputs=max_inputs,max_outputs=max_outputs,max_keys=max_keys,max_live_components=max_live_components,uniform=uniform,placement=placement,node_budget=node_budget,schedule=schedule,backend_decomp=backend_decomp)
     check_shape(src['input']['n'],batch)
     regs=[src['input']['reg'],*(o['out'] for o in src['ops'])];require(len(regs)<=8,'P6 search cap: 8 source SSA values')
     require(input_family in ('auto',*FAMILIES) and output_family in ('auto',*FAMILIES),'endpoint layout')
@@ -237,7 +244,7 @@ def select(src,batch=1,*,input_family='auto',output_family='auto',max_inputs=16,
         if uniform and len(set(assignment))!=1:continue
         for out in (FAMILIES if output_family=='auto' else (output_family,)):
             for decisions in choices:
-                p=emit(src,batch,assignment,decisions,out)
+                p=emit(src,batch,assignment,decisions,out,backend_decomp)
                 candidates.append((p['estimated_pisa'],assignment,out,tuple(sorted(decisions))))
     if search_order=='cost':candidates.sort()
     for cost,assignment,out,decisions in candidates:
@@ -246,7 +253,7 @@ def select(src,batch=1,*,input_family='auto',output_family='auto',max_inputs=16,
         # tie-break. Skipped candidates are NOT declared legal or illegal.
         if search_order=='cost' and best is not None and cost>best[0][0]:
             entry.update(status='cost-pruned');report.append(entry);continue
-        p=emit(src,batch,assignment,decisions,out)
+        p=emit(src,batch,assignment,decisions,out,backend_decomp)
         try:
             if schedule=='lifetime':
                 from lifetime import schedule_plan
@@ -265,4 +272,4 @@ def select(src,batch=1,*,input_family='auto',output_family='auto',max_inputs=16,
         report.append(entry)
     require(best is not None,'no qualified P6 assignment within budgets')
     _,p,c=best
-    return p,c,dict(search='finite-per-SSA-layout-and-placement',search_order=search_order,**({'schedule':schedule} if schedule!='source' else {}),limits=dict(zip(('max_inputs','max_outputs','max_keys','max_live_components'),limits)),input_family=input_family,output_family=output_family,uniform=uniform,placement=placement,assignments=len(report),qualified=sum(e['status']=='qualified' for e in report),cost_pruned=sum(e['status']=='cost-pruned' for e in report),rejections=dict(Counter(e['status'] for e in report if e['status'] not in ('qualified','cost-pruned'))),candidates=report)
+    return p,c,dict(search='finite-per-SSA-layout-and-placement',search_order=search_order,**({'backend_decomp':backend_decomp} if backend_decomp!='native' else {}),**({'schedule':schedule} if schedule!='source' else {}),limits=dict(zip(('max_inputs','max_outputs','max_keys','max_live_components'),limits)),input_family=input_family,output_family=output_family,uniform=uniform,placement=placement,assignments=len(report),qualified=sum(e['status']=='qualified' for e in report),cost_pruned=sum(e['status']=='cost-pruned' for e in report),rejections=dict(Counter(e['status'] for e in report if e['status'] not in ('qualified','cost-pruned'))),candidates=report)

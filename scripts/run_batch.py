@@ -9,7 +9,7 @@ CASES={'dense':('quadratic4_unqualified.mpc',128,2912,2912),'branches':('quadrat
 
 def main():
     if not __debug__ or os.environ.get('PYTHONOPTIMIZE'):raise SystemExit('Assertions required')
-    a=argparse.ArgumentParser(description=__doc__);a.add_argument('--out',type=Path,required=True);a.add_argument('--case',choices=CASES,required=True);a.add_argument('--batch',type=int,help='override default independent-example count');a.add_argument('--build',choices=('debug','release'),default='release');a.add_argument('--warmups',type=int,default=1);a.add_argument('--repeats',type=int,default=3);o=a.parse_args()
+    a=argparse.ArgumentParser(description=__doc__);a.add_argument('--out',type=Path,required=True);a.add_argument('--case',choices=CASES,required=True);a.add_argument('--batch',type=int,help='override default independent-example count');a.add_argument('--build',choices=('debug','release'),default='release');a.add_argument('--warmups',type=int,default=1);a.add_argument('--repeats',type=int,default=3);a.add_argument('--online',action='store_true',help='measure independently verified input-only CPU transaction');o=a.parse_args()
     app,default_batch,immediate,glob=CASES[o.case];batch=o.batch if o.batch is not None else default_batch
     if not 1<=batch<=256 or o.repeats<1 or o.warmups<0:raise ValueError('benchmark batch/repetitions')
     out=o.out.resolve();out.mkdir(parents=True,exist_ok=True)
@@ -38,7 +38,7 @@ def main():
         shift=(round+o.warmups)%len(MODES);order=MODES[shift:]+MODES[:shift];outputs=[]
         for mode in order:
             d=out/mode
-            full=run([sys.executable,tools/'verify_batch.py',d,'--modeler',b/'functional_modeler','--seed',seed],out/f'{mode}-{round}-verify.log',1800)
+            full=run([sys.executable,tools/('verify_batch_online.py' if o.online else 'verify_batch.py'),d,'--modeler',b/'functional_modeler','--seed',seed],out/f'{mode}-{round}-verify.log',1800)
             r=json.loads((d/f'verified-seed{seed}.json').read_text());m=manifests[mode]
             assert r['validation']=='PASS' and r['phase']['qualified'] and r['pisa']==m['pisa'] and r['logical_outputs_checked']==batch*4
             assert r['coefficients_checked']==m['output_ciphertexts']*98304 and r['slots_checked']==m['output_ciphertexts']*16384
@@ -49,10 +49,15 @@ def main():
     for mode in MODES:
         rows=[r for r in samples if r['mode']==mode and not r['warmup']];assert len(rows)==o.repeats
         m=manifests[mode];s=dict(pisa=m['pisa'],counts=m['counts'],input_ciphertexts=m['input_ciphertexts'],output_ciphertexts=m['output_ciphertexts'],compile_seconds=compile_times[mode],fixture_bytes=rows[0]['fixture_bytes'],samples=len(rows),phase=m['phase'],placement=m['placement'])
-        for metric in ('execution_ms','wall_seconds','encryption_seconds','decryption_seconds','reference_seconds','fixture_seconds','coefficient_comparison_seconds','verification_pipeline_seconds'):
+        if o.online:assert all(r['server_expected_outputs']==0 for r in rows)
+        metrics=('key_setup_seconds','output_read_seconds','online_transaction_seconds') if o.online else ()
+        for metric in (*metrics,'execution_ms','wall_seconds','encryption_seconds','decryption_seconds','reference_seconds','fixture_seconds','coefficient_comparison_seconds','verification_pipeline_seconds'):
             xs=[r[metric] for r in rows];s.update({metric+'_median':statistics.median(xs),metric+'_min':min(xs),metric+'_max':max(xs)})
         summary[mode]=s
     a,b,c=[summary[m] for m in MODES]
     report=dict(status='PASS',workload=app,independent_examples=batch,logical_width=4,baseline='matched scalar immediate, one feature ciphertext per example, whole program (no extrapolation/segmentation)',modes=summary,scalar_over_global_pisa=a['pisa']/c['pisa'],scalar_over_global_execution=a['execution_ms_median']/c['execution_ms_median'],scalar_over_global_modeler_wall=a['wall_seconds_median']/c['wall_seconds_median'],batch_immediate_over_global_pisa=b['pisa']/c['pisa'],batch_immediate_over_global_execution=b['execution_ms_median']/c['execution_ms_median'],verified_trials=len(samples),coefficients_checked=sum(r['coefficients_checked'] for r in samples),slots_checked=sum(r['slots_checked'] for r in samples),full_end_to_end_acceptance='NOT_MEASURED',scope='batch throughput on CPU Modeler; reference/fixture/client timings separately measured; no hardware or single-example latency claim')
+    if o.online:
+        ratio=a['online_transaction_seconds_median']/c['online_transaction_seconds_median']
+        report.update(cpu_online_transaction_speedup=ratio,cpu_online_100x_observed=ratio>=100,scope='matched CPU local-file transaction; key setup/encryption/serialization/execution/read/decrypt inside timer; compile and independent verification outside; no physical device/network or single-example latency claim')
     (out/'summary.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))
 if __name__=='__main__':main()

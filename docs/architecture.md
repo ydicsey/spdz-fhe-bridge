@@ -80,3 +80,7 @@ Original graph/DCE and public-constant proof precede fusion. `--mode global` cho
 4. Extend general DAG/level planning and calibrated memory/key costs; repair HBM linker; measure complete end-to-end costs on matched complex workloads.
 
 All pass additions require source references, algebra/legality preconditions, failure behavior, native and negative tests, and reviewable benchmark evidence. Keep architecture accurate rather than silently marking proposed passes as done.
+
+## CPU online transaction measurement (ADR-019)
+
+`verify_batch_online.py` adds input-only native execution and contiguous key-setup-to-decode CPU timing, with independent complete coefficient/slot verification after the timer. Existing matched batch cases and normal validation path are preserved; `run_batch.py --online` reports the new scope independently. Compilation, physical transport, hardware execution and security remain separate. See `docs/cpu-online.md`.

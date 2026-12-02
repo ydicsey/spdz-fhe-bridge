@@ -41,6 +41,13 @@ jobs:
       - run: python -m pytest -q tests
       - run: python scripts/bootstrap.py
       - run: scripts/build.sh release
+      - name: Encrypted ABI conversion native regression
+        if: matrix.suite == 'core'
+        env:
+          OMP_NUM_THREADS: '2'
+          OPENBLAS_NUM_THREADS: '1'
+          PYTHONHASHSEED: '0'
+        run: python tools/abi_native.py build/release/bin .deps/intel_sdk/p-isa_tools results/abi
       - name: P6 native correctness and matched layout benchmark
         env:
           SUITE: ${{ matrix.suite }}
@@ -64,6 +71,12 @@ jobs:
             results/global-layout/**/search.json
             results/global-layout/**/verified-*.json
             results/global-layout/**/*.log
+            results/abi/summary.json
+            results/abi/samples.json
+            results/abi/**/plan.json
+            results/abi/**/certificate.json
+            results/abi/**/verified.json
+            results/abi/**/*.log
             build/release/*.log
           retention-days: 30
           if-no-files-found: warn

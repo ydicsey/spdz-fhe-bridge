@@ -80,3 +80,7 @@ Original graph/DCE and public-constant proof precede fusion. `--mode global` cho
 4. Extend general DAG/level planning and calibrated memory/key costs; repair HBM linker; measure complete end-to-end costs on matched complex workloads.
 
 All pass additions require source references, algebra/legality preconditions, failure behavior, native and negative tests, and reviewable benchmark evidence. Keep architecture accurate rather than silently marking proposed passes as done.
+
+## Standalone natural-slot / anchor ABI conversion (ADR-014)
+
+`tools/abi_conversion.py` lowers per-feature natural-slot ↔ repeated anchor layouts with actual odd Galois elements, destination masks and logarithmic replication. Shared key/mask metadata, disjoint feature ciphertexts; full basis over sample coordinates checks all N slots, with fixed-context phase propagation through every emitted row. `tools/abi_native.py` maps and verifies both directions on fresh ciphertexts. New bounded standalone conversion, not integrated into P6 or a composed quadratic graph yet. Validation submitted to CI; no local/native pass claimed. Natural-slot ↔ P through F requires composing bounds and real encrypted conversions, not free host repacking. See `docs/abi-conversion.md`.

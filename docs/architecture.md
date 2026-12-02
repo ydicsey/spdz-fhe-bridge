@@ -80,3 +80,7 @@ Original graph/DCE and public-constant proof precede fusion. `--mode global` cho
 4. Extend general DAG/level planning and calibrated memory/key costs; repair HBM linker; measure complete end-to-end costs on matched complex workloads.
 
 All pass additions require source references, algebra/legality preconditions, failure behavior, native and negative tests, and reviewable benchmark evidence. Keep architecture accurate rather than silently marking proposed passes as done.
+
+## Preserved-boundary HBM linker (ADR-017)
+
+The experimental isolated assembler path now repairs the reproduced SPAD-only CStore/HBM association failure under both preserved boundaries. `tools/hbm_link_regression.py` checks unmodified C/X operations and consistent HBM address remapping against native assembly. This is not a hardware code export contract: Galois routing remains unqualified, and general trace-mode pruning is unchanged. See `docs/hbm-link.md`.

@@ -1,0 +1,14 @@
+--- a/linker/steps/program_linker.py
++++ b/linker/steps/program_linker.py
+@@ -1101,7 +1101,10 @@
+                 kern_mapper.remap_m_c_instrs_vars(kernel.cinstrs, kernel.hbm_remap_dict)
+             else:
+                 kern_mapper.remap_cinstrs_vars_hbm(kernel.cinstrs, kernel.hbm_remap_dict)
+-            self._preprocess_cinst_kernel(kernel)
++            # Preserved HBM/SPAD boundaries do not need variable association for
++            # internal SPAD-only CLoads/CStores. No CInst pruning/remap follows.
++            if not (GlobalConfig.hasHBM and self._keep_hbm_boundary and self._keep_spad_boundary):
++                self._preprocess_cinst_kernel(kernel)
+ 
+             # xinst
+             kernel.xinstrs = Loader.load_xinst_kernel_from_file(kernel.xinst)

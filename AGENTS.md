@@ -48,3 +48,10 @@ Use branches and PRs; run CI before merge. Keep generated `results/`, `.deps/`, 
 ## Next research priority
 
 Fix/reproduce HBM linker and Galois metadata; global layout/graph optimization including public matrix fusion; general fanout hoisting; level/noise and memory-aware cost model; representative matched 100× benchmarks. Do not change scope or mark unsupported operations as passing to make progress appear larger.
+
+## Commit and pull request conventions
+
+- Use a focused branch per change. Make small, coherent, reviewable commits; avoid mixing unrelated formatting, generated artifacts, and behavior changes.
+- Write clear English imperative subjects (for example, `fix(kerngen): propagate Galois elements`). Use the body to explain why, relevant preconditions, tests actually run, and remaining limitations. Reference real issues or PRs when applicable; do not invent references.
+- Check the staged diff, upstream licensing and attribution, and secret/artifact exclusions before committing. Keep authorship accurate; do not fabricate `Signed-off-by`, co-author trailers, or test results. Add a DCO sign-off only when required and authorized.
+- Open a PR with scope, verification evidence, and known limitations. Request review; do not self-approve, bypass failing checks, force-push, rewrite shared history, or merge without maintainer authorization. Prefer a follow-up commit for review fixes.

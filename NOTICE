@@ -1,0 +1,28 @@
+SPDZ-FHE Bridge
+
+The independently developed Bridge code is licensed under the Apache License,
+Version 2.0 (see LICENSE), to the extent that its contributors have the
+authority to license their contributions.
+
+This project reuses MP-SPDZ and the Intel Encrypted Computing SDK and is not
+affiliated with or endorsed by their copyright holders.
+
+MP-SPDZ is fetched separately at its pinned revision. Its license and
+attributions, including the CSIRO copyright, University of Bristol and
+COSIC-KU Leuven components and usage-monitoring notices, are preserved in
+LICENSES/MP-SPDZ-License.txt.
+
+The Intel Encrypted Computing SDK is fetched separately at its pinned
+revision. This project modifies SDK code through the patches in patches/
+(rotation_v1.patch, hoist_v2.patch, build_snap.patch, and the experimental
+assembler_iterator.patch). The diffs identify the changed files and
+changes. The original Intel copyright and Apache-2.0 terms are preserved
+in LICENSES/Intel-SDK-Apache-2.0.txt.
+
+The vendored third_party/argmap/argmap.h retains its original IBM and Intel
+copyright and Apache-2.0 notice and accompanying license.
+
+See THIRD_PARTY_NOTICES.md, upstreams.lock.json, and docs/references.md for
+additional dependency and algorithm provenance. Third-party components
+remain governed by their own terms; this NOTICE does not change those terms
+or add conditions to the Apache License.

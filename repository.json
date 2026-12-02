@@ -2,9 +2,22 @@
   "name": "spdz-fhe-bridge",
   "display_name": "SPDZ-FHE Bridge",
   "description": "Research compiler bridge from MP-SPDZ to Intel HERACLES P-ISA, with BGV packing, BSGS, rotation hoisting, and correctness-gated benchmarking.",
-  "visibility": "public (owner to create)",
+  "visibility": "public",
   "default_branch": "main",
-  "topics": ["fhe", "homomorphic-encryption", "mp-spdz", "compiler", "bgv", "heracles", "simd", "bsgs", "rotation-hoisting", "cryptography-research"],
+  "topics": [
+    "fhe",
+    "homomorphic-encryption",
+    "mp-spdz",
+    "compiler",
+    "bgv",
+    "heracles",
+    "simd",
+    "bsgs",
+    "rotation-hoisting",
+    "cryptography-research"
+  ],
   "initial_version_proposal": "v0.2.0-alpha.1",
-  "license_proposal": "Apache-2.0 for new bridge code, subject to owner approval; upstream terms unchanged"
+  "license": "Apache-2.0",
+  "license_scope": "Independently developed Bridge code only; third-party terms unchanged",
+  "license_approved_on": "2026-12-02"
 }

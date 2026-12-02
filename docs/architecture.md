@@ -14,7 +14,7 @@ Living architecture document. Update this file and the [decision log](decisions.
 | OpenFHE | Algorithm design | Same-source rotation hoisting and inverse-target key convention; not linked. |
 | HECO | Related work | SIMD/vectorization research, not integrated. |
 
-Upstream versions and license boundaries: [upstreams.lock.json](../upstreams.lock.json), [references](references.md), [third-party notices](../THIRD_PARTY_NOTICES.md). The bridge's proposed license is not yet adopted. No production FHE security claim.
+Upstream versions and license boundaries: [upstreams.lock.json](../upstreams.lock.json), [references](references.md), [third-party notices](../THIRD_PARTY_NOTICES.md). The owner approved Apache-2.0 for independently developed Bridge code (2026-12-02, ADR-012); third-party terms are unchanged. No production FHE security claim.
 
 ## Pipeline and artifacts
 
@@ -74,7 +74,7 @@ Original graph/DCE and public-constant proof precede fusion. `--mode global` cho
 
 ## Next milestones
 
-1. PR #9 repair passed hosted CI, Global Fusion and all 10 typed layout trials ([run](https://github.com/ydicsey/spdz-fhe-bridge/actions/runs/46879317752)). Confirm license/review and integrate prerequisite stack preserving ancestry.
+1. PR #9 repair passed hosted CI, Global Fusion and all 10 typed layout trials ([run](https://github.com/ydicsey/spdz-fhe-bridge/actions/runs/46879317752)). The owner approved the initial Bridge license; complete review and integrated checks preserving ancestry.
 2. Quadratic import/legalization hosted passed ([run](https://github.com/ydicsey/spdz-fhe-bridge/actions/runs/46880863623)); 12 native trials. Feature-major finite placement and full matched dense128/branches64 hosted benchmarks passed (24 native trials).
 3. Dense `B((Ax)^2)` remains unqualified in the canonical periodic path; feature-major layout qualified in hosted Release with unchanged parameters. P6 bounded shared-orbit hybrid search now implemented and locally verified; qualify paired Release and core. Extend to larger DAGs, natural-slot ABI and calibrated costs without weakening phase gates.
 4. Extend general DAG/level planning and calibrated memory/key costs; repair HBM linker; measure complete end-to-end costs on matched complex workloads.

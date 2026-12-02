@@ -1,0 +1,359 @@
+{
+  "scope": "Local debug native smoke, one seed/trial per strategy; not a release benchmark",
+  "status": "PASS",
+  "compiler_sha256": "9baa2bdab3dc94c804bb43dafb1b2dac3f3fca3f255be6e18c89e3f7ed9fe068",
+  "binary_sha256": {
+    "functional_modeler": "2409569c8983dade9e366967e85e6446ce35dabf017f4f9fe0174bb33b441096",
+    "program_mapper": "e5c8f694d11e4646b6d3cd1e5e1968691a4954a0dfbea0e2ad7942e25ea6263a"
+  },
+  "runs": [
+    {
+      "pisa": 4828,
+      "coefficients_checked": 98304,
+      "execution_ms": 1856.46,
+      "wall_seconds": 5.444830680999985,
+      "fixture_sha256": "7afcfa778d6840292c8021017912f1039290362b407fbd48a006163ed0206772",
+      "output_sha256": "62fdbd62c54608350566731f735dcf5450043f1410586cc6366728e807bd111a",
+      "case": "chain8_joint",
+      "seed": 1202,
+      "mapper_seconds": 0.25370232699970074,
+      "slots_checked": 16384,
+      "logical_basis_coefficients": 64,
+      "opcodes": {
+        "intt": 980,
+        "mul": 736,
+        "muli": 612,
+        "ntt": 1932,
+        "mac": 256,
+        "add": 312
+      },
+      "output": [
+        631,
+        51,
+        65268,
+        64194,
+        651,
+        955,
+        65288,
+        588
+      ],
+      "selected": [
+        {
+          "b": 4,
+          "baby": [
+            1,
+            2,
+            3
+          ],
+          "giant": [
+            4
+          ],
+          "batches": [
+            3
+          ],
+          "hoist": true,
+          "allow": true,
+          "active": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "estimated_pisa": 2414,
+          "decompositions": 2,
+          "rotations": 4
+        },
+        {
+          "b": 4,
+          "baby": [
+            1,
+            2,
+            3
+          ],
+          "giant": [
+            4
+          ],
+          "batches": [
+            3
+          ],
+          "hoist": true,
+          "allow": true,
+          "active": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "estimated_pisa": 2414,
+          "decompositions": 2,
+          "rotations": 4
+        }
+      ],
+      "standard_ge": [
+        625
+      ],
+      "hoist_ge": [
+        5,
+        25,
+        125
+      ],
+      "hashes": {
+        "trace_pisa.csv": "9e58f95ad45d2efae148295f84c301262ebd164748ff20981db4a14df7473e51",
+        "trace_pisa.tw.mem": "34bc347355b0387c0987d31fb024ba7803de574e84f346edef8fe9c1ed4333f6"
+      },
+      "cache_on_off_identical": false,
+      "validation": "PASS"
+    },
+    {
+      "pisa": 2414,
+      "coefficients_checked": 98304,
+      "execution_ms": 910.852,
+      "wall_seconds": 3.6984343669996633,
+      "fixture_sha256": "df594cb28c966c6c6c48aa6c6a721188b95bdd5a0bc75964475703481487b212",
+      "output_sha256": "9ad1e8cba384245f1d88dd81150b1a9e7e782baf92a35914f1e393f8c3a6b184",
+      "case": "chain8_global",
+      "seed": 1202,
+      "mapper_seconds": 0.12350783900001261,
+      "slots_checked": 16384,
+      "logical_basis_coefficients": 64,
+      "opcodes": {
+        "intt": 490,
+        "mul": 368,
+        "muli": 306,
+        "ntt": 966,
+        "mac": 128,
+        "add": 156
+      },
+      "output": [
+        631,
+        51,
+        65268,
+        64194,
+        651,
+        955,
+        65288,
+        588
+      ],
+      "selected": [
+        {
+          "b": 4,
+          "baby": [
+            1,
+            2,
+            3
+          ],
+          "giant": [
+            4
+          ],
+          "batches": [
+            3
+          ],
+          "hoist": true,
+          "allow": true,
+          "active": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "estimated_pisa": 2414,
+          "decompositions": 2,
+          "rotations": 4
+        }
+      ],
+      "standard_ge": [
+        625
+      ],
+      "hoist_ge": [
+        5,
+        25,
+        125
+      ],
+      "hashes": {
+        "trace_pisa.csv": "443dc29bfa5ad3f92f4fba32e071ff1328ce13963551f7fb51dbd50d1ac64289",
+        "trace_pisa.tw.mem": "57732598dde032c516915cd9c0be18d2cd524d0baafd1461621738b1b670ee97"
+      },
+      "cache_on_off_identical": false,
+      "validation": "PASS"
+    },
+    {
+      "pisa": 1860,
+      "coefficients_checked": 98304,
+      "execution_ms": 677.419,
+      "wall_seconds": 2.7394302930001686,
+      "fixture_sha256": "b1aa8a4b5775d94a08c3d58ce471e31838fe5361794e5ef34688a0dff3c01b8a",
+      "output_sha256": "e7d4a13823338950cbcba9f80383655e932565f4e67711279a410802147ced92",
+      "case": "fusion_sparse_joint",
+      "seed": 1204,
+      "mapper_seconds": 0.07920687199975873,
+      "slots_checked": 16384,
+      "logical_basis_coefficients": 64,
+      "opcodes": {
+        "intt": 378,
+        "mul": 264,
+        "muli": 246,
+        "ntt": 798,
+        "mac": 96,
+        "add": 78
+      },
+      "output": [
+        65435,
+        65491,
+        65498,
+        65486,
+        65357,
+        65515,
+        2,
+        65452
+      ],
+      "selected": [
+        {
+          "b": 7,
+          "baby": [
+            5,
+            6
+          ],
+          "giant": [],
+          "batches": [
+            2
+          ],
+          "hoist": true,
+          "allow": true,
+          "active": [
+            5,
+            6
+          ],
+          "estimated_pisa": 1204,
+          "decompositions": 1,
+          "rotations": 2
+        },
+        {
+          "b": 1,
+          "baby": [],
+          "giant": [
+            4
+          ],
+          "batches": [],
+          "hoist": false,
+          "allow": false,
+          "active": [
+            0,
+            4
+          ],
+          "estimated_pisa": 656,
+          "decompositions": 1,
+          "rotations": 1
+        }
+      ],
+      "standard_ge": [
+        625
+      ],
+      "hoist_ge": [
+        3125,
+        15625
+      ],
+      "hashes": {
+        "trace_pisa.csv": "4559d046e1bab6c430f56303a29039aaf8b4840a8136a65f705bd48496c14291",
+        "trace_pisa.tw.mem": "82a77e649823184ddaba375fd9aaec4045f2dd9ba06ca1800ac923dd72c282c9"
+      },
+      "cache_on_off_identical": false,
+      "validation": "PASS"
+    },
+    {
+      "pisa": 1860,
+      "coefficients_checked": 98304,
+      "execution_ms": 685.151,
+      "wall_seconds": 3.0101974440003687,
+      "fixture_sha256": "b1aa8a4b5775d94a08c3d58ce471e31838fe5361794e5ef34688a0dff3c01b8a",
+      "output_sha256": "e7d4a13823338950cbcba9f80383655e932565f4e67711279a410802147ced92",
+      "case": "fusion_sparse_global",
+      "seed": 1204,
+      "mapper_seconds": 0.0881781050002246,
+      "slots_checked": 16384,
+      "logical_basis_coefficients": 64,
+      "opcodes": {
+        "intt": 378,
+        "mul": 264,
+        "muli": 246,
+        "ntt": 798,
+        "mac": 96,
+        "add": 78
+      },
+      "output": [
+        65435,
+        65491,
+        65498,
+        65486,
+        65357,
+        65515,
+        2,
+        65452
+      ],
+      "selected": [
+        {
+          "b": 7,
+          "baby": [
+            5,
+            6
+          ],
+          "giant": [],
+          "batches": [
+            2
+          ],
+          "hoist": true,
+          "allow": true,
+          "active": [
+            5,
+            6
+          ],
+          "estimated_pisa": 1204,
+          "decompositions": 1,
+          "rotations": 2
+        },
+        {
+          "b": 1,
+          "baby": [],
+          "giant": [
+            4
+          ],
+          "batches": [],
+          "hoist": false,
+          "allow": false,
+          "active": [
+            0,
+            4
+          ],
+          "estimated_pisa": 656,
+          "decompositions": 1,
+          "rotations": 1
+        }
+      ],
+      "standard_ge": [
+        625
+      ],
+      "hoist_ge": [
+        3125,
+        15625
+      ],
+      "hashes": {
+        "trace_pisa.csv": "4559d046e1bab6c430f56303a29039aaf8b4840a8136a65f705bd48496c14291",
+        "trace_pisa.tw.mem": "82a77e649823184ddaba375fd9aaec4045f2dd9ba06ca1800ac923dd72c282c9"
+      },
+      "cache_on_off_identical": false,
+      "validation": "PASS"
+    }
+  ],
+  "not_run": "Local deep 4/8/16/32 native correctness: compilation batch hit tool timeout; dedicated hosted workflow provided."
+}

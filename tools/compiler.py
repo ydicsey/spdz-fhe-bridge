@@ -92,6 +92,42 @@ def select(A,mode,cap=8):
     else: raise ValueError(mode)
     return min(c,key=lambda x:(x['estimated_pisa'],x['decompositions'],x['rotations'],x['b'],x['allow']))
 
+def fusion_partition(src, cap=8):
+    """Find a minimum estimated P-ISA contiguous partition of a verified linear chain.
+
+    Only public square matrices, a single input, and final-only reveal are accepted
+    by source(). Composition is over Z_T, with the same fixed layout/context.
+    Keep the original graph for independent certification. Width <= 64 makes
+    int64 products of canonical residues safe (64 * (T-1)**2 < 2**63).
+    """
+    n=src['input']['n']; stages=src['stages']; depth=len(stages)
+    require(2<=n<=64 and ORBIT%n==0 and depth>0,'unsupported fusion shape')
+    matrices=[]
+    for stage in stages:
+        a=np.asarray(stage['matrix'])
+        require(a.shape==(n,n) and np.issubdtype(a.dtype,np.integer),'invalid fusion matrix')
+        matrices.append(a.astype(np.int64)%T)
+    # best[j] = (cost, block count, boundaries) for the first j stages.
+    best=[(0,0,())]+[None]*depth
+    blocks={}; candidates=[]
+    for i in range(depth):
+        product=np.eye(n,dtype=np.int64)
+        for j in range(i+1,depth+1):
+            product=(matrices[j-1]@product)%T
+            selected=select(product,'joint',cap)
+            cost=selected['estimated_pisa']
+            blocks[i,j]=product.copy()
+            candidates.append(dict(start=i,stop=j,estimated_pisa=cost,active=selected['active'],b=selected['b'],batches=selected['batches']))
+            prev=best[i]; candidate=(prev[0]+cost,prev[1]+1,prev[2]+(j,))
+            if best[j] is None or candidate<best[j]: best[j]=candidate
+    baseline=sum(select(a,'joint',cap)['estimated_pisa'] for a in matrices)
+    require(best[-1][0]<=baseline,'fusion cost exceeds unfused baseline')
+    chosen=[];i=0
+    for j in best[-1][2]:
+        chosen.append(dict(start=i,stop=j,matrix=blocks[i,j].tolist()));i=j
+    return dict(original_stages=depth,selected_stages=len(chosen),baseline_pisa=baseline,
+                estimated_pisa=best[-1][0],blocks=chosen,candidates=candidates)
+
 def build(src,mode,cap=8):
     require(1<=cap<=8,'batch capacity')
     n=src['input']['n']; rows=[]; pts={}; shapes={'ctin':2}; counter=0; cur='ctin'; selected=[]; cnt=Counter()
@@ -113,8 +149,10 @@ def build(src,mode,cap=8):
         while len(xs)>1:
             xs=[emit('add',xs[i],xs[i+1]) if i+1<len(xs) else xs[i] for i in range(0,len(xs),2)]
         return xs[0]
-    for stage in src['stages']:
-        A=np.array(stage['matrix']);diags=diagonals(A);s=select(A,mode,cap);selected.append(s);b=s['b'];babies={0:cur};offset=0
+    fusion=fusion_partition(src,cap) if mode=='global' else None
+    stages=fusion['blocks'] if fusion else src['stages']
+    for stage in stages:
+        A=np.array(stage['matrix']);diags=diagonals(A);s=select(A,'joint' if fusion else mode,cap);selected.append(s);b=s['b'];babies={0:cur};offset=0
         for batch in s['batches']:
             shifts=s['baby'][offset:offset+batch];offset+=batch
             outs=[emit('rotate',cur,shift=shifts[0])] if batch==1 else hoist(cur,shifts)
@@ -126,6 +164,9 @@ def build(src,mode,cap=8):
             g=addall(terms);groups.append(emit('rotate',g,shift=j*b) if j else g)
         cur=addall(groups)
     plan=dict(n=n,mode=mode,src=src,pts=pts,output=cur,rows=rows,selected=selected,estimated_pisa=sum(x['estimated_pisa'] for x in selected),counts=dict(cnt))
+    if fusion:
+        require(plan['estimated_pisa']==fusion['estimated_pisa'],'fusion emission cost mismatch')
+        plan['fusion']=fusion
     certify(plan);return plan
 
 def interpret(plan,x):

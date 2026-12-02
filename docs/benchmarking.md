@@ -27,3 +27,11 @@ Historical experiment data in `evidence/` are read-only research evidence, not f
 ## Hosted baseline runs
 
 The Benchmark workflow runs both comparison families on pull requests that change the benchmark workflow or either benchmark driver (three measured repetitions and one warmup). Each family runs on its own hosted runner; compare strategies only within a family and workload, never across jobs. Manual dispatch still selects one family and a repetition count. The workflow publishes distinct artifacts per family, commit, run and attempt, with raw samples, summaries, environment metadata and logs. No timing threshold is applied. A completed workflow is not evidence of 100× unless the measured results support that metric.
+
+## P0 scaling (64 / 128 / 256 lanes)
+
+`python benchmarks/run_p0.py --width 128 --out results/p0-128 --repeats 3 --warmups 1`
+
+The 16-lane source is unchanged. The other `.mpc` files change only the four input widths. Each comparison compiles the actual MP-SPDZ graph after native DCE and executes the whole scalar or packed P-ISA program in one native Modeler invocation per trial; no scalar lane extrapolation or summed subprocess timings. Expected deterministic counts are `1108 * width` / `1108` / `590`; native counts are asserted, not inferred as runtime. The oracle checks every coefficient, all slots, complete logical output coverage and equality across strategies. The same input seed and boundary lane are used within a comparison. A streaming fixture writer avoids constructing a giant Python JSON object; it preserves the native schema and byte representation, not the measured Modeler arithmetic. Native time still excludes fixture creation and client/physical hardware costs.
+
+The P0 SIMD Scaling workflow runs 64, 128, and 256 separately, one warmup and three measured trials for each strategy. Each width must fit the hosted runner's memory/time budget; a failed or incomplete width is not a passing result. Modeler memory grows with full-width scalar register allocation. Do not extrapolate a failing width or compare wall times across runners. `100x_modeler_execution_observed` is a measured intermediate flag, not end-to-end acceptance.

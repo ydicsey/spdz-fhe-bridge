@@ -1,20 +1,13 @@
 import sys,pathlib,json,subprocess,tempfile,re,time,csv,hashlib
 import numpy as np
 import validate as v
+from p0_fixture import grouped, write_fixture, file_sha256
 import os
 D=pathlib.Path(os.environ['FHE_RESULTS_DIR']).resolve()
 B=pathlib.Path(sys.argv[1]); modes=sys.argv[3:] or ['packed_lazy','packed_immediate','scalar_immediate'];seeds=int(sys.argv[2]);results=[]
 import os
 start_seed=int(os.environ.get("FIRST_SEED",0))
 if start_seed and (D/"verification.json").exists():results=json.loads((D/"verification.json").read_text())
-def grouped(m):
- polys={};imm={}
- for k,a in m.items():
-  if k in ('one','iN') or k.startswith(('R2_','t_','it_mod_p_','iq_mod_p_')):imm[k]=int(a[0]);assert np.all(a==a[0]);continue
-  root,u=k.rsplit('_',1);polys.setdefault(root,{})[int(u)]=a
- assert all(set(a)=={0,1} for a in polys.values())
- return {k:np.concatenate([a[0],a[1]]).tolist() for k,a in polys.items()},imm
-
 def verify(mode,seed,meta,tw,itw,secret,values,expected):
  p=D/mode;plan=json.loads((p/'plan.json').read_text());groups=json.loads((p/'groups.json').read_text());m=dict(meta);rng=np.random.default_rng(seed+1900)
  for x,inp in plan['inputs'].items():
@@ -28,11 +21,14 @@ def verify(mode,seed,meta,tw,itw,secret,values,expected):
   for k in range(2):
    for j,q in enumerate(v.Q):v.store(ref,z,k,j,r[k][j])
  ip,imm=grouped(m);op,_=grouped(ref)
- fixture={'metadata':{'RNS_modulus':v.QS,'twiddle':{'ntt':[a.tolist() for a in tw],'intt':[a.tolist() for a in itw]},'immediate':imm},'input':ip,'output':op}
+ metadata={'RNS_modulus':v.QS,'twiddle':{'ntt':[a.tolist() for a in tw],'intt':[a.tolist() for a in itw]},'immediate':imm}
  with tempfile.TemporaryDirectory() as td:
-  f=pathlib.Path(td)/'fixture.json';out=pathlib.Path(td)/'output.csv';f.write_text(json.dumps(fixture,separators=(',',':')));fixture_sha=hashlib.sha256(f.read_bytes()).hexdigest()
+  f=pathlib.Path(td)/'fixture.json';out=pathlib.Path(td)/'output.csv';fixture_sha=write_fixture(f,metadata,ip,op)
+  # The native process needs the complete program, not a tiled/summed timing proxy.
+  # Release Python input buffers before allocating Modeler registers.
+  del m,ip,op,metadata,imm
   cmd=[str(B/'functional_modeler'),str(p/'trace_pisa.csv'),'--json',str(f),'--pof',str(out)]
-  start=time.monotonic();r=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=180);elapsed=time.monotonic()-start
+  start=time.monotonic();r=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=600);elapsed=time.monotonic()-start
   (p/f'modeler-seed{seed}.log').write_text(r.stdout);print(mode,seed,'rc',r.returncode,'wall',round(elapsed,2),flush=True)
   assert r.returncode==0 and 'Validation: SUCCESS' in r.stdout and 'FAILURE' not in r.stdout,r.stdout[-2000:]
   res={}
@@ -42,15 +38,20 @@ def verify(mode,seed,meta,tw,itw,secret,values,expected):
   for k,a in ref.items():np.testing.assert_array_equal(res[k],a,err_msg=f'{mode} seed{seed} {k}')
   for o in plan['outputs']:
    z=o['name'];ls=o['lanes'];got=v.decrypt(res,z,secret);want=np.zeros(v.N,dtype=np.int64);want[:len(ls)]=[expected[l] for l in ls];np.testing.assert_array_equal(got,want,err_msg=f'{mode} seed{seed} {z}');observed.update({l:int(got[i]) for i,l in enumerate(ls)})
-  return dict(mode=mode,seed=seed,pisa=sum(1 for _ in (p/'trace_pisa.csv').open()),coefficients_checked=sum(len(a) for a in ref.values()),slots_checked=len(plan['outputs'])*v.N,observed=observed,fixture_sha256=fixture_sha,output_sha256=hashlib.sha256(out.read_bytes()).hexdigest(),returncode=r.returncode,validation='SUCCESS',wall_seconds=elapsed,execution_ms=float(re.search(r'Execution: ([\d.eE+-]+)ms',r.stdout)[1]))
+  return dict(mode=mode,seed=seed,pisa=sum(1 for _ in (p/'trace_pisa.csv').open()),coefficients_checked=sum(len(a) for a in ref.values()),slots_checked=len(plan['outputs'])*v.N,observed=observed,fixture_sha256=fixture_sha,output_sha256=file_sha256(out),returncode=r.returncode,validation='SUCCESS',wall_seconds=elapsed,execution_ms=float(re.search(r'Execution: ([\d.eE+-]+)ms',r.stdout)[1]))
 for seed in range(start_seed,start_seed+seeds):
  rng=np.random.default_rng(1700+seed);sk=rng.integers(-1,2,v.N);secret=[v.ntt(sk,q,g) for q,g in zip(v.QS,v.GS)];meta,tw,itw=v.metadata();v.keygen(meta,secret,rng)
  plan=json.loads((D/'scalar_immediate/plan.json').read_text());values={r['out']:int(rng.integers(0,101)) for r in plan['ref'] if r['op']=='input'}
- for index in (0,16,32,48):values['s'+str(index)]=100
+ width=len(plan['outputs']);assert width in (16,64,128,256)
+ # The same boundary case in the first logical lane of each native input vector.
+ # Use the graph-derived input order instead of assuming register numbering.
+ input_lanes=[r['out'] for r in plan['ref'] if r['op']=='input'];assert len(input_lanes)==4*width
+ for lane in input_lanes[::width]:values[lane]=100
+ assert len({l for o in plan['outputs'] for l in o['lanes']})==width
  expected=dict(values)
  for r in plan['ref']:
   if r['op']=='input':continue
   a,b=[expected[x] for x in r['inputs']];expected[r['out']]=a*b if r['op']=='MUL' else a+b
  for mode in modes:
-  row=verify(mode,seed,meta,tw,itw,secret,values,expected);results.append(row);(D/'verification.json').write_text(json.dumps(results,indent=2)+'\n');print(mode,seed,'PASS',row['coefficients_checked'],row['slots_checked'],flush=True)
+  row=verify(mode,seed,meta,tw,itw,secret,values,expected);assert set(row['observed'])=={l for o in plan['outputs'] for l in o['lanes']};results.append(row);(D/'verification.json').write_text(json.dumps(results,indent=2)+'\n');print(mode,seed,'PASS',row['coefficients_checked'],row['slots_checked'],flush=True)
  assert all(r['observed']==results[-1]['observed'] for r in results if r['seed']==seed)

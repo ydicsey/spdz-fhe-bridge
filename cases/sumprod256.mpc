@@ -1,0 +1,7 @@
+a = sint.get_input_from(0, size=256)
+b = sint.get_input_from(1, size=256)
+c = sint.get_input_from(0, size=256)
+d = sint.get_input_from(1, size=256)
+unused = a * c
+z = a * b + c * d
+print_ln('%s', z.reveal())

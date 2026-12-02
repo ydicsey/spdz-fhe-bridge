@@ -1,8 +1,12 @@
 # SPDZ-FHE Bridge（繁體中文）
 
-研究型 FHE compiler bridge：重用 MP-SPDZ 的 frontend / DAG / DCE，加入 FHE-specific optimization，再交給 Intel HERACLES 原生 Program Mapper、Kerngen、Functional Modeler。目標相對最初 Scalar Immediate Prototype 的**相同 workload 實測時間 ≥100×**，尚未正式達標。
+研究型 FHE compiler bridge：重用 MP-SPDZ 的 frontend / DAG / DCE，加入 FHE-specific optimization，再交給 Intel HERACLES 原生 Program Mapper、Kerngen、Functional Modeler。目標相對最初 Scalar Immediate Prototype 的**相同 workload 實測時間 ≥100×**，已於匹配的 CPU Modeler 批次吞吐量測突破 100×；完整端到端與實體硬體尚未驗收。
 
 目前 v2 支援固定 BGV 測試 context 的公開常數方陣 × secret vector，及相容的多層線性運算。自動選擇 BSGS baby-step size、稀疏 diagonal、同源 rotation hoisting；精確基底等價性檢查後才進入 Intel backend。不是通用 MP-SPDZ VM 或 production FHE，HBM Linker 尚未通過。詳細範圍與歷史測試請看 [English README](README.md) 與 [研究報告](docs/v2-research-report.zh-TW.md)。
+
+## v3 最新研究進度
+
+以[八個 Pass 架構](docs/architecture.md)、[ADR](docs/decisions.md) 與 [P6 全域布局](docs/global-layout.md) 為最新範圍。已支援有限二次 DAG、feature-major batching、共用 orbit 的跨 ciphertext layout conversion 與有限 layout/RELIN 聯合搜尋。Dense128 / Branches64 在各自 hosted Release 的配對 Modeler Execution 實測為 131.80× / 102.72×；P6 的 32 樣本同端點 hybrid 對 uniform 為 1.75×。見[非線性證據](evidence/release-nonlinear/README.md)及 [P6 證據](evidence/release-p6/README.md)。以上為批次吞吐量，不代表單筆延遲或完整端到端。整合分支須重新驗收。下方為原始 v2 路徑說明。
 
 ## 建置與測試
 

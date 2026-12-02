@@ -4,9 +4,13 @@
 
 [繁體中文說明](README_zh-TW.md) · [Compiler v2 research report](docs/v2-research-report.zh-TW.md) · [Benchmark protocol](docs/benchmarking.md) · [Agent instructions](AGENTS.md)
 
-This is an independent research project, not an official MP-SPDZ or Intel product. Experimental alpha; no production cryptographic security guarantee. The research target is **≥100× measured runtime improvement over the original scalar-immediate prototype** on matched workloads. That target has not yet been demonstrated. Neither static instruction ratios nor predicted hardware cycles are runtime measurements.
+This is an independent research project, not an official MP-SPDZ or Intel product. Experimental alpha; no production cryptographic security guarantee. The research target is **≥100× measured runtime improvement over the original scalar-immediate prototype** on matched workloads. CPU Functional Modeler batch-throughput experiments have exceeded 100× on matched scalar-immediate comparisons; the full client-to-hardware end-to-end target remains unmeasured. Neither static instruction ratios nor predicted hardware cycles are runtime measurements.
 
-## Architecture
+## Current v3 development and measured evidence
+
+See the living [architecture and eight-pass inventory](docs/architecture.md), [decision log](docs/decisions.md), and [P6 global layout](docs/global-layout.md). The sections below describe the original v2 CLI and historical experiments; opt-in v3 paths add typed layout conversion, bounded quadratic graphs, feature-major batching and bounded joint layout/RELIN search. On hosted Release runs, the matched dense128 and branches64 nonlinear workloads observed 131.80× and 102.72× Modeler execution speedups respectively ([historical summaries](evidence/release-nonlinear/README.md)). P6's matched fixed-endpoint 32-example hybrid case observed 1.75× over the uniform layout ([P6 summaries](evidence/release-p6/README.md)). These results are batch throughput, not single-example latency, full end-to-end acceptance or physical hardware validation. The integration candidate must independently pass its own checks.
+
+## Architecture (original v2 path)
 
 ```mermaid
 flowchart TD
@@ -36,7 +40,7 @@ The MP-SPDZ Python compiler is reused, not its C++ MPC execution protocol. FHE i
 | Earlier scalar / packed immediate / packed lazy RELIN | Separate frozen vector16 baseline harness |
 | General encrypted matrix-to-matrix, arbitrary loops, CKKS, multi-key MPC | Not supported by v2 CLI |
 | HBM linking and hardware execution | Not validated; known linker failure |
-| ≥100× runtime acceptance | Open research target |
+| ≥100× full end-to-end runtime acceptance | Open research target; matched CPU Modeler batch throughput demonstrated |
 
 The v2 CLI accepts a single basic block, a single secret vector, compile-time-proven public square matrices, compatible sequential matrix-vector products and a final reveal/print. Width is a divisor of 8192, between 2 and 64; native ciphertext validation so far is at 8 and 16. Test arithmetic is modulo 65537 with N=16384, 3 active RNS limbs and 1 special limb. Values use a repeated Galois orbit, with the other orbit zero. The prototype is not a substitute for MP-SPDZ's complete integer semantics, party model, or security guarantees. Unsupported operations fail closed.
 
@@ -107,7 +111,7 @@ The earlier vector16 P0 experiment observed 17,728 / 1,108 / 590 P-ISA and 30.55
 | `Benchmark` | Manual | Choose v2 or P0; repeated warm-up/measurement, JSON report with environment and speed ratios |
 | `Release candidate (CD)` | Maintainer-created `v*` tag | Requires owner-selected LICENSE, full native correctness; source-only tarball, manifest, SHA256SUMS as Actions artifact |
 
-Workflow tokens are read-only, checkout credentials are not persisted, actions are pinned by SHA. No automatic public release or package publishing; a maintainer reviews the candidate and publishes manually. GitHub runner timing is noisy, so CI gates deterministic instruction counts and correctness, not a fixed wall-clock speedup. Hosted Actions have not yet been run for this repository. See [local pre-publication verification](evidence/preflight/README.md) for the actual fresh build/test evidence and uncompleted checks.
+Workflow tokens are read-only, checkout credentials are not persisted, actions are pinned by SHA. No automatic public release or package publishing; a maintainer reviews the candidate and publishes manually. GitHub runner timing is noisy, so CI gates deterministic instruction counts and correctness, not a fixed wall-clock speedup. Hosted Actions have run on development PRs; see [release-baseline evidence](evidence/release-baseline/README.md), [nonlinear evidence](evidence/release-nonlinear/README.md), [P6 evidence](evidence/release-p6/README.md), and the exact integration PR checks. [Local pre-publication verification](evidence/preflight/README.md) is historical.
 
 ## Repository layout
 

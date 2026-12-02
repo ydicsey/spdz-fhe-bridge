@@ -1,0 +1,68 @@
+name: Nonlinear Feature Batch
+on:
+  pull_request:
+    paths:
+      - 'tools/**'
+      - 'tests/**'
+      - 'cases/quadratic*.mpc'
+      - 'scripts/run_batch.py'
+      - 'scripts/bootstrap.py'
+      - 'scripts/build.sh'
+      - 'patches/**'
+      - 'upstreams.lock.json'
+      - 'requirements.txt'
+      - '.github/workflows/feature-batch.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: feature-batch-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  nonlinear:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [dense, branches]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13.5'
+          cache: pip
+      - run: sudo apt-get update && sudo apt-get install -y build-essential cmake patch git
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pytest -q tests
+      - run: python scripts/bootstrap.py
+      - run: scripts/build.sh release
+      - name: Full matched nonlinear native benchmark
+        env:
+          CASE: ${{ matrix.case }}
+        run: python scripts/run_batch.py --case "$CASE" --out results/feature-batch --warmups 1 --repeats 3
+      - name: Summary
+        if: success()
+        run: |
+          echo '## Feature-major nonlinear throughput (CPU Modeler)' >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat results/feature-batch/summary.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: feature-batch-${{ matrix.case }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            results/feature-batch/summary.json
+            results/feature-batch/samples.json
+            results/feature-batch/environment.json
+            results/feature-batch/**/manifest.json
+            results/feature-batch/**/verified-*.json
+            results/feature-batch/**/*.log
+            build/release/*.log
+          retention-days: 30
+          if-no-files-found: warn

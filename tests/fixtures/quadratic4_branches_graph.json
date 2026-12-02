@@ -1,0 +1,2618 @@
+[
+  {
+    "event": "graph",
+    "id": 1,
+    "tape": "fhe_batch_4dab93e21d294060-0",
+    "block": "fhe_batch_4dab93e21d294060-0--0",
+    "nodes": [
+      {
+        "node": 0,
+        "class": "ldsi",
+        "asm": "ldsi s0, -2",
+        "defs": [
+          "s0"
+        ],
+        "uses": []
+      },
+      {
+        "node": 1,
+        "class": "ldsi",
+        "asm": "ldsi s1, 0",
+        "defs": [
+          "s1"
+        ],
+        "uses": []
+      },
+      {
+        "node": 2,
+        "class": "ldsi",
+        "asm": "ldsi s2, 2",
+        "defs": [
+          "s2"
+        ],
+        "uses": []
+      },
+      {
+        "node": 3,
+        "class": "ldsi",
+        "asm": "ldsi s3, -3",
+        "defs": [
+          "s3"
+        ],
+        "uses": []
+      },
+      {
+        "node": 4,
+        "class": "ldsi",
+        "asm": "ldsi s4, 1",
+        "defs": [
+          "s4"
+        ],
+        "uses": []
+      },
+      {
+        "node": 5,
+        "class": "ldsi",
+        "asm": "ldsi s5, 3",
+        "defs": [
+          "s5"
+        ],
+        "uses": []
+      },
+      {
+        "node": 6,
+        "class": "ldsi",
+        "asm": "ldsi s6, -2",
+        "defs": [
+          "s6"
+        ],
+        "uses": []
+      },
+      {
+        "node": 7,
+        "class": "ldsi",
+        "asm": "ldsi s7, 0",
+        "defs": [
+          "s7"
+        ],
+        "uses": []
+      },
+      {
+        "node": 8,
+        "class": "ldsi",
+        "asm": "ldsi s8, -3",
+        "defs": [
+          "s8"
+        ],
+        "uses": []
+      },
+      {
+        "node": 9,
+        "class": "ldsi",
+        "asm": "ldsi s9, -1",
+        "defs": [
+          "s9"
+        ],
+        "uses": []
+      },
+      {
+        "node": 10,
+        "class": "ldsi",
+        "asm": "ldsi s10, 1",
+        "defs": [
+          "s10"
+        ],
+        "uses": []
+      },
+      {
+        "node": 11,
+        "class": "ldsi",
+        "asm": "ldsi s11, 3",
+        "defs": [
+          "s11"
+        ],
+        "uses": []
+      },
+      {
+        "node": 12,
+        "class": "ldsi",
+        "asm": "ldsi s12, 0",
+        "defs": [
+          "s12"
+        ],
+        "uses": []
+      },
+      {
+        "node": 13,
+        "class": "ldsi",
+        "asm": "ldsi s13, 2",
+        "defs": [
+          "s13"
+        ],
+        "uses": []
+      },
+      {
+        "node": 14,
+        "class": "ldsi",
+        "asm": "ldsi s14, -3",
+        "defs": [
+          "s14"
+        ],
+        "uses": []
+      },
+      {
+        "node": 15,
+        "class": "ldsi",
+        "asm": "ldsi s15, -1",
+        "defs": [
+          "s15"
+        ],
+        "uses": []
+      },
+      {
+        "node": 16,
+        "class": "ldsi",
+        "asm": "ldsi s32, -1",
+        "defs": [
+          "s32"
+        ],
+        "uses": []
+      },
+      {
+        "node": 17,
+        "class": "ldsi",
+        "asm": "ldsi s33, 2",
+        "defs": [
+          "s33"
+        ],
+        "uses": []
+      },
+      {
+        "node": 18,
+        "class": "ldsi",
+        "asm": "ldsi s34, -2",
+        "defs": [
+          "s34"
+        ],
+        "uses": []
+      },
+      {
+        "node": 19,
+        "class": "ldsi",
+        "asm": "ldsi s35, 1",
+        "defs": [
+          "s35"
+        ],
+        "uses": []
+      },
+      {
+        "node": 20,
+        "class": "ldsi",
+        "asm": "ldsi s36, 1",
+        "defs": [
+          "s36"
+        ],
+        "uses": []
+      },
+      {
+        "node": 21,
+        "class": "ldsi",
+        "asm": "ldsi s37, -3",
+        "defs": [
+          "s37"
+        ],
+        "uses": []
+      },
+      {
+        "node": 22,
+        "class": "ldsi",
+        "asm": "ldsi s38, 0",
+        "defs": [
+          "s38"
+        ],
+        "uses": []
+      },
+      {
+        "node": 23,
+        "class": "ldsi",
+        "asm": "ldsi s39, 3",
+        "defs": [
+          "s39"
+        ],
+        "uses": []
+      },
+      {
+        "node": 24,
+        "class": "ldsi",
+        "asm": "ldsi s40, 3",
+        "defs": [
+          "s40"
+        ],
+        "uses": []
+      },
+      {
+        "node": 25,
+        "class": "ldsi",
+        "asm": "ldsi s41, -1",
+        "defs": [
+          "s41"
+        ],
+        "uses": []
+      },
+      {
+        "node": 26,
+        "class": "ldsi",
+        "asm": "ldsi s42, 2",
+        "defs": [
+          "s42"
+        ],
+        "uses": []
+      },
+      {
+        "node": 27,
+        "class": "ldsi",
+        "asm": "ldsi s43, -2",
+        "defs": [
+          "s43"
+        ],
+        "uses": []
+      },
+      {
+        "node": 28,
+        "class": "ldsi",
+        "asm": "ldsi s44, -2",
+        "defs": [
+          "s44"
+        ],
+        "uses": []
+      },
+      {
+        "node": 29,
+        "class": "ldsi",
+        "asm": "ldsi s45, 1",
+        "defs": [
+          "s45"
+        ],
+        "uses": []
+      },
+      {
+        "node": 30,
+        "class": "ldsi",
+        "asm": "ldsi s46, -3",
+        "defs": [
+          "s46"
+        ],
+        "uses": []
+      },
+      {
+        "node": 31,
+        "class": "ldsi",
+        "asm": "ldsi s47, 0",
+        "defs": [
+          "s47"
+        ],
+        "uses": []
+      },
+      {
+        "node": 32,
+        "class": "ldsi",
+        "asm": "ldsi s64, -1",
+        "defs": [
+          "s64"
+        ],
+        "uses": []
+      },
+      {
+        "node": 33,
+        "class": "ldsi",
+        "asm": "ldsi s65, 1",
+        "defs": [
+          "s65"
+        ],
+        "uses": []
+      },
+      {
+        "node": 34,
+        "class": "ldsi",
+        "asm": "ldsi s66, 3",
+        "defs": [
+          "s66"
+        ],
+        "uses": []
+      },
+      {
+        "node": 35,
+        "class": "ldsi",
+        "asm": "ldsi s67, -4",
+        "defs": [
+          "s67"
+        ],
+        "uses": []
+      },
+      {
+        "node": 36,
+        "class": "ldsi",
+        "asm": "ldsi s68, 4",
+        "defs": [
+          "s68"
+        ],
+        "uses": []
+      },
+      {
+        "node": 37,
+        "class": "ldsi",
+        "asm": "ldsi s69, -3",
+        "defs": [
+          "s69"
+        ],
+        "uses": []
+      },
+      {
+        "node": 38,
+        "class": "ldsi",
+        "asm": "ldsi s70, -1",
+        "defs": [
+          "s70"
+        ],
+        "uses": []
+      },
+      {
+        "node": 39,
+        "class": "ldsi",
+        "asm": "ldsi s71, 1",
+        "defs": [
+          "s71"
+        ],
+        "uses": []
+      },
+      {
+        "node": 40,
+        "class": "ldsi",
+        "asm": "ldsi s72, 0",
+        "defs": [
+          "s72"
+        ],
+        "uses": []
+      },
+      {
+        "node": 41,
+        "class": "ldsi",
+        "asm": "ldsi s73, 2",
+        "defs": [
+          "s73"
+        ],
+        "uses": []
+      },
+      {
+        "node": 42,
+        "class": "ldsi",
+        "asm": "ldsi s74, 4",
+        "defs": [
+          "s74"
+        ],
+        "uses": []
+      },
+      {
+        "node": 43,
+        "class": "ldsi",
+        "asm": "ldsi s75, -3",
+        "defs": [
+          "s75"
+        ],
+        "uses": []
+      },
+      {
+        "node": 44,
+        "class": "ldsi",
+        "asm": "ldsi s76, -4",
+        "defs": [
+          "s76"
+        ],
+        "uses": []
+      },
+      {
+        "node": 45,
+        "class": "ldsi",
+        "asm": "ldsi s77, -2",
+        "defs": [
+          "s77"
+        ],
+        "uses": []
+      },
+      {
+        "node": 46,
+        "class": "ldsi",
+        "asm": "ldsi s78, 0",
+        "defs": [
+          "s78"
+        ],
+        "uses": []
+      },
+      {
+        "node": 47,
+        "class": "ldsi",
+        "asm": "ldsi s79, 2",
+        "defs": [
+          "s79"
+        ],
+        "uses": []
+      },
+      {
+        "node": 48,
+        "class": "ldsi",
+        "asm": "ldsi s96, 0",
+        "defs": [
+          "s96"
+        ],
+        "uses": []
+      },
+      {
+        "node": 49,
+        "class": "ldsi",
+        "asm": "ldsi s97, -4",
+        "defs": [
+          "s97"
+        ],
+        "uses": []
+      },
+      {
+        "node": 50,
+        "class": "ldsi",
+        "asm": "ldsi s98, 1",
+        "defs": [
+          "s98"
+        ],
+        "uses": []
+      },
+      {
+        "node": 51,
+        "class": "ldsi",
+        "asm": "ldsi s99, -3",
+        "defs": [
+          "s99"
+        ],
+        "uses": []
+      },
+      {
+        "node": 52,
+        "class": "ldsi",
+        "asm": "ldsi s100, 3",
+        "defs": [
+          "s100"
+        ],
+        "uses": []
+      },
+      {
+        "node": 53,
+        "class": "ldsi",
+        "asm": "ldsi s101, -1",
+        "defs": [
+          "s101"
+        ],
+        "uses": []
+      },
+      {
+        "node": 54,
+        "class": "ldsi",
+        "asm": "ldsi s102, 4",
+        "defs": [
+          "s102"
+        ],
+        "uses": []
+      },
+      {
+        "node": 55,
+        "class": "ldsi",
+        "asm": "ldsi s103, 0",
+        "defs": [
+          "s103"
+        ],
+        "uses": []
+      },
+      {
+        "node": 56,
+        "class": "ldsi",
+        "asm": "ldsi s104, -3",
+        "defs": [
+          "s104"
+        ],
+        "uses": []
+      },
+      {
+        "node": 57,
+        "class": "ldsi",
+        "asm": "ldsi s105, 2",
+        "defs": [
+          "s105"
+        ],
+        "uses": []
+      },
+      {
+        "node": 58,
+        "class": "ldsi",
+        "asm": "ldsi s106, -2",
+        "defs": [
+          "s106"
+        ],
+        "uses": []
+      },
+      {
+        "node": 59,
+        "class": "ldsi",
+        "asm": "ldsi s107, 3",
+        "defs": [
+          "s107"
+        ],
+        "uses": []
+      },
+      {
+        "node": 60,
+        "class": "ldsi",
+        "asm": "ldsi s108, 0",
+        "defs": [
+          "s108"
+        ],
+        "uses": []
+      },
+      {
+        "node": 61,
+        "class": "ldsi",
+        "asm": "ldsi s109, -4",
+        "defs": [
+          "s109"
+        ],
+        "uses": []
+      },
+      {
+        "node": 62,
+        "class": "ldsi",
+        "asm": "ldsi s110, 1",
+        "defs": [
+          "s110"
+        ],
+        "uses": []
+      },
+      {
+        "node": 63,
+        "class": "ldsi",
+        "asm": "ldsi s111, -3",
+        "defs": [
+          "s111"
+        ],
+        "uses": []
+      },
+      {
+        "node": 64,
+        "class": "vinputmixed",
+        "asm": "vinputmixed 4, 3, 0, s128(4), 0",
+        "defs": [
+          "s128(4)"
+        ],
+        "uses": []
+      },
+      {
+        "node": 65,
+        "class": "matmuls",
+        "asm": "matmuls 6, s132(4), s0(16), s128(4), 4, 4, 1",
+        "defs": [
+          "s132(4)"
+        ],
+        "uses": [
+          "s0(16)",
+          "s128(4)"
+        ]
+      },
+      {
+        "node": 66,
+        "class": "matmuls",
+        "asm": "matmuls 6, s136(4), s64(16), s128(4), 4, 4, 1",
+        "defs": [
+          "s136(4)"
+        ],
+        "uses": [
+          "s64(16)",
+          "s128(4)"
+        ]
+      },
+      {
+        "node": 67,
+        "class": "muls",
+        "asm": "muls 4, 4, s140(4), s132(4), s132(4)",
+        "defs": [
+          "s140(4)"
+        ],
+        "uses": [
+          "s132(4)",
+          "s132(4)"
+        ],
+        "muls_lanes": [
+          4
+        ],
+        "merge_key": [
+          "Compiler.instructions.muls",
+          1
+        ]
+      },
+      {
+        "node": 68,
+        "class": "muls",
+        "asm": "muls 4, 4, s144(4), s136(4), s136(4)",
+        "defs": [
+          "s144(4)"
+        ],
+        "uses": [
+          "s136(4)",
+          "s136(4)"
+        ],
+        "muls_lanes": [
+          4
+        ],
+        "merge_key": [
+          "Compiler.instructions.muls",
+          1
+        ]
+      },
+      {
+        "node": 69,
+        "class": "matmuls",
+        "asm": "matmuls 6, s148(4), s32(16), s140(4), 4, 4, 1",
+        "defs": [
+          "s148(4)"
+        ],
+        "uses": [
+          "s32(16)",
+          "s140(4)"
+        ]
+      },
+      {
+        "node": 70,
+        "class": "matmuls",
+        "asm": "matmuls 6, s152(4), s96(16), s144(4), 4, 4, 1",
+        "defs": [
+          "s152(4)"
+        ],
+        "uses": [
+          "s96(16)",
+          "s144(4)"
+        ]
+      },
+      {
+        "node": 71,
+        "class": "vadds",
+        "asm": "vadds 4, s156(4), s148(4), s152(4)",
+        "defs": [
+          "s156(4)"
+        ],
+        "uses": [
+          "s148(4)",
+          "s152(4)"
+        ]
+      },
+      {
+        "node": 72,
+        "class": "vasm_open",
+        "asm": "vasm_open 4, 3, True, c0(4), s156(4)",
+        "defs": [
+          "c0(4)"
+        ],
+        "uses": [
+          "s156(4)"
+        ]
+      },
+      {
+        "node": 73,
+        "class": "vprint_reg_plain",
+        "asm": "vprint_reg_plain 4, c0(4)",
+        "defs": [],
+        "uses": [
+          "c0(4)"
+        ]
+      },
+      {
+        "node": 74,
+        "class": "print_char",
+        "asm": "print_char 10",
+        "defs": [],
+        "uses": []
+      }
+    ],
+    "edges": [
+      [
+        0,
+        65
+      ],
+      [
+        1,
+        65
+      ],
+      [
+        2,
+        65
+      ],
+      [
+        3,
+        65
+      ],
+      [
+        4,
+        65
+      ],
+      [
+        5,
+        65
+      ],
+      [
+        6,
+        65
+      ],
+      [
+        7,
+        65
+      ],
+      [
+        8,
+        65
+      ],
+      [
+        9,
+        65
+      ],
+      [
+        10,
+        65
+      ],
+      [
+        11,
+        65
+      ],
+      [
+        12,
+        65
+      ],
+      [
+        13,
+        65
+      ],
+      [
+        14,
+        65
+      ],
+      [
+        15,
+        65
+      ],
+      [
+        16,
+        69
+      ],
+      [
+        17,
+        69
+      ],
+      [
+        18,
+        69
+      ],
+      [
+        19,
+        69
+      ],
+      [
+        20,
+        69
+      ],
+      [
+        21,
+        69
+      ],
+      [
+        22,
+        69
+      ],
+      [
+        23,
+        69
+      ],
+      [
+        24,
+        69
+      ],
+      [
+        25,
+        69
+      ],
+      [
+        26,
+        69
+      ],
+      [
+        27,
+        69
+      ],
+      [
+        28,
+        69
+      ],
+      [
+        29,
+        69
+      ],
+      [
+        30,
+        69
+      ],
+      [
+        31,
+        69
+      ],
+      [
+        32,
+        66
+      ],
+      [
+        33,
+        66
+      ],
+      [
+        34,
+        66
+      ],
+      [
+        35,
+        66
+      ],
+      [
+        36,
+        66
+      ],
+      [
+        37,
+        66
+      ],
+      [
+        38,
+        66
+      ],
+      [
+        39,
+        66
+      ],
+      [
+        40,
+        66
+      ],
+      [
+        41,
+        66
+      ],
+      [
+        42,
+        66
+      ],
+      [
+        43,
+        66
+      ],
+      [
+        44,
+        66
+      ],
+      [
+        45,
+        66
+      ],
+      [
+        46,
+        66
+      ],
+      [
+        47,
+        66
+      ],
+      [
+        48,
+        70
+      ],
+      [
+        49,
+        70
+      ],
+      [
+        50,
+        70
+      ],
+      [
+        51,
+        70
+      ],
+      [
+        52,
+        70
+      ],
+      [
+        53,
+        70
+      ],
+      [
+        54,
+        70
+      ],
+      [
+        55,
+        70
+      ],
+      [
+        56,
+        70
+      ],
+      [
+        57,
+        70
+      ],
+      [
+        58,
+        70
+      ],
+      [
+        59,
+        70
+      ],
+      [
+        60,
+        70
+      ],
+      [
+        61,
+        70
+      ],
+      [
+        62,
+        70
+      ],
+      [
+        63,
+        70
+      ],
+      [
+        64,
+        65
+      ],
+      [
+        64,
+        66
+      ],
+      [
+        65,
+        67
+      ],
+      [
+        66,
+        68
+      ],
+      [
+        67,
+        69
+      ],
+      [
+        68,
+        70
+      ],
+      [
+        69,
+        71
+      ],
+      [
+        70,
+        71
+      ],
+      [
+        71,
+        72
+      ],
+      [
+        72,
+        73
+      ],
+      [
+        73,
+        74
+      ]
+    ],
+    "depths": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      2,
+      2,
+      3,
+      3,
+      4,
+      4,
+      4,
+      5,
+      5,
+      5
+    ],
+    "real_depths": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      2,
+      2,
+      3,
+      3,
+      4,
+      4,
+      4,
+      5,
+      5,
+      5
+    ],
+    "merge_nodes": [
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      72
+    ],
+    "merge_keys": {
+      "64": [
+        "Compiler.instructions_base.vinputmixed",
+        4
+      ],
+      "65": [
+        "Compiler.instructions.matmuls",
+        1
+      ],
+      "66": [
+        "Compiler.instructions.matmuls",
+        1
+      ],
+      "67": [
+        "Compiler.instructions.muls",
+        1
+      ],
+      "68": [
+        "Compiler.instructions.muls",
+        1
+      ],
+      "69": [
+        "Compiler.instructions.matmuls",
+        1
+      ],
+      "70": [
+        "Compiler.instructions.matmuls",
+        1
+      ],
+      "72": [
+        "Compiler.instructions_base.vasm_open",
+        4
+      ]
+    }
+  },
+  {
+    "event": "dce",
+    "id": 1,
+    "removed": [],
+    "remaining": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74
+    ],
+    "edges": [
+      [
+        0,
+        65
+      ],
+      [
+        1,
+        65
+      ],
+      [
+        2,
+        65
+      ],
+      [
+        3,
+        65
+      ],
+      [
+        4,
+        65
+      ],
+      [
+        5,
+        65
+      ],
+      [
+        6,
+        65
+      ],
+      [
+        7,
+        65
+      ],
+      [
+        8,
+        65
+      ],
+      [
+        9,
+        65
+      ],
+      [
+        10,
+        65
+      ],
+      [
+        11,
+        65
+      ],
+      [
+        12,
+        65
+      ],
+      [
+        13,
+        65
+      ],
+      [
+        14,
+        65
+      ],
+      [
+        15,
+        65
+      ],
+      [
+        16,
+        69
+      ],
+      [
+        17,
+        69
+      ],
+      [
+        18,
+        69
+      ],
+      [
+        19,
+        69
+      ],
+      [
+        20,
+        69
+      ],
+      [
+        21,
+        69
+      ],
+      [
+        22,
+        69
+      ],
+      [
+        23,
+        69
+      ],
+      [
+        24,
+        69
+      ],
+      [
+        25,
+        69
+      ],
+      [
+        26,
+        69
+      ],
+      [
+        27,
+        69
+      ],
+      [
+        28,
+        69
+      ],
+      [
+        29,
+        69
+      ],
+      [
+        30,
+        69
+      ],
+      [
+        31,
+        69
+      ],
+      [
+        32,
+        66
+      ],
+      [
+        33,
+        66
+      ],
+      [
+        34,
+        66
+      ],
+      [
+        35,
+        66
+      ],
+      [
+        36,
+        66
+      ],
+      [
+        37,
+        66
+      ],
+      [
+        38,
+        66
+      ],
+      [
+        39,
+        66
+      ],
+      [
+        40,
+        66
+      ],
+      [
+        41,
+        66
+      ],
+      [
+        42,
+        66
+      ],
+      [
+        43,
+        66
+      ],
+      [
+        44,
+        66
+      ],
+      [
+        45,
+        66
+      ],
+      [
+        46,
+        66
+      ],
+      [
+        47,
+        66
+      ],
+      [
+        48,
+        70
+      ],
+      [
+        49,
+        70
+      ],
+      [
+        50,
+        70
+      ],
+      [
+        51,
+        70
+      ],
+      [
+        52,
+        70
+      ],
+      [
+        53,
+        70
+      ],
+      [
+        54,
+        70
+      ],
+      [
+        55,
+        70
+      ],
+      [
+        56,
+        70
+      ],
+      [
+        57,
+        70
+      ],
+      [
+        58,
+        70
+      ],
+      [
+        59,
+        70
+      ],
+      [
+        60,
+        70
+      ],
+      [
+        61,
+        70
+      ],
+      [
+        62,
+        70
+      ],
+      [
+        63,
+        70
+      ],
+      [
+        64,
+        65
+      ],
+      [
+        64,
+        66
+      ],
+      [
+        65,
+        67
+      ],
+      [
+        66,
+        68
+      ],
+      [
+        67,
+        69
+      ],
+      [
+        68,
+        70
+      ],
+      [
+        69,
+        71
+      ],
+      [
+        70,
+        71
+      ],
+      [
+        71,
+        72
+      ],
+      [
+        72,
+        73
+      ],
+      [
+        73,
+        74
+      ]
+    ],
+    "only_ldint": false
+  },
+  {
+    "event": "merge",
+    "id": 1,
+    "rounds": 5,
+    "proposed_groups": {
+      "1": [
+        64
+      ],
+      "2": [
+        65,
+        66
+      ],
+      "3": [
+        67,
+        68
+      ],
+      "4": [
+        69,
+        70
+      ],
+      "5": [
+        72
+      ]
+    },
+    "nodes": [
+      {
+        "node": 0,
+        "class": "ldsi",
+        "asm": "ldsi s0, -2",
+        "defs": [
+          "s0"
+        ],
+        "uses": []
+      },
+      {
+        "node": 1,
+        "class": "ldsi",
+        "asm": "ldsi s1, 0",
+        "defs": [
+          "s1"
+        ],
+        "uses": []
+      },
+      {
+        "node": 2,
+        "class": "ldsi",
+        "asm": "ldsi s2, 2",
+        "defs": [
+          "s2"
+        ],
+        "uses": []
+      },
+      {
+        "node": 3,
+        "class": "ldsi",
+        "asm": "ldsi s3, -3",
+        "defs": [
+          "s3"
+        ],
+        "uses": []
+      },
+      {
+        "node": 4,
+        "class": "ldsi",
+        "asm": "ldsi s4, 1",
+        "defs": [
+          "s4"
+        ],
+        "uses": []
+      },
+      {
+        "node": 5,
+        "class": "ldsi",
+        "asm": "ldsi s5, 3",
+        "defs": [
+          "s5"
+        ],
+        "uses": []
+      },
+      {
+        "node": 6,
+        "class": "ldsi",
+        "asm": "ldsi s6, -2",
+        "defs": [
+          "s6"
+        ],
+        "uses": []
+      },
+      {
+        "node": 7,
+        "class": "ldsi",
+        "asm": "ldsi s7, 0",
+        "defs": [
+          "s7"
+        ],
+        "uses": []
+      },
+      {
+        "node": 8,
+        "class": "ldsi",
+        "asm": "ldsi s8, -3",
+        "defs": [
+          "s8"
+        ],
+        "uses": []
+      },
+      {
+        "node": 9,
+        "class": "ldsi",
+        "asm": "ldsi s9, -1",
+        "defs": [
+          "s9"
+        ],
+        "uses": []
+      },
+      {
+        "node": 10,
+        "class": "ldsi",
+        "asm": "ldsi s10, 1",
+        "defs": [
+          "s10"
+        ],
+        "uses": []
+      },
+      {
+        "node": 11,
+        "class": "ldsi",
+        "asm": "ldsi s11, 3",
+        "defs": [
+          "s11"
+        ],
+        "uses": []
+      },
+      {
+        "node": 12,
+        "class": "ldsi",
+        "asm": "ldsi s12, 0",
+        "defs": [
+          "s12"
+        ],
+        "uses": []
+      },
+      {
+        "node": 13,
+        "class": "ldsi",
+        "asm": "ldsi s13, 2",
+        "defs": [
+          "s13"
+        ],
+        "uses": []
+      },
+      {
+        "node": 14,
+        "class": "ldsi",
+        "asm": "ldsi s14, -3",
+        "defs": [
+          "s14"
+        ],
+        "uses": []
+      },
+      {
+        "node": 15,
+        "class": "ldsi",
+        "asm": "ldsi s15, -1",
+        "defs": [
+          "s15"
+        ],
+        "uses": []
+      },
+      {
+        "node": 16,
+        "class": "ldsi",
+        "asm": "ldsi s32, -1",
+        "defs": [
+          "s32"
+        ],
+        "uses": []
+      },
+      {
+        "node": 17,
+        "class": "ldsi",
+        "asm": "ldsi s33, 2",
+        "defs": [
+          "s33"
+        ],
+        "uses": []
+      },
+      {
+        "node": 18,
+        "class": "ldsi",
+        "asm": "ldsi s34, -2",
+        "defs": [
+          "s34"
+        ],
+        "uses": []
+      },
+      {
+        "node": 19,
+        "class": "ldsi",
+        "asm": "ldsi s35, 1",
+        "defs": [
+          "s35"
+        ],
+        "uses": []
+      },
+      {
+        "node": 20,
+        "class": "ldsi",
+        "asm": "ldsi s36, 1",
+        "defs": [
+          "s36"
+        ],
+        "uses": []
+      },
+      {
+        "node": 21,
+        "class": "ldsi",
+        "asm": "ldsi s37, -3",
+        "defs": [
+          "s37"
+        ],
+        "uses": []
+      },
+      {
+        "node": 22,
+        "class": "ldsi",
+        "asm": "ldsi s38, 0",
+        "defs": [
+          "s38"
+        ],
+        "uses": []
+      },
+      {
+        "node": 23,
+        "class": "ldsi",
+        "asm": "ldsi s39, 3",
+        "defs": [
+          "s39"
+        ],
+        "uses": []
+      },
+      {
+        "node": 24,
+        "class": "ldsi",
+        "asm": "ldsi s40, 3",
+        "defs": [
+          "s40"
+        ],
+        "uses": []
+      },
+      {
+        "node": 25,
+        "class": "ldsi",
+        "asm": "ldsi s41, -1",
+        "defs": [
+          "s41"
+        ],
+        "uses": []
+      },
+      {
+        "node": 26,
+        "class": "ldsi",
+        "asm": "ldsi s42, 2",
+        "defs": [
+          "s42"
+        ],
+        "uses": []
+      },
+      {
+        "node": 27,
+        "class": "ldsi",
+        "asm": "ldsi s43, -2",
+        "defs": [
+          "s43"
+        ],
+        "uses": []
+      },
+      {
+        "node": 28,
+        "class": "ldsi",
+        "asm": "ldsi s44, -2",
+        "defs": [
+          "s44"
+        ],
+        "uses": []
+      },
+      {
+        "node": 29,
+        "class": "ldsi",
+        "asm": "ldsi s45, 1",
+        "defs": [
+          "s45"
+        ],
+        "uses": []
+      },
+      {
+        "node": 30,
+        "class": "ldsi",
+        "asm": "ldsi s46, -3",
+        "defs": [
+          "s46"
+        ],
+        "uses": []
+      },
+      {
+        "node": 31,
+        "class": "ldsi",
+        "asm": "ldsi s47, 0",
+        "defs": [
+          "s47"
+        ],
+        "uses": []
+      },
+      {
+        "node": 32,
+        "class": "ldsi",
+        "asm": "ldsi s64, -1",
+        "defs": [
+          "s64"
+        ],
+        "uses": []
+      },
+      {
+        "node": 33,
+        "class": "ldsi",
+        "asm": "ldsi s65, 1",
+        "defs": [
+          "s65"
+        ],
+        "uses": []
+      },
+      {
+        "node": 34,
+        "class": "ldsi",
+        "asm": "ldsi s66, 3",
+        "defs": [
+          "s66"
+        ],
+        "uses": []
+      },
+      {
+        "node": 35,
+        "class": "ldsi",
+        "asm": "ldsi s67, -4",
+        "defs": [
+          "s67"
+        ],
+        "uses": []
+      },
+      {
+        "node": 36,
+        "class": "ldsi",
+        "asm": "ldsi s68, 4",
+        "defs": [
+          "s68"
+        ],
+        "uses": []
+      },
+      {
+        "node": 37,
+        "class": "ldsi",
+        "asm": "ldsi s69, -3",
+        "defs": [
+          "s69"
+        ],
+        "uses": []
+      },
+      {
+        "node": 38,
+        "class": "ldsi",
+        "asm": "ldsi s70, -1",
+        "defs": [
+          "s70"
+        ],
+        "uses": []
+      },
+      {
+        "node": 39,
+        "class": "ldsi",
+        "asm": "ldsi s71, 1",
+        "defs": [
+          "s71"
+        ],
+        "uses": []
+      },
+      {
+        "node": 40,
+        "class": "ldsi",
+        "asm": "ldsi s72, 0",
+        "defs": [
+          "s72"
+        ],
+        "uses": []
+      },
+      {
+        "node": 41,
+        "class": "ldsi",
+        "asm": "ldsi s73, 2",
+        "defs": [
+          "s73"
+        ],
+        "uses": []
+      },
+      {
+        "node": 42,
+        "class": "ldsi",
+        "asm": "ldsi s74, 4",
+        "defs": [
+          "s74"
+        ],
+        "uses": []
+      },
+      {
+        "node": 43,
+        "class": "ldsi",
+        "asm": "ldsi s75, -3",
+        "defs": [
+          "s75"
+        ],
+        "uses": []
+      },
+      {
+        "node": 44,
+        "class": "ldsi",
+        "asm": "ldsi s76, -4",
+        "defs": [
+          "s76"
+        ],
+        "uses": []
+      },
+      {
+        "node": 45,
+        "class": "ldsi",
+        "asm": "ldsi s77, -2",
+        "defs": [
+          "s77"
+        ],
+        "uses": []
+      },
+      {
+        "node": 46,
+        "class": "ldsi",
+        "asm": "ldsi s78, 0",
+        "defs": [
+          "s78"
+        ],
+        "uses": []
+      },
+      {
+        "node": 47,
+        "class": "ldsi",
+        "asm": "ldsi s79, 2",
+        "defs": [
+          "s79"
+        ],
+        "uses": []
+      },
+      {
+        "node": 48,
+        "class": "ldsi",
+        "asm": "ldsi s96, 0",
+        "defs": [
+          "s96"
+        ],
+        "uses": []
+      },
+      {
+        "node": 49,
+        "class": "ldsi",
+        "asm": "ldsi s97, -4",
+        "defs": [
+          "s97"
+        ],
+        "uses": []
+      },
+      {
+        "node": 50,
+        "class": "ldsi",
+        "asm": "ldsi s98, 1",
+        "defs": [
+          "s98"
+        ],
+        "uses": []
+      },
+      {
+        "node": 51,
+        "class": "ldsi",
+        "asm": "ldsi s99, -3",
+        "defs": [
+          "s99"
+        ],
+        "uses": []
+      },
+      {
+        "node": 52,
+        "class": "ldsi",
+        "asm": "ldsi s100, 3",
+        "defs": [
+          "s100"
+        ],
+        "uses": []
+      },
+      {
+        "node": 53,
+        "class": "ldsi",
+        "asm": "ldsi s101, -1",
+        "defs": [
+          "s101"
+        ],
+        "uses": []
+      },
+      {
+        "node": 54,
+        "class": "ldsi",
+        "asm": "ldsi s102, 4",
+        "defs": [
+          "s102"
+        ],
+        "uses": []
+      },
+      {
+        "node": 55,
+        "class": "ldsi",
+        "asm": "ldsi s103, 0",
+        "defs": [
+          "s103"
+        ],
+        "uses": []
+      },
+      {
+        "node": 56,
+        "class": "ldsi",
+        "asm": "ldsi s104, -3",
+        "defs": [
+          "s104"
+        ],
+        "uses": []
+      },
+      {
+        "node": 57,
+        "class": "ldsi",
+        "asm": "ldsi s105, 2",
+        "defs": [
+          "s105"
+        ],
+        "uses": []
+      },
+      {
+        "node": 58,
+        "class": "ldsi",
+        "asm": "ldsi s106, -2",
+        "defs": [
+          "s106"
+        ],
+        "uses": []
+      },
+      {
+        "node": 59,
+        "class": "ldsi",
+        "asm": "ldsi s107, 3",
+        "defs": [
+          "s107"
+        ],
+        "uses": []
+      },
+      {
+        "node": 60,
+        "class": "ldsi",
+        "asm": "ldsi s108, 0",
+        "defs": [
+          "s108"
+        ],
+        "uses": []
+      },
+      {
+        "node": 61,
+        "class": "ldsi",
+        "asm": "ldsi s109, -4",
+        "defs": [
+          "s109"
+        ],
+        "uses": []
+      },
+      {
+        "node": 62,
+        "class": "ldsi",
+        "asm": "ldsi s110, 1",
+        "defs": [
+          "s110"
+        ],
+        "uses": []
+      },
+      {
+        "node": 63,
+        "class": "ldsi",
+        "asm": "ldsi s111, -3",
+        "defs": [
+          "s111"
+        ],
+        "uses": []
+      },
+      {
+        "node": 64,
+        "class": "vinputmixed",
+        "asm": "vinputmixed 4, 3, 0, s128(4), 0",
+        "defs": [
+          "s128(4)"
+        ],
+        "uses": []
+      },
+      {
+        "node": 65,
+        "class": "matmuls",
+        "asm": "matmuls 12, s132(4), s0(16), s128(4), 4, 4, 1, s136(4), s64(16), s128(4), 4, 4, 1",
+        "defs": [
+          "s132(4)",
+          "s136(4)"
+        ],
+        "uses": [
+          "s0(16)",
+          "s128(4)",
+          "s64(16)",
+          "s128(4)"
+        ]
+      },
+      {
+        "node": 67,
+        "class": "muls",
+        "asm": "muls 8, 4, s140(4), s132(4), s132(4), 4, s144(4), s136(4), s136(4)",
+        "defs": [
+          "s140(4)",
+          "s144(4)"
+        ],
+        "uses": [
+          "s132(4)",
+          "s132(4)",
+          "s136(4)",
+          "s136(4)"
+        ],
+        "muls_lanes": [
+          4,
+          4
+        ],
+        "merge_key": [
+          "Compiler.instructions.muls",
+          1
+        ]
+      },
+      {
+        "node": 69,
+        "class": "matmuls",
+        "asm": "matmuls 12, s148(4), s32(16), s140(4), 4, 4, 1, s152(4), s96(16), s144(4), 4, 4, 1",
+        "defs": [
+          "s148(4)",
+          "s152(4)"
+        ],
+        "uses": [
+          "s32(16)",
+          "s140(4)",
+          "s96(16)",
+          "s144(4)"
+        ]
+      },
+      {
+        "node": 71,
+        "class": "vadds",
+        "asm": "vadds 4, s156(4), s148(4), s152(4)",
+        "defs": [
+          "s156(4)"
+        ],
+        "uses": [
+          "s148(4)",
+          "s152(4)"
+        ]
+      },
+      {
+        "node": 72,
+        "class": "vasm_open",
+        "asm": "vasm_open 4, 3, True, c0(4), s156(4)",
+        "defs": [
+          "c0(4)"
+        ],
+        "uses": [
+          "s156(4)"
+        ]
+      },
+      {
+        "node": 73,
+        "class": "vprint_reg_plain",
+        "asm": "vprint_reg_plain 4, c0(4)",
+        "defs": [],
+        "uses": [
+          "c0(4)"
+        ]
+      },
+      {
+        "node": 74,
+        "class": "print_char",
+        "asm": "print_char 10",
+        "defs": [],
+        "uses": []
+      }
+    ],
+    "edges": [
+      [
+        0,
+        65
+      ],
+      [
+        1,
+        65
+      ],
+      [
+        2,
+        65
+      ],
+      [
+        3,
+        65
+      ],
+      [
+        4,
+        65
+      ],
+      [
+        5,
+        65
+      ],
+      [
+        6,
+        65
+      ],
+      [
+        7,
+        65
+      ],
+      [
+        8,
+        65
+      ],
+      [
+        9,
+        65
+      ],
+      [
+        10,
+        65
+      ],
+      [
+        11,
+        65
+      ],
+      [
+        12,
+        65
+      ],
+      [
+        13,
+        65
+      ],
+      [
+        14,
+        65
+      ],
+      [
+        15,
+        65
+      ],
+      [
+        16,
+        69
+      ],
+      [
+        17,
+        69
+      ],
+      [
+        18,
+        69
+      ],
+      [
+        19,
+        69
+      ],
+      [
+        20,
+        69
+      ],
+      [
+        21,
+        69
+      ],
+      [
+        22,
+        69
+      ],
+      [
+        23,
+        69
+      ],
+      [
+        24,
+        69
+      ],
+      [
+        25,
+        69
+      ],
+      [
+        26,
+        69
+      ],
+      [
+        27,
+        69
+      ],
+      [
+        28,
+        69
+      ],
+      [
+        29,
+        69
+      ],
+      [
+        30,
+        69
+      ],
+      [
+        31,
+        69
+      ],
+      [
+        32,
+        65
+      ],
+      [
+        33,
+        65
+      ],
+      [
+        34,
+        65
+      ],
+      [
+        35,
+        65
+      ],
+      [
+        36,
+        65
+      ],
+      [
+        37,
+        65
+      ],
+      [
+        38,
+        65
+      ],
+      [
+        39,
+        65
+      ],
+      [
+        40,
+        65
+      ],
+      [
+        41,
+        65
+      ],
+      [
+        42,
+        65
+      ],
+      [
+        43,
+        65
+      ],
+      [
+        44,
+        65
+      ],
+      [
+        45,
+        65
+      ],
+      [
+        46,
+        65
+      ],
+      [
+        47,
+        65
+      ],
+      [
+        48,
+        69
+      ],
+      [
+        49,
+        69
+      ],
+      [
+        50,
+        69
+      ],
+      [
+        51,
+        69
+      ],
+      [
+        52,
+        69
+      ],
+      [
+        53,
+        69
+      ],
+      [
+        54,
+        69
+      ],
+      [
+        55,
+        69
+      ],
+      [
+        56,
+        69
+      ],
+      [
+        57,
+        69
+      ],
+      [
+        58,
+        69
+      ],
+      [
+        59,
+        69
+      ],
+      [
+        60,
+        69
+      ],
+      [
+        61,
+        69
+      ],
+      [
+        62,
+        69
+      ],
+      [
+        63,
+        69
+      ],
+      [
+        64,
+        65
+      ],
+      [
+        65,
+        67
+      ],
+      [
+        66,
+        68
+      ],
+      [
+        67,
+        69
+      ],
+      [
+        68,
+        70
+      ],
+      [
+        69,
+        71
+      ],
+      [
+        70,
+        71
+      ],
+      [
+        71,
+        72
+      ],
+      [
+        72,
+        73
+      ],
+      [
+        73,
+        74
+      ]
+    ],
+    "contractions": {
+      "65": [
+        66
+      ],
+      "67": [
+        68
+      ],
+      "69": [
+        70
+      ]
+    }
+  }
+]

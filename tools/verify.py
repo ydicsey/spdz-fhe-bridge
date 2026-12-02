@@ -1,0 +1,65 @@
+"""Execute generated trace through native Mapper and Modeler; independent ring and plaintext checks."""
+import json,sys,os,subprocess,csv,hashlib,collections,time
+from pathlib import Path
+import numpy as np
+import validate as v
+from test_native import setup,store,rot,perm
+from check_rotate import ref_switch
+from hoisted_rotation import inverse_keys
+from check import run
+from compiler import D,ORBIT,T,certify,interpret
+B=Path(sys.argv[1]); S=Path(sys.argv[2]); orbit=np.array([(pow(5,i,2*v.N)-1)//2 for i in range(ORBIT)])
+
+def pack(x):
+    a=np.zeros(v.N,dtype=np.int64); a[orbit]=np.tile(x,ORBIT//len(x));return a
+
+def compile_native(path,disable=False):
+    args=[str(B/'program_mapper'),'--kernlib','CSV']+(['--disable_cache'] if disable else [])+['trace.csv',str(S/'kerngen/kerngen.py')]
+    t=time.monotonic();r=subprocess.run(args,cwd=path,capture_output=True,text=True,timeout=90);elapsed=time.monotonic()-t
+    (path/('mapper-nocache.log' if disable else 'mapper.log')).write_text(r.stdout+r.stderr)
+    if r.returncode:raise RuntimeError(r.stdout[-2000:]+r.stderr[-2000:])
+    return elapsed
+
+def trial(name,seed,cache_check=False):
+    path=D/name; p=json.loads((path/'plan.json').read_text()); certify(p)
+    # Check that the artifact is exactly the trace independently interpreted by certificate.
+    with (path/'trace.csv').open() as f: assert list(csv.reader(f))[1:]==p['rows']
+    t=compile_native(path); pisa=path/'trace_pisa.csv'; memfile=path/'trace_pisa.tw.mem'
+    count=collections.Counter(l.split(',')[1].strip() for l in pisa.open());assert sum(count.values())==p['estimated_pisa'],(count,p['estimated_pisa'])
+    hashes={x.name:hashlib.sha256(x.read_bytes()).hexdigest() for x in (pisa,memfile)}
+    if cache_check:
+        compile_native(path,True); assert hashes=={x.name:hashlib.sha256(x.read_bytes()).hexdigest() for x in (pisa,memfile)}
+    standard={int(row[6]) for row in p['rows'] if row[0]=='rotate'}; hoisted={int(g) for row in p['rows'] if row[0]=='hoist' for g in row[-1].split(';')}
+    rng,secret,m,tw,itw,keys=setup(seed,standard|hoisted)
+    hkeys={g:inverse_keys(m,secret,g,rng) for g in sorted(hoisted)}
+    # Keep only required normal key material. Inverse and standard keys are distinct even at same g.
+    for g in hoisted-standard:
+        for x in list(m):
+            if x.startswith(f'gkg{g}_'):del m[x]
+    x=np.random.default_rng(seed+9900).integers(-20,21,p['n']);v.encrypt(m,'ctin',pack(x),secret,rng)
+    val={'ctin':v.extract(m,'ctin',2)}
+    for z,pt in p['pts'].items():
+        coef=v.ntt(pack(pt)%T,T,3,True);coef=np.where(coef>T//2,coef-T,coef)
+        ct=[[v.ntt(coef,q,g) for q,g in zip(v.Q,v.G)]];store(m,z,ct);val[z]=ct
+    name0=lambda f:f.split('-')[0]
+    for row in p['rows']:
+        op=row[0];z=name0(row[4]); a=name0(row[5]);
+        if op=='hoist':
+            a=name0(row[-2]); gs=list(map(int,row[-1].split(';')))
+            for zz,g in zip(row[4:-2],gs):
+                switched=ref_switch(hkeys[g],val[a]);val[name0(zz)]=[[r[perm(g)] for r in c] for c in switched]
+        elif op=='rotate':val[z]=rot(val[a],int(row[6]),keys)
+        elif op=='add':val[z]=v.add(val[a],val[name0(row[6])])
+        elif op=='mul':val[z]=v.mult(val[a],val[name0(row[6])])
+        else:raise ValueError(op)
+    ref={};store(ref,p['output'],val[p['output']]);want=x
+    for stage in p['src']['stages']:want=(np.asarray(stage['matrix'])@want)%T
+    np.testing.assert_array_equal(interpret(p,x),want)
+    got,stats=run(path,m,tw,itw,ref,f'modeler-seed{seed}');np.testing.assert_array_equal(v.decrypt(got,p['output'],secret),pack(want))
+    stats.update(case=name,seed=seed,mapper_seconds=t,slots_checked=v.N,logical_basis_coefficients=p['n']**2,opcodes=dict(count),output=want.tolist(),selected=p['selected'],standard_ge=sorted(standard),hoist_ge=sorted(hoisted),hashes=hashes,cache_on_off_identical=cache_check,validation='PASS')
+    out=path/f'verified-seed{seed}.json';out.write_text(json.dumps(stats,indent=2)+'\n'); print(name,seed,'PASS',stats['pisa'],stats['execution_ms'],flush=True)
+    return stats
+
+if __name__=='__main__':
+    for arg in sys.argv[3:]:
+        name,seed=arg.split(':'); trial(name,int(seed),cache_check=False)

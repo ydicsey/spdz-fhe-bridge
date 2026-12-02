@@ -1,0 +1,66 @@
+{
+  "status": "PARTIAL_PREPUBLICATION_VALIDATION",
+  "planner_tests": {
+    "pass": 12
+  },
+  "native_kerngen_tests": {
+    "pass": 45
+  },
+  "native_debug_build": {
+    "program_mapper": "PASS",
+    "functional_modeler": "PASS",
+    "flags": "-O0 -g0; SNAP -O0",
+    "build_resumed_after_tool_timeout": true
+  },
+  "v2_dense8": {
+    "three_modes": "PASS",
+    "same_logical_output": true,
+    "samples": [
+      {
+        "case": "matvec8_naive",
+        "pisa": 4520,
+        "execution_ms": 1757.68,
+        "wall_seconds": 6.017003171999988,
+        "coefficients_checked": 98304,
+        "slots_checked": 16384
+      },
+      {
+        "case": "matvec8_bsgs",
+        "pisa": 2660,
+        "execution_ms": 908.635,
+        "wall_seconds": 3.441658078000046,
+        "coefficients_checked": 98304,
+        "slots_checked": 16384
+      },
+      {
+        "case": "matvec8_joint",
+        "pisa": 2414,
+        "execution_ms": 828.374,
+        "wall_seconds": 3.512803847999976,
+        "coefficients_checked": 98304,
+        "slots_checked": 16384
+      }
+    ]
+  },
+  "negative_tests": {
+    "bridge": 7,
+    "mapper": 5,
+    "wrong_key": 1,
+    "status": "PASS"
+  },
+  "cache_on_off": "PASS",
+  "arithmetic_hash_regression": "PASS",
+  "p0_current_compilation_counts": {
+    "scalar_immediate": 17728,
+    "packed_immediate": 1108,
+    "packed_lazy": 590
+  },
+  "p0_current_packed_modes": "PASS",
+  "p0_current_scalar_ciphertext_run": "NOT_COMPLETED (tool timeout)",
+  "p0_repeated_benchmark": "NOT_RUN",
+  "hosted_actions": "NOT_RUN",
+  "native_release_build": "NOT_RUN",
+  "full_suite_one_shot": "NOT_COMPLETED (tool timeout; smoke stages separately passed)",
+  "requirements_note": "Local Python 3.13.5, numpy 2.3.5, pydantic 2.13.5, pytest 9.0.2. CI requirements pin upstream-declared pydantic 1.10.22; exact clean pip install not validated here.",
+  "online_commits": "All three pinned commits verified using GitHub commit API; online git fetch from clean runner not tested."
+}

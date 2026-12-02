@@ -1,0 +1,3 @@
+# Contributing
+
+Read [AGENTS.md](AGENTS.md) and [benchmark protocol](docs/benchmarking.md). Start from a branch; keep PRs focused. Explain upstream reuse, exact algorithm and semantic preconditions, include a minimal trusted `.mpc` or graph fixture and positive/negative tests. New upstream changes must be patches, not vendored checkouts. Run planner and native correctness suites, attach sanitized logs on failure, and report actual benchmark scope. Do not change frozen baselines, expected P-ISA counts or tolerances without review and justification. Avoid real key material or private data. Owner must confirm licensing before accepting contributions or publishing releases.

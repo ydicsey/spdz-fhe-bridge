@@ -1,0 +1,79 @@
+[ 30%] Built target common
+[ 40%] Building CXX object program_mapper/CMakeFiles/program_mapper.dir/trace_parser/program_trace_helper.cpp.o
+[ 50%] Building CXX object program_mapper/CMakeFiles/program_mapper.dir/p_isa/pisa_test_generator.cpp.o
+In file included from <repository>/.deps/intel_sdk/p-isa_tools/program_mapper/p_isa/tests/pisa_instruction_tests.h:15,
+                 from <repository>/.deps/intel_sdk/p-isa_tools/program_mapper/p_isa/pisa_test_generator.h:11,
+                 from <repository>/.deps/intel_sdk/p-isa_tools/program_mapper/p_isa/pisa_test_generator.cpp:4:
+<repository>/.deps/intel_sdk/p-isa_tools/program_mapper/p_isa/tests/pisa_instruction_tests/random_instr_stream_instruction_test.h: In member function 'virtual void RandomStreamInstructionTest::constructTest()':
+<repository>/.deps/intel_sdk/p-isa_tools/program_mapper/p_isa/tests/pisa_instruction_tests/random_instr_stream_instruction_test.h:125:24: warning: 'void std::random_shuffle(_RAIter, _RAIter) [with _RAIter = __gnu_cxx::__normal_iterator<__cxx11::basic_string<char>*, vector<__cxx11::basic_string<char>, allocator<__cxx11::basic_string<char> > > >]' is deprecated: use 'std::shuffle' instead [-Wdeprecated-declarations]
+  125 |     std::random_shuffle(op_tokens.begin() + intermediate_regs.size(), op_tokens.end());
+      |     ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/c++/14/algorithm:61,
+                 from <repository>/.deps/json/include/nlohmann/json.hpp:21,
+                 from <repository>/.deps/intel_sdk/p-isa_tools/program_mapper/p_isa/pisa_test_generator.h:6:
+/usr/include/c++/14/bits/stl_algo.h:4492:5: note: declared here
+ 4492 |     random_shuffle(_RandomAccessIterator __first, _RandomAccessIterator __last)
+      |     ^~~~~~~~~~~~~~
+In file included from <repository>/.deps/intel_sdk/p-isa_tools/program_mapper/p_isa/pisa_test_generator.cpp:5:
+<repository>/.deps/intel_sdk/p-isa_tools/functional_modeler/data_handlers/json_data_handler.h: In instantiation of 'TwiddleMap<T> JSONDataHandler<T>::getINTTTwiddleFactors() const [with T = unsigned int; TwiddleMap<T> = std::unordered_map<std::__cxx11::basic_string<char>, std::vector<std::vector<unsigned int>, std::allocator<std::vector<unsigned int> > >, std::hash<std::__cxx11::basic_string<char> >, std::equal_to<std::__cxx11::basic_string<char> >, std::allocator<std::pair<const std::__cxx11::basic_string<char>, std::vector<std::vector<unsigned int>, std::allocator<std::vector<unsigned int> > > > > >]':
+<repository>/.deps/intel_sdk/p-isa_tools/program_mapper/p_isa/pisa_test_generator.cpp:24:72:   required from here
+   24 |     auto trace_intt_twiddle_factors   = json_data.getINTTTwiddleFactors();
+      |                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~
+<repository>/.deps/intel_sdk/p-isa_tools/functional_modeler/data_handlers/json_data_handler.h:365:17: warning: ISO C++ says that these are ambiguous, even though the worst conversion for the first is better than the worst conversion for the second:
+  365 |                 for (const auto &row : input.value())
+      |                 ^~~
+In file included from <repository>/.deps/snap/glib-core/base.h:179,
+                 from <repository>/.deps/snap/snap-core/Snap.h:9,
+                 from <repository>/.deps/intel_sdk/p-isa_tools/common/graph/graph.h:9,
+                 from <repository>/.deps/intel_sdk/p-isa_tools/program_mapper/p_isa/pisa_test_generator.h:9:
+<repository>/.deps/snap/glib-core/bd.h:429:6: note: candidate 1: 'bool operator!=(const TRec&, const TRec&) [with TRec = nlohmann::json_abi_v3_11_2::detail::iter_impl<const nlohmann::json_abi_v3_11_2::basic_json<> >]'
+  429 | bool operator!=(const TRec& Rec1, const TRec& Rec2){return !(Rec1==Rec2);}
+      |      ^~~~~~~~
+In file included from <repository>/.deps/json/include/nlohmann/json.hpp:46:
+<repository>/.deps/json/include/nlohmann/detail/iterators/iter_impl.hpp:505:10: note: candidate 2: 'bool nlohmann::json_abi_v3_11_2::detail::iter_impl<BasicJsonType>::operator!=(const IterImpl&) const [with IterImpl = nlohmann::json_abi_v3_11_2::detail::iter_impl<const nlohmann::json_abi_v3_11_2::basic_json<> >; typename std::enable_if<(std::is_same<IterImpl, nlohmann::json_abi_v3_11_2::detail::iter_impl<BasicJsonType> >::value || std::is_same<IterImpl, nlohmann::json_abi_v3_11_2::detail::iter_impl<typename std::conditional<std::is_const<_Tp>::value, typename std::remove_const<_Tp>::type, const BasicJsonType>::type> >::value), std::nullptr_t>::type <anonymous> = nullptr; BasicJsonType = const nlohmann::json_abi_v3_11_2::basic_json<>]'
+  505 |     bool operator!=(const IterImpl& other) const
+      |          ^~~~~~~~
+[ 60%] Building CXX object program_mapper/CMakeFiles/program_mapper.dir/main.cpp.o
+In file included from <repository>/.deps/intel_sdk/p-isa_tools/program_mapper/p_isa/tests/pisa_instruction_tests.h:15,
+                 from <repository>/.deps/intel_sdk/p-isa_tools/program_mapper/p_isa/pisa_test_generator.h:11,
+                 from <repository>/.deps/intel_sdk/p-isa_tools/program_mapper/main.cpp:16:
+<repository>/.deps/intel_sdk/p-isa_tools/program_mapper/p_isa/tests/pisa_instruction_tests/random_instr_stream_instruction_test.h: In member function 'virtual void RandomStreamInstructionTest::constructTest()':
+<repository>/.deps/intel_sdk/p-isa_tools/program_mapper/p_isa/tests/pisa_instruction_tests/random_instr_stream_instruction_test.h:125:24: warning: 'void std::random_shuffle(_RAIter, _RAIter) [with _RAIter = __gnu_cxx::__normal_iterator<__cxx11::basic_string<char>*, vector<__cxx11::basic_string<char>, allocator<__cxx11::basic_string<char> > > >]' is deprecated: use 'std::shuffle' instead [-Wdeprecated-declarations]
+  125 |     std::random_shuffle(op_tokens.begin() + intermediate_regs.size(), op_tokens.end());
+      |     ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/c++/14/algorithm:61,
+                 from <repository>/.deps/intel_sdk/p-isa_tools/program_mapper/main.cpp:10:
+/usr/include/c++/14/bits/stl_algo.h:4492:5: note: declared here
+ 4492 |     random_shuffle(_RandomAccessIterator __first, _RandomAccessIterator __last)
+      |     ^~~~~~~~~~~~~~
+[ 70%] Linking CXX executable ../bin/program_mapper
+[100%] Built target program_mapper
+[ 60%] Built target common
+[ 80%] Building CXX object functional_modeler/CMakeFiles/functional_modeler.dir/main.cpp.o
+In file included from <repository>/.deps/intel_sdk/p-isa_tools/functional_modeler/main.cpp:19:
+<repository>/.deps/intel_sdk/p-isa_tools/functional_modeler/data_handlers/json_data_handler.h: In instantiation of 'TwiddleMap<T> JSONDataHandler<T>::getINTTTwiddleFactors() const [with T = unsigned int; TwiddleMap<T> = std::unordered_map<std::__cxx11::basic_string<char>, std::vector<std::vector<unsigned int>, std::allocator<std::vector<unsigned int> > >, std::hash<std::__cxx11::basic_string<char> >, std::equal_to<std::__cxx11::basic_string<char> >, std::allocator<std::pair<const std::__cxx11::basic_string<char>, std::vector<std::vector<unsigned int>, std::allocator<std::vector<unsigned int> > > > > >]':
+<repository>/.deps/intel_sdk/p-isa_tools/functional_modeler/main.cpp:200:72:   required from 'void executePISAInstructions(const FunctionalModelerArguments&, const std::vector<pisa::PISAInstruction*>&, const JSONDataHandler<T>&) [with T = unsigned int]'
+  200 |             auto intt_twiddle_factors = json_data.getINTTTwiddleFactors();
+      |                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~
+<repository>/.deps/intel_sdk/p-isa_tools/functional_modeler/main.cpp:647:40:   required from here
+  647 |                 executePISAInstructions(arguments, p_isa_instructions, input_parser);
+      |                 ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+<repository>/.deps/intel_sdk/p-isa_tools/functional_modeler/data_handlers/json_data_handler.h:365:17: warning: ISO C++ says that these are ambiguous, even though the worst conversion for the first is better than the worst conversion for the second:
+  365 |                 for (const auto &row : input.value())
+      |                 ^~~
+In file included from <repository>/.deps/snap/glib-core/base.h:179,
+                 from <repository>/.deps/snap/snap-core/Snap.h:9,
+                 from <repository>/.deps/intel_sdk/p-isa_tools/common/graph/graph.h:9,
+                 from <repository>/.deps/intel_sdk/p-isa_tools/functional_modeler/functional_models/p_isa_functional_model.h:14,
+                 from <repository>/.deps/intel_sdk/p-isa_tools/functional_modeler/pisa_runtime/pisaprogramruntime.h:12,
+                 from <repository>/.deps/intel_sdk/p-isa_tools/functional_modeler/main.cpp:20:
+<repository>/.deps/snap/glib-core/bd.h:429:6: note: candidate 1: 'bool operator!=(const TRec&, const TRec&) [with TRec = nlohmann::json_abi_v3_11_2::detail::iter_impl<const nlohmann::json_abi_v3_11_2::basic_json<> >]'
+  429 | bool operator!=(const TRec& Rec1, const TRec& Rec2){return !(Rec1==Rec2);}
+      |      ^~~~~~~~
+In file included from <repository>/.deps/json/include/nlohmann/json.hpp:46,
+                 from <repository>/.deps/intel_sdk/p-isa_tools/functional_modeler/data_handlers/json_data_handler.h:11:
+<repository>/.deps/json/include/nlohmann/detail/iterators/iter_impl.hpp:505:10: note: candidate 2: 'bool nlohmann::json_abi_v3_11_2::detail::iter_impl<BasicJsonType>::operator!=(const IterImpl&) const [with IterImpl = nlohmann::json_abi_v3_11_2::detail::iter_impl<const nlohmann::json_abi_v3_11_2::basic_json<> >; typename std::enable_if<(std::is_same<IterImpl, nlohmann::json_abi_v3_11_2::detail::iter_impl<BasicJsonType> >::value || std::is_same<IterImpl, nlohmann::json_abi_v3_11_2::detail::iter_impl<typename std::conditional<std::is_const<_Tp>::value, typename std::remove_const<_Tp>::type, const BasicJsonType>::type> >::value), std::nullptr_t>::type <anonymous> = nullptr; BasicJsonType = const nlohmann::json_abi_v3_11_2::basic_json<>]'
+  505 |     bool operator!=(const IterImpl& other) const
+      |          ^~~~~~~~
+[100%] Linking CXX executable ../bin/functional_modeler
+[100%] Built target functional_modeler

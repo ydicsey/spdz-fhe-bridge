@@ -1,0 +1,19 @@
+name: Correctness or build bug
+description: Reproducible compiler, backend or validation failure
+title: '[bug] '
+body:
+  - type: textarea
+    attributes:
+      label: Reproduction (minimal trusted .mpc or trace, command, expected/observed)
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Environment (upstream SHAs, patches, compiler flags, Python, context, seed)
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Sanitized log and first failed stage (no keys or private data)
+    validations:
+      required: true

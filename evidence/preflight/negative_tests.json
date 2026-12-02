@@ -1,0 +1,66 @@
+{
+  "ir_rejections": [
+    "swapped Galois/output binding",
+    "duplicate Galois",
+    "3-component HOIST",
+    "duplicate output SSA",
+    "incompatible context",
+    "incorrect diagonal",
+    "unproven public matrix"
+  ],
+  "planner_edge_cases": [
+    {
+      "case": "identity",
+      "estimated_pisa": 12,
+      "counts": {
+        "mul": 1
+      }
+    },
+    {
+      "case": "zero",
+      "estimated_pisa": 12,
+      "counts": {
+        "mul": 1
+      }
+    },
+    {
+      "case": "single_diagonal",
+      "estimated_pisa": 632,
+      "counts": {
+        "mul": 1,
+        "rotate": 1
+      }
+    },
+    {
+      "case": "capacity1",
+      "estimated_pisa": 2660,
+      "counts": {
+        "rotate": 4,
+        "mul": 8,
+        "add": 7
+      }
+    }
+  ],
+  "mapper_rejections": [
+    {
+      "case": "even",
+      "returncode": 1
+    },
+    {
+      "case": "duplicate",
+      "returncode": 1
+    },
+    {
+      "case": "arity",
+      "returncode": 1
+    },
+    {
+      "case": "alias",
+      "returncode": 1
+    },
+    {
+      "case": "parts",
+      "returncode": 1
+    }
+  ]
+}

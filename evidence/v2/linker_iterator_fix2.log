@@ -1,0 +1,17 @@
+/tmp/hoist-asm.lia1BV/he_link.py:72: UserWarning: Ignoring configuration flag 'use_xinstfetch'.
+  warnings.warn("Ignoring configuration flag 'use_xinstfetch'.")
+Traceback (most recent call last):
+  File "/tmp/hoist-asm.lia1BV/he_link.py", line 347, in <module>
+    main(config, sys.stdout if args.verbose > 1 else NullIO())
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hoist-asm.lia1BV/he_link.py", line 127, in main
+    p_linker.preload_kernels(kernels_info)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/tmp/hoist-asm.lia1BV/linker/steps/program_linker.py", line 1104, in preload_kernels
+    self._preprocess_cinst_kernel(kernel)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/tmp/hoist-asm.lia1BV/linker/steps/program_linker.py", line 1000, in _preprocess_cinst_kernel
+    minstr_idx = search_minstrs_forward(kernel.minstrs_map, syncm_idx, int(cinstr.spad_address))
+  File "/tmp/hoist-asm.lia1BV/linker/steps/program_linker_utils.py", line 235, in search_minstrs_forward
+    raise RuntimeError(f"Could not find MStore with SPAD address {spad_address} in kernel MInsts.")
+RuntimeError: Could not find MStore with SPAD address 65 in kernel MInsts.

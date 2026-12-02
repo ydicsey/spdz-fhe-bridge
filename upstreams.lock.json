@@ -1,0 +1,7 @@
+{
+  "mp_spdz": {"repo": "https://github.com/data61/MP-SPDZ.git", "commit": "f5f0cd2433c61d464666cbae19da16ac197d7a75", "offline_file": "MP-SPDZ-master.zip", "offline_sha256": "f61bcb28cfa6ff3c42f42efd64ea1a465277bcaa3633898de0371463ff15c41c"},
+  "intel_sdk": {"repo": "https://github.com/IntelLabs/encrypted-computing-sdk.git", "commit": "717e845d4b910f9feea94c37f1a19069228ecb67", "offline_file": "encrypted-computing-sdk-main.zip", "offline_sha256": "050971cb51f8c02daf8c2ee50a274be86ecffc4d13d41594e0c208ba257b6e7b"},
+  "snap": {"repo": "https://github.com/snap-stanford/snap.git", "commit": "6924a035aabd1ce0a547b94e995e142f29eb5040", "offline_file": "snap-6924a035aabd1ce0a547b94e995e142f29eb5040.zip", "offline_sha256": "92b60d3d0acee7619cc174e9f8e2b5b58dc06ee4c4df3cc00779a286c56223c0"},
+  "json": {"url": "https://github.com/nlohmann/json/releases/download/v3.11.2/json.tar.xz", "version": "3.11.2", "offline_file": "json.tar.xz", "offline_sha256": "8c4b26bf4b422252e13f332bc5e388ec0ab5c3443d24399acb675e68278d341f"},
+  "argmap": {"url": "https://raw.githubusercontent.com/helibproject/argmap/main/argmap.h", "local_file": "third_party/argmap/argmap.h", "sha256": "0b3c1a679bf6f605a8c35db63cd1eb9a74630cb5d73e9073e10a51cfa4674dda"}
+}

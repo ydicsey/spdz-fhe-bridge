@@ -1,0 +1,22 @@
+--- a/cmake/dependencies.cmake
++++ b/cmake/dependencies.cmake
+@@ -33,13 +33,16 @@
+ if (NOT snap_POPULATED)
+     FetchContent_Populate(snap)
+     message(STATUS "Building SNAP, this may take a while ...")
+-    execute_process(COMMAND make -j
++    # Bridge build: only the SNAP object used by the SDK; fail on errors.
++    execute_process(COMMAND make -C snap-core Snap.o "CC=${CMAKE_CXX_COMPILER}" "CXXFLAGS=-std=c++98 -O0 -fopenmp -DNDEBUG"
+                     WORKING_DIRECTORY ${snap_SOURCE_DIR}
+-                    OUTPUT_QUIET
+-                    ERROR_QUIET
++                    RESULT_VARIABLE snap_build_rc
+                     OUTPUT_FILE ${FETCHCONTENT_BASE_DIR}/snap.stdout
+                     ERROR_FILE ${FETCHCONTENT_BASE_DIR}/snap.stderr
+     )
++    if(NOT snap_build_rc EQUAL 0)
++        message(FATAL_ERROR "SNAP build failed; see ${FETCHCONTENT_BASE_DIR}/snap.stderr")
++    endif()
+     add_library(snap OBJECT IMPORTED GLOBAL)
+     set_target_properties(snap PROPERTIES IMPORTED_OBJECTS ${snap_SOURCE_DIR}/snap-core/Snap.o)
+     include_directories(${snap_SOURCE_DIR}/snap-core ${snap_SOURCE_DIR}/glib-core)

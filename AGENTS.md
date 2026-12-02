@@ -1,0 +1,50 @@
+# AGENTS.md — SPDZ-FHE Bridge
+
+## Mission
+
+Build a correctness-first, research-grade compiler bridge reusing MP-SPDZ and Intel SDK optimizations. Target ≥100× measured runtime versus the first scalar-immediate P0 prototype on matched workloads; keep packed and BSGS controls. Do not manufacture results or multiply speedups from different workloads. Prioritize correct transformations, reproducible evidence, minimal upstream patches, then performance.
+
+## Ownership / source boundaries
+
+- `upstreams.lock.json` is the source of truth. `.deps/` is disposable and ignored. Do not edit the upstream ZIPs or commit a full copied SDK/MP-SPDZ tree. Represent any necessary upstream change as a small reviewed patch and update tests/provenance. Apply `rotation_v1.patch` → `hoist_v2.patch` → `build_snap.patch`. `assembler_iterator.patch` is experimental and is not auto-applied.
+- Reuse MP-SPDZ native symbolic execution, type selection, graph, scope and DCE. Capture post-DCE before MPC merging. Confirm uninstrumented and instrumented bytecode equality. Do not interpret MPC round count as FHE cost. Do not reinterpret shares or MPC OPEN as FHE decryption without a defined ownership contract.
+- Reuse Intel Mapper, namespace, cache, polynomial expansion, NTT/INTT, key switching and native scheduling. No new P-ISA opcode unless the user explicitly approves a hardware extension. Prefer high-level kernels and existing primitives.
+- HEIR/Fhelipe/OpenFHE are algorithm references, not automatically imported libraries. Consult actual source and pin commit/blob and function. Do not copy GPL Fhelipe source into new bridge code. Preserve copyright notices and license obligations. Do not silently change the license or publish a release.
+
+## Where to work
+
+`tools/compiler.py`: restricted graph parser, cost search, emitted-trace interpreter/certificate. `tools/compile_mpc.py`: CLI. `tools/mp_probe.py`: instrumentation. `tools/verify.py`, `check.py`, `validate.py`, `test_native.py`, `check_rotate.py`, `hoisted_rotation.py`: independent and native correctness harness. `tools/generate_p0_traces.py`, `vector_validation.py`, `verify_p0.py`: frozen P0 workload path. `scripts/run_suite.py`: v2 native suite, benchmark. `benchmarks/run_p0.py`: P0 comparison. `tests/`: fast regression fixtures. `evidence/`: historical observations, not a source for new PASS claims.
+
+## Correctness contract (v2)
+
+Fixed BGV-style test context N=16384, t=65537, 3 active RNS, 4 key RNS, 2-component CT, NTT/Montgomery, one test secret key; repeat logical vector in <5> orbit, zero other orbit. Supported CLI: one input, public constant square matvec chain, final reveal, widths dividing 8192 from 2 to 64. Any broadened context needs explicit legalizer changes and tests. Verify secret/public ownership, dimensions, slots/padding, level, components, representation, key basis, output policy and SSA; reject unsupported shapes or graph edges. Never weaken a verifier to obtain a speedup.
+
+Normal rotation key convention σ_g(s)→s; hoisted key s→σ_(g^-1)(s). Distinct key namespaces even when g matches. Share decomposition only for the same source SSA, compatible context and representation; don't group dependent giant steps. Reject duplicate/invalid Galois elements, invalid arity and aliasing. Cache identity includes ordered Galois list, input/output shapes and context; cache on/off must agree. Do not assume all cache collisions have been eliminated.
+
+For each new transformation: document algebra and preconditions; certify the **emitted** HE trace against original logical semantics; test nontrivial random/basis and boundary inputs, sparse/zero, wrong shapes/keys/diagonal/alias; execute native Mapper and Modeler with validation enabled; compare every output coefficient with independent reference and decrypt every slot including padding. Verify output sink set exactly. Track test failure separately from compile failure. For nonlinear extensions, basis tests alone are insufficient. Test fixtures use deterministic, test-only keys; never use real keys or private inputs.
+
+## Local commands / Definition of Done
+
+```bash
+python -m pytest -q tests
+python scripts/bootstrap.py              # once on clean workspace
+scripts/build.sh release
+python scripts/run_suite.py --suite smoke --out results/smoke-NEW
+./reproduce.sh results/full-NEW
+python scripts/run_suite.py --suite benchmark --out results/bench-NEW --repeats 3 --warmups 1
+python benchmarks/run_p0.py --out results/p0-NEW --repeats 3 --warmups 1
+```
+
+Never run with `-O` or `PYTHONOPTIMIZE`. New output directory per run. Only trusted `.mpc` source: compiler executes Python. Record upstream commits, patch hashes, actual C++ flags, Python/dependencies, host/threads, seed, workload, plan, P-ISA count and raw measured times. Run assertions and negative tests. If unable to run a step, mark NOT_RUN and explain. Keep native logs on failures. Do not infer hardware correctness from Modeler, assembler output, or return code alone. HBM failure is currently an open issue.
+
+## Performance protocol
+
+Primary baseline P0 = original scalar CT + immediate RELIN strategy; for any new workload implement a matched correct scalar version. Secondary controls = packed immediate, naive diagonal, BSGS without hoisting. Compare only same workload/input semantics/context/precision/build flags/threads on same machine. Warm up, interleave strategy order, measure ≥3 samples, report median and spread; distinguish static P-ISA, predicted cycles, Modeler execution, subprocess wall, compile time, client time and actual hardware time. Report memory, keys, transfers where available. No timing threshold on shared GitHub CI; gate correctness and deterministic instruction regressions. ≥100× full end-to-end remains unverified until measured with all agreed costs included. A benchmark must stop on a failed correctness check.
+
+## Git / publication rules
+
+Use branches and PRs; run CI before merge. Keep generated `results/`, `.deps/`, binaries, caches, test fixtures containing key material and credentials out of Git. Do not upload real ciphertexts or private data; only synthetic fixtures, public trace metadata and sanitized logs. Workflow tokens read-only; no `pull_request_target` executing untrusted code; no self-hosted runner for public untrusted PRs. Never publish a release, modify license, create a tag, push to main or change repo visibility without owner authorization. Owner must approve new bridge licensing. `LICENSES/` and THIRD_PARTY_NOTICES remain intact. CD prepares source-only release candidates on user-created tags. Current repo is independent research, not affiliated with Intel or MP-SPDZ.
+
+## Next research priority
+
+Fix/reproduce HBM linker and Galois metadata; global layout/graph optimization including public matrix fusion; general fanout hoisting; level/noise and memory-aware cost model; representative matched 100× benchmarks. Do not change scope or mark unsupported operations as passing to make progress appear larger.

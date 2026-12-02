@@ -1,0 +1,57 @@
+ENABLE_DATA_FORMATS="OFF"
+ENABLE_FUNCTIONAL_MODELER="ON"
+ENABLE_KERNGEN="OFF"
+ENABLE_PROGRAM_MAPPER="ON"
+ENABLE_P_ISA_UTILITIES="OFF"
+CMake Warning (dev) at /usr/share/cmake-3.31/Modules/FetchContent.cmake:1373 (message):
+  The DOWNLOAD_EXTRACT_TIMESTAMP option was not given and policy CMP0135 is
+  not set.  The policy's OLD behavior will be used.  When using a URL
+  download, the timestamps of extracted files should preferably be that of
+  the time of extraction, otherwise code that depends on the extracted
+  contents might not be rebuilt if the URL changes.  The OLD behavior
+  preserves the timestamps from the archive instead, but this is usually not
+  what you want.  Update your project to the NEW behavior or specify the
+  DOWNLOAD_EXTRACT_TIMESTAMP option with a value of true to avoid this
+  robustness issue.
+Call Stack (most recent call first):
+  cmake/dependencies.cmake:3 (FetchContent_Declare)
+  CMakeLists.txt:59 (include)
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+CMake Deprecation Warning at <repository>/.deps/json/CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- Using the multi-header code from <repository>/.deps/json/include/
+CMake Warning (dev) at /usr/share/cmake-3.31/Modules/FetchContent.cmake:1953 (message):
+  Calling FetchContent_Populate(argmap) is deprecated, call
+  FetchContent_MakeAvailable(argmap) instead.  Policy CMP0169 can be set to
+  OLD to allow FetchContent_Populate(argmap) to be called directly for now,
+  but the ability to call it with declared details will be removed completely
+  in a future version.
+Call Stack (most recent call first):
+  cmake/dependencies.cmake:21 (FetchContent_Populate)
+  CMakeLists.txt:59 (include)
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+CMake Warning (dev) at /usr/share/cmake-3.31/Modules/FetchContent.cmake:1953 (message):
+  Calling FetchContent_Populate(snap) is deprecated, call
+  FetchContent_MakeAvailable(snap) instead.  Policy CMP0169 can be set to OLD
+  to allow FetchContent_Populate(snap) to be called directly for now, but the
+  ability to call it with declared details will be removed completely in a
+  future version.
+Call Stack (most recent call first):
+  cmake/dependencies.cmake:34 (FetchContent_Populate)
+  CMakeLists.txt:59 (include)
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+-- Building SNAP, this may take a while ...
+-- Finished building SNAP
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: <repository>/build/debug

@@ -1,0 +1,25 @@
+# Benchmark and correctness protocol
+
+## Baselines
+
+- **P0**: original scalar-immediate ciphertext strategy, frozen `cases/sumprod16.mpc` with 16 logical lanes. `benchmarks/run_p0.py` reconstructs the earlier native graph and trace, runs scalar immediate / packed immediate / packed lazy using the same logical values and test key context. It validates native output coefficients and every slot, then compares medians. New representative workloads must have an independently correct matching scalar implementation before claiming 100×.
+- **v2 controls**: naive packed diagonal, BSGS only, BSGS + Hoist. Four cases: dense8, dense16, sparse8, chain8. All use the same logical vectors, matrices, context, seed and CPU. Normal and inverse-target hoist evaluation keys are necessarily different. These comparisons isolate algorithm improvements on already-packed inputs, not P0 speedup.
+
+## Commands
+
+```
+python scripts/run_suite.py --suite benchmark --out results/b1 --repeats 5 --warmups 1
+python scripts/run_suite.py --suite benchmark --case matvec8 --out results/b2 --repeats 5 --warmups 1
+python benchmarks/run_p0.py --out results/p0 --repeats 5 --warmups 1
+```
+
+Default build is release (`-O2` native mapper/modeler); debug is `-O0`. Keep OMP_NUM_THREADS=2 and OPENBLAS_NUM_THREADS=1. All strategies run in one invocation on the same runner, order rotated, warmups excluded from medians. The subprocess is new each time; this is not an in-process warmed hardware model. Keep both median and range/raw samples. `samples.json` preserves each trial. `summary.json` compares medians; `environment.json` (v2) records build and dependency metadata. Per-trial logs retained. Compile times include Python compiler and bridge plus Mapper for v2; P0 separately records Mapper time. `execution_ms` is the native modeler's reported arithmetic execution field; `wall_seconds` is Modeler subprocess duration including parser/fixture I/O and other Modeler overhead, excluding fixture generation and independent verification. Neither includes all client keygen, encryption/decryption/packing, transfer or physical accelerator latency. `mapper_seconds` in repeated v2 trials may hit cache, unlike fresh compile time.
+
+## Acceptance
+
+1. All strategies must pass logical semantics, native execution, independent coefficient and all-slot decryption comparison; compare logical outputs across modes. Stop on mismatch, not merely return code.
+2. CI deterministically gates P-ISA counts for the pinned v2 context, cache ON/OFF, wrong-key rejection, and historical arithmetic P-ISA/memory hash regression. Changes to legitimate cost or emitted order must be explained and new reference values reviewed. No timing thresholds on shared runners.
+3. Report `speedup = median(T_scalar_P0) / median(T_optimized)` for each matched workload and agreed metric. ≥100× on Modeler execution is a useful intermediate result, not end-to-end hardware acceptance. For final claim include client and transfer costs or clearly define a reproducible evaluator-only metric, and report end-to-end separately. No ratios across different workloads or static count as runtime.
+4. Never claim production FHE security or general MPC equivalence using synthetic BGV parameters. Report HBM/hardware as unverified until actually executed and checked.
+
+Historical experiment data in `evidence/` are read-only research evidence, not freshly generated results. `docs/v2-research-report.zh-TW.md` contains old paths; use current README commands instead. The new run drivers create fresh outputs, never fabricate regression flags from historical files.

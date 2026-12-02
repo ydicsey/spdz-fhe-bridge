@@ -1,0 +1,34 @@
+# SPDZ-FHE Bridge（繁體中文）
+
+研究型 FHE compiler bridge：重用 MP-SPDZ 的 frontend / DAG / DCE，加入 FHE-specific optimization，再交給 Intel HERACLES 原生 Program Mapper、Kerngen、Functional Modeler。目標相對最初 Scalar Immediate Prototype 的**相同 workload 實測時間 ≥100×**，尚未正式達標。
+
+目前 v2 支援固定 BGV 測試 context 的公開常數方陣 × secret vector，及相容的多層線性運算。自動選擇 BSGS baby-step size、稀疏 diagonal、同源 rotation hoisting；精確基底等價性檢查後才進入 Intel backend。不是通用 MP-SPDZ VM 或 production FHE，HBM Linker 尚未通過。詳細範圍與歷史測試請看 [English README](README.md) 與 [研究報告](docs/v2-research-report.zh-TW.md)。
+
+## 建置與測試
+
+Linux，Python 3.13、C++17、CMake ≥3.22、OpenMP；先建立 virtualenv。
+
+```bash
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python scripts/bootstrap.py         # 固定 upstream commits，套用 patches
+scripts/build.sh release            # C++ Mapper / Modeler -O2
+python -m pytest -q tests
+python scripts/run_suite.py --suite smoke --out results/smoke
+```
+
+離線可改用 `python scripts/bootstrap.py --offline-dir /path/to/archives`，不是兩種 bootstrap 都執行。每次使用空的輸出目錄。不要執行不可信任的 `.mpc`，也不要關閉 Python asserts。
+
+```bash
+python tools/compile_mpc.py cases/matvec8.mpc --mp-root .deps/mp_spdz \
+  --sdk .deps/intel_sdk/p-isa_tools --mapper build/release/bin/program_mapper \
+  --out results/demo --mode joint
+./reproduce.sh results/full
+python scripts/run_suite.py --suite benchmark --repeats 3 --warmups 1 --out results/bench
+python benchmarks/run_p0.py --repeats 3 --warmups 1 --out results/p0
+```
+
+CI：PR 執行 planner 測試及 native smoke；main push 執行 full correctness；Benchmark workflow 手動指定 v2/P0；`v*` tag 執行 release candidate（source-only artifact，需 owner 已確認 LICENSE）。不把測試密文、key、cache 或 native binary 上傳 Git。正確性是 hard gate，速度使用同 runner 配對多次量測，不把 P-ISA ratio 當 runtime。
+
+公開 repo 建議 `spdz-fhe-bridge`。新 bridge code 建議 Apache-2.0，需 owner 確認。保留 upstream notices。更多開發規則見 [AGENTS.md](AGENTS.md)；完整驗收條件見 [benchmarking.md](docs/benchmarking.md)；第一次上傳前見 [publication checklist](docs/publication-checklist.md)。

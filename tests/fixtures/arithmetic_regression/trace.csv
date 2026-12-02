@@ -1,0 +1,5 @@
+op,scheme,n,key_rns,output,input0,input1
+mul,BGV,16384,4,ct80-3-3,ct0-2-3,ct16-2-3
+mul,BGV,16384,4,ct96-3-3,ct32-2-3,ct48-2-3
+add,BGV,16384,4,sumct112-3-3,ct80-3-3,ct96-3-3
+relin,BGV,16384,4,ct112-2-3,sumct112-3-3

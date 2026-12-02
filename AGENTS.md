@@ -1,0 +1,81 @@
+# AGENTS.md — SPDZ-FHE Bridge
+
+## Mission
+
+Build a correctness-first, research-grade compiler bridge reusing MP-SPDZ and Intel SDK optimizations. Target ≥100× measured runtime versus the first scalar-immediate P0 prototype on matched workloads; keep packed and BSGS controls. Do not manufacture results or multiply speedups from different workloads. Prioritize correct transformations, reproducible evidence, minimal upstream patches, then performance.
+
+## Ownership / source boundaries
+
+- `upstreams.lock.json` is the source of truth. `.deps/` is disposable and ignored. Do not edit the upstream ZIPs or commit a full copied SDK/MP-SPDZ tree. Represent any necessary upstream change as a small reviewed patch and update tests/provenance. Apply `rotation_v1.patch` → `hoist_v2.patch` → `build_snap.patch`. `assembler_iterator.patch` is experimental and is not auto-applied.
+- Reuse MP-SPDZ native symbolic execution, type selection, graph, scope and DCE. Capture post-DCE before MPC merging. Confirm uninstrumented and instrumented bytecode equality. Do not interpret MPC round count as FHE cost. Do not reinterpret shares or MPC OPEN as FHE decryption without a defined ownership contract.
+- Reuse Intel Mapper, namespace, cache, polynomial expansion, NTT/INTT, key switching and native scheduling. No new P-ISA opcode unless the user explicitly approves a hardware extension. Prefer high-level kernels and existing primitives.
+- HEIR/Fhelipe/OpenFHE are algorithm references, not automatically imported libraries. Consult actual source and pin commit/blob and function. Do not copy GPL Fhelipe source into new bridge code. Preserve copyright notices and license obligations. Do not silently change the license or publish a release.
+
+## Where to work
+
+`tools/compiler.py`: restricted graph parser, cost search, emitted-trace interpreter/certificate. `tools/compile_mpc.py`: CLI. `tools/mp_probe.py`: instrumentation. `tools/verify.py`, `check.py`, `validate.py`, `test_native.py`, `check_rotate.py`, `hoisted_rotation.py`: independent and native correctness harness. `tools/generate_p0_traces.py`, `vector_validation.py`, `verify_p0.py`: frozen P0 workload path. `scripts/run_suite.py`: v2 native suite, benchmark. `benchmarks/run_p0.py`: P0 comparison. `tests/`: fast regression fixtures. `evidence/`: historical observations, not a source for new PASS claims.
+
+## Correctness contract (v2)
+
+Fixed BGV-style test context N=16384, t=65537, 3 active RNS, 4 key RNS, 2-component CT, NTT/Montgomery, one test secret key; repeat logical vector in <5> orbit, zero other orbit. Supported CLI: one input, public constant square matvec chain, final reveal, widths dividing 8192 from 2 to 64. Any broadened context needs explicit legalizer changes and tests. Verify secret/public ownership, dimensions, slots/padding, level, components, representation, key basis, output policy and SSA; reject unsupported shapes or graph edges. Never weaken a verifier to obtain a speedup.
+
+Normal rotation key convention σ_g(s)→s; hoisted key s→σ_(g^-1)(s). Distinct key namespaces even when g matches. Share decomposition only for the same source SSA, compatible context and representation; don't group dependent giant steps. Reject duplicate/invalid Galois elements, invalid arity and aliasing. Cache identity includes ordered Galois list, input/output shapes and context; cache on/off must agree. Do not assume all cache collisions have been eliminated.
+
+For each new transformation: document algebra and preconditions; certify the **emitted** HE trace against original logical semantics; test nontrivial random/basis and boundary inputs, sparse/zero, wrong shapes/keys/diagonal/alias; execute native Mapper and Modeler with validation enabled; compare every output coefficient with independent reference and decrypt every slot including padding. Verify output sink set exactly. Track test failure separately from compile failure. For nonlinear extensions, basis tests alone are insufficient. Test fixtures use deterministic, test-only keys; never use real keys or private inputs.
+
+## Local commands / Definition of Done
+
+```bash
+python -m pytest -q tests
+python scripts/bootstrap.py              # once on clean workspace
+scripts/build.sh release
+python scripts/run_suite.py --suite smoke --out results/smoke-NEW
+./reproduce.sh results/full-NEW
+python scripts/run_suite.py --suite benchmark --out results/bench-NEW --repeats 3 --warmups 1
+python benchmarks/run_p0.py --out results/p0-NEW --repeats 3 --warmups 1
+```
+
+Never run with `-O` or `PYTHONOPTIMIZE`. New output directory per run. Only trusted `.mpc` source: compiler executes Python. Record upstream commits, patch hashes, actual C++ flags, Python/dependencies, host/threads, seed, workload, plan, P-ISA count and raw measured times. Run assertions and negative tests. If unable to run a step, mark NOT_RUN and explain. Keep native logs on failures. Do not infer hardware correctness from Modeler, assembler output, or return code alone. HBM failure is currently an open issue.
+
+## Performance protocol
+
+Primary baseline P0 = original scalar CT + immediate RELIN strategy; for any new workload implement a matched correct scalar version. Secondary controls = packed immediate, naive diagonal, BSGS without hoisting. Compare only same workload/input semantics/context/precision/build flags/threads on same machine. Warm up, interleave strategy order, measure ≥3 samples, report median and spread; distinguish static P-ISA, predicted cycles, Modeler execution, subprocess wall, compile time, client time and actual hardware time. Report memory, keys, transfers where available. No timing threshold on shared GitHub CI; gate correctness and deterministic instruction regressions. ≥100× full end-to-end remains unverified until measured with all agreed costs included. A benchmark must stop on a failed correctness check.
+
+## Git / publication rules
+
+Use branches and PRs; run CI before merge. Keep generated `results/`, `.deps/`, binaries, caches, test fixtures containing key material and credentials out of Git. Do not upload real ciphertexts or private data; only synthetic fixtures, public trace metadata and sanitized logs. Workflow tokens read-only; no `pull_request_target` executing untrusted code; no self-hosted runner for public untrusted PRs. Never publish a release, modify license, create a tag, push to main or change repo visibility without owner authorization. Owner approved Apache-2.0 for independently developed Bridge code on 2026-12-02 (ADR-012). Any later licensing change requires explicit owner authorization. Preserve the applicable terms of third-party material; do not claim ownership or invent contributor/copyright information. `LICENSES/` and THIRD_PARTY_NOTICES remain intact. CD prepares source-only release candidates on user-created tags. Current repo is independent research, not affiliated with Intel or MP-SPDZ.
+
+## Next research priority
+
+Fix/reproduce HBM linker and Galois metadata; global layout/graph optimization including public matrix fusion; general fanout hoisting; level/noise and memory-aware cost model; representative matched 100× benchmarks. Do not change scope or mark unsupported operations as passing to make progress appear larger.
+
+## Commit and pull request conventions
+
+- Use a focused branch per change. Make small, coherent, reviewable commits; avoid mixing unrelated formatting, generated artifacts, and behavior changes.
+- Write clear English imperative subjects (for example, `fix(kerngen): propagate Galois elements`). Use the body to explain why, relevant preconditions, tests actually run, and remaining limitations. Reference real issues or PRs when applicable; do not invent references.
+- Check the staged diff, upstream licensing and attribution, and secret/artifact exclusions before committing. Keep authorship accurate; do not fabricate `Signed-off-by`, co-author trailers, or test results. Add a DCO sign-off only when required and authorized.
+- Open a PR with scope, verification evidence, and known limitations. Request review; do not self-approve, bypass failing checks, force-push, rewrite shared history, or merge without maintainer authorization. Prefer a follow-up commit for review fixes.
+
+## Typed semantic layout extension (v3)
+
+The opt-in `--layout-profile` path accepts only the existing verified public-constant linear chain. `tools/semantic_ir.py` declares a fixed-context two-component ciphertext type and injective logical-to-periodic-slot layouts. Keep the period fixed within a program, unused period slots and the other orbit zero. Never assume that an encrypted value can be repacked by the host. Lower conversions using native rotation/HOIST and public masks; compare direct translation masks against BSGS. Preserve original source semantics, typed boundary basis certificates, exact final sink, full native coefficient/all-slot checks. See `docs/semantic-layout.md`. Run `python scripts/run_layout.py --suite core --out results/layout-core-NEW --seeds 2` and the separate stress suite. General DAG, nonlinear CT-CT operations, cross-period/multi-ciphertext layout conversion, automatic layout search and level/noise qualification are not supported by this path yet. Do not enable them without explicit legalization and negative tests.
+
+## Living architecture, decisions and phase-bound legalization
+
+Read `docs/architecture.md` and `docs/decisions.md` before changing the compiler. Update both in the same PR when architecture, pass contracts, legality, cost model or verification change. Record alternatives, failed experiments, actual test evidence, implementation status and limitations. The eight passes are architectural boundaries, not all implemented passes.
+
+Typed layout lowering must qualify the fixed ternary test-context coefficient-phase bound in `tools/noise.py`; never treat a successful Modeler coefficient comparison as a decryption proof. A default explicit profile remains a hard materialization contract. Only `--allow-absorb-conversions` permits eliminating internal layout materialization if unqualified, preserving endpoint layouts and original logical stages. Certify and bound-check the alternative, or reject. This is not a general noise/security proof or CT-CT legalization. Keep original stress seed 1401 and exact-lift diagnostics; do not weaken checks or change moduli to hide failure.
+
+CI success is necessary, not sufficient for merging. Owner requested repair before merging and allows assistance with qualified merges. Follow ADR-008: current head/merge candidate, all relevant checks including stress, code and license review, no known blocking correctness defects, no self-approval or bypass, preserve stacked ancestry. The initial Apache-2.0 adoption is approved; future licensing changes and publishing still require explicit owner approval. Do not auto-merge a green smoke run or a stale SHA.
+
+## Restricted quadratic DAG extension (ADR-009)
+
+`tools/quadratic_ir.py` is a separate opt-in path (`--mode quadratic-immediate` or `quadratic-lazy`) for one-input, fixed canonical periodic, degree-at-most-two SSA, widths 2..16. Do not conflate logical degree and component count; RELIN reduces 3 -> 2 components, not logical degree. Require equal-component ADD, two-component matvec/rotation/output and complete quadratic witnesses, not just basis vectors. Include native duplicate-operand COPY costs. Bound CT-CT multiplication by N*B_a*B_b and RELIN by B+SWITCH_BOUND only under the existing fixed ternary test context. Re-read original graph, verify native coefficients and every slot. The dense presquare network is an explicit negative regression; reject unqualified plans before native trace emission. Run `python scripts/run_quadratic.py --out results/quadratic-NEW --warmups 1 --repeats 3`. Do not call the current immediate/lazy policies globally optimal; global placement, nonlinear layout propagation, higher degree, security parameter/level selection and complex matched P0 benchmarking remain open. Keep architecture and ADR-009 current.
+
+## Feature-major nonlinear batching (ADR-010)
+
+`tools/batch_ir.py`, `compile_batch.py`, and `verify_batch.py` are a separate opt-in independent-example batch path. Reuse the native quadratic source graph; one feature ciphertext per tile, natural slots are independent examples, zero unused slots. Public weights are centered constant ring polynomials, so phase multiplication bound is |w| times input bound. Allow only qualified 2/3-component CT-PT operations and equal-component ADD; require two components at CT-CT multiplication and reveal. Enumerate at most 10 source-vector placement decisions, certify actual trace, exact sinks and sample coverage; no client-side evaluation or free inter-layer repacking. Preserve canonical dense-presquare rejection. Match scalar/immediate/global whole-program comparisons and retain coefficient/all-slot verification. Use the byte-identical `p0_fixture.py` shared with PR #7. Run `python scripts/run_batch.py --case dense --out results/dense-NEW --warmups 1 --repeats 3` and branches separately. See `docs/feature-batch.md` and ADR-010. Do not equate throughput with single-sample latency or claim general cross-family layout optimization, security or end-to-end acceptance. Update architecture/decisions when adding these capabilities.
+
+## P6 bounded global layout search (ADR-011)
+
+`layout_search.py` / `compile_layout_search.py` / `verify_layout_search.py` use the verified quadratic graph and shared periodic orbit P/F families (period n*batch <=128, 8 source SSA values, 13 full joint layout/placement bits). F anchor-separated layout is not the natural-slot ABI. Every cross-family conversion must lower to ciphertext operations; require 2-component conversions, exact endpoint/sink and phase/resource gates. Preserve original graph, complete degree-two witness checks across all independent sample variables; at period >32 prove each periodic mask repeats by feature width before using block-translation representatives. Cost-order pruning skips only strictly larger emitted model cost after a qualified incumbent; evaluate ties and label skipped feasibility unknown; retain exhaustive comparison. Never present HE live-component proxy as actual hardware memory. Run `python scripts/run_layout_search.py --suite hybrid-small --out results/p6-small-NEW`, `hybrid-large` and `core` separately, with fresh artifact directories. Do not reuse interrupted mapper caches. Natural-slot ABI conversion, larger general graph/tiling search, security/level qualification remain open. Update architecture and ADR-011 with actual evidence.

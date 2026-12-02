@@ -1,0 +1,211 @@
+"""Restricted public-matrix compiler, native MP-SPDZ post-DCE graph to Intel CSV.
+HEIR-inspired BSGS + cost-driven same-source rotation grouping; not a general FHE compiler.
+All values are fixed-context BGV NTT/Montgomery, under one test key. Public constants only.
+"""
+from pathlib import Path
+from collections import Counter
+from functools import lru_cache
+import csv, json, re, sys
+import numpy as np
+
+import os
+D=Path(os.environ.get('FHE_RESULTS_DIR', Path(__file__).resolve().parents[1]/'results')).resolve()
+N,T,ORBIT=16384,65537,8192
+PREFIX=['BGV','16384','4']
+
+def require(ok, msg):
+    if not ok: raise ValueError(msg)
+
+def reg(r):
+    m=re.fullmatch(r'([sc])(\d+)(?:\((\d+)\))?',r)
+    require(m is not None,'register syntax')
+    p,b,w=m.groups(); return [p+str(int(b)+i) for i in range(int(w or 1))]
+
+def source(path):
+    events=json.loads(Path(path).read_text()); graphs=[e for e in events if e['event']=='graph']
+    require(len(graphs)==1,'only one basic block supported')
+    graph=graphs[0]; ds=[e for e in events if e['event']=='dce' and e['id']==graph['id']]
+    require(len(ds)==1 and not ds[0]['only_ldint'],'full native DCE required')
+    d=ds[0]; nodes=[x for x in graph['nodes'] if x['node'] in d['remaining']]
+    cst={}; secret={}; defnodes={}; stages=[]; inp=None; opened=None; printed=False; ended=False
+    edge=set(map(tuple,d['edges']))
+    for x in nodes:
+        k=x['class']; a=x['asm']; defs=x['defs']; uses=x['uses']; ident=x['node']
+        require(not ended,'instruction after output')
+        if k=='ldsi':
+            m=re.fullmatch(r'ldsi (s\d+), (-?\d+)',a)
+            require(m and defs==[m[1]] and not uses and m[1] not in cst,'invalid public constant')
+            cst[m[1]]=int(m[2])%T; defnodes[m[1]]=ident
+        elif k=='vinputmixed':
+            m=re.fullmatch(r'vinputmixed (\d+), 3, 0, (s\d+\(\d+\)), (\d+)',a)
+            require(m and inp is None and defs==[m[2]] and not uses,'only one secret vector input')
+            n=int(m[1]); require(n==len(reg(m[2])) and n>=2 and n<=64 and ORBIT%n==0,'unsupported orbit layout')
+            inp=dict(reg=m[2],n=n,party=int(m[3]));secret[m[2]]=ident
+        elif k=='matmuls':
+            a=a.split(', ')
+            require(len(a)==7 and a[0]=='matmuls 6' and a[1:4]==defs+uses and len(defs)==1 and len(uses)==2,'MATMULS syntax')
+            m,kdim,ncol=map(int,a[4:]); require(inp is not None and m==kdim==inp['n'] and ncol==1,'square public matrix times vector only')
+            expected=inp['reg'] if not stages else stages[-1]['out']
+            require(uses[1]==expected and expected in secret and (secret[expected],ident) in edge,'nonlinear or disconnected graph')
+            ars=reg(uses[0]); require(len(ars)==m*m and all(r in cst and (defnodes[r],ident) in edge for r in ars),'matrix not proven public constants')
+            require(len(reg(defs[0]))==m and defs[0] not in secret,'shape or SSA violation')
+            stages.append(dict(matrix=np.array([cst[r] for r in ars],dtype=np.int64).reshape(m,m).tolist(),src=expected,out=defs[0],node=ident)); secret[defs[0]]=ident
+        elif k=='vasm_open':
+            require(stages and opened is None and uses==[stages[-1]['out']] and len(defs)==1 and (secret[uses[0]],ident) in edge,'only final reveal allowed')
+            require(len(reg(defs[0]))==inp['n'] and a==f"vasm_open {inp['n']}, 3, True, {defs[0]}, {uses[0]}",'unsupported reveal')
+            opened=defs[0]; opnode=ident
+        elif k=='vprint_reg_plain':
+            require(opened and not printed and uses==[opened] and not defs and (opnode,ident) in edge,'print contract'); printed=True; prnode=ident
+        elif k=='print_char':
+            require(printed and a=='print_char 10' and not defs and not uses and (prnode,ident) in edge,'newline contract'); ended=True
+        else: raise ValueError('unsupported opcode: '+str(k))
+    require(inp and stages and ended,'incomplete graph')
+    return dict(input=inp,stages=stages,nodes_before=len(graph['nodes']),nodes_after=len(nodes),removed=d['removed'])
+
+def diagonals(A):
+    n=len(A); A=np.asarray(A,dtype=np.int64)%T
+    out={k:A[np.arange(n),(np.arange(n)+k)%n] for k in range(n)}
+    # All-zero public matrix: multiply by public zero, retaining output shape.
+    return {k:d for k,d in out.items() if np.any(d)} or {0:out[0]}
+
+def chunk_cost(m): return 620 if m==1 else 276+446*m
+
+@lru_cache(None)
+def partition(m, cap):
+    if not m:return (0,())
+    return min((chunk_cost(k)+partition(m-k,cap)[0], (k,)+partition(m-k,cap)[1]) for k in range(1,min(m,cap)+1))
+
+def choices(A,cap=8):
+    n=len(A); active=sorted(diagonals(A)); out=[]
+    for b in range(1,n+1):
+        baby=sorted({k%b for k in active}-{0}); giant=sorted({k//b*b for k in active}-{0}); m=len(baby)
+        for allow in (False,True):
+            cost,batches=partition(m,cap) if allow else (620*m,(1,)*m)
+            out.append(dict(b=b,baby=baby,giant=giant,batches=list(batches),hoist=any(x>1 for x in batches),allow=allow,active=active,estimated_pisa=cost+620*len(giant)+12*len(active)+12*(len(active)-1),decompositions=len(batches)+len(giant),rotations=m+len(giant)))
+    return out
+
+def select(A,mode,cap=8):
+    c=choices(A,cap); n=len(A)
+    if mode=='naive': c=[x for x in c if x['b']==n and not x['allow']]
+    elif mode=='bsgs': c=[x for x in c if not x['allow']]
+    elif mode=='joint': pass
+    else: raise ValueError(mode)
+    return min(c,key=lambda x:(x['estimated_pisa'],x['decompositions'],x['rotations'],x['b'],x['allow']))
+
+def fusion_partition(src, cap=8):
+    """Find a minimum estimated P-ISA contiguous partition of a verified linear chain.
+
+    Only public square matrices, a single input, and final-only reveal are accepted
+    by source(). Composition is over Z_T, with the same fixed layout/context.
+    Keep the original graph for independent certification. Width <= 64 makes
+    int64 products of canonical residues safe (64 * (T-1)**2 < 2**63).
+    """
+    n=src['input']['n']; stages=src['stages']; depth=len(stages)
+    require(2<=n<=64 and ORBIT%n==0 and depth>0,'unsupported fusion shape')
+    matrices=[]
+    for stage in stages:
+        a=np.asarray(stage['matrix'])
+        require(a.shape==(n,n) and np.issubdtype(a.dtype,np.integer),'invalid fusion matrix')
+        matrices.append(a.astype(np.int64)%T)
+    # best[j] = (cost, block count, boundaries) for the first j stages.
+    best=[(0,0,())]+[None]*depth
+    blocks={}; candidates=[]
+    for i in range(depth):
+        product=np.eye(n,dtype=np.int64)
+        for j in range(i+1,depth+1):
+            product=(matrices[j-1]@product)%T
+            selected=select(product,'joint',cap)
+            cost=selected['estimated_pisa']
+            blocks[i,j]=product.copy()
+            candidates.append(dict(start=i,stop=j,estimated_pisa=cost,active=selected['active'],b=selected['b'],batches=selected['batches']))
+            prev=best[i]; candidate=(prev[0]+cost,prev[1]+1,prev[2]+(j,))
+            if best[j] is None or candidate<best[j]: best[j]=candidate
+    baseline=sum(select(a,'joint',cap)['estimated_pisa'] for a in matrices)
+    require(best[-1][0]<=baseline,'fusion cost exceeds unfused baseline')
+    chosen=[];i=0
+    for j in best[-1][2]:
+        chosen.append(dict(start=i,stop=j,matrix=blocks[i,j].tolist()));i=j
+    return dict(original_stages=depth,selected_stages=len(chosen),baseline_pisa=baseline,
+                estimated_pisa=best[-1][0],blocks=chosen,candidates=candidates)
+
+def build(src,mode,cap=8):
+    require(1<=cap<=8,'batch capacity')
+    n=src['input']['n']; rows=[]; pts={}; shapes={'ctin':2}; counter=0; cur='ctin'; selected=[]; cnt=Counter()
+    def fresh(parts):
+        nonlocal counter
+        counter+=1; z=f'ctv{counter}';shapes[z]=parts; return z
+    def fmt(x): return f'{x}-{shapes[x]}-3'
+    def emit(op,*args,shift=0):
+        z=fresh(2); r=[op,*PREFIX,fmt(z),*(fmt(x) for x in args)]
+        if op=='rotate':r.extend([str(pow(5,shift,2*N)),'1','3','3'])
+        rows.append(r);cnt[op]+=1;return z
+    def hoist(x,shifts):
+        require(2<=len(shifts)<=cap,'invalid grouping')
+        zs=[fresh(2) for _ in shifts]; gs=[pow(5,s,2*N) for s in shifts]
+        rows.append(['hoist',*PREFIX,*(fmt(z) for z in zs),fmt(x),';'.join(map(str,gs))]);cnt['hoist']+=1;cnt['hoisted_rotations']+=len(zs);return zs
+    def pt(d):
+        name=f'pt{len(pts)}';pts[name]=list(map(int,d%T));shapes[name]=1;return name
+    def addall(xs):
+        while len(xs)>1:
+            xs=[emit('add',xs[i],xs[i+1]) if i+1<len(xs) else xs[i] for i in range(0,len(xs),2)]
+        return xs[0]
+    fusion=fusion_partition(src,cap) if mode=='global' else None
+    stages=fusion['blocks'] if fusion else src['stages']
+    for stage in stages:
+        A=np.array(stage['matrix']);diags=diagonals(A);s=select(A,'joint' if fusion else mode,cap);selected.append(s);b=s['b'];babies={0:cur};offset=0
+        for batch in s['batches']:
+            shifts=s['baby'][offset:offset+batch];offset+=batch
+            outs=[emit('rotate',cur,shift=shifts[0])] if batch==1 else hoist(cur,shifts)
+            babies.update(zip(shifts,outs))
+        require(offset==len(s['baby']),'uncovered baby rotation')
+        groups=[]
+        for j in sorted({k//b for k in diags}):
+            terms=[emit('mul',babies[k%b],pt(np.roll(diags[k],j*b))) for k in sorted(diags) if k//b==j]
+            g=addall(terms);groups.append(emit('rotate',g,shift=j*b) if j else g)
+        cur=addall(groups)
+    plan=dict(n=n,mode=mode,src=src,pts=pts,output=cur,rows=rows,selected=selected,estimated_pisa=sum(x['estimated_pisa'] for x in selected),counts=dict(cnt))
+    if fusion:
+        require(plan['estimated_pisa']==fusion['estimated_pisa'],'fusion emission cost mismatch')
+        plan['fusion']=fusion
+    certify(plan);return plan
+
+def interpret(plan,x):
+    """Interpret *emitted trace*, not selected plan's claimed layout. x may be all basis vectors."""
+    n=plan['n']; val={'ctin':np.asarray(x,dtype=np.int64)}; val.update({k:np.asarray(v,dtype=np.int64) for k,v in plan['pts'].items()})
+    shape={'ctin':2,**{k:1 for k in plan['pts']}}; gs={pow(5,i,2*N):i for i in range(n)}
+    def sym(f):
+        a,p,r=f.split('-');require(r=='3' and a in val and int(p)==shape[a],'invalid trace input');return a
+    def store(f,a):
+        z,p,r=f.split('-');require(p=='2' and r=='3' and z not in val,'invalid output SSA');val[z]=a%T;shape[z]=2
+    for row in plan['rows']:
+        op,*ctx=row[:4];require(ctx==PREFIX,'context mismatch')
+        f=row[4:]
+        if op=='hoist':
+            ge=list(map(int,f[-1].split(';'))); require(2<=len(ge)<=8 and len(f)==len(ge)+2 and len(set(ge))==len(ge),'hoist arity')
+            a=sym(f[-2]);require(shape[a]==2,'hoist type')
+            for z,g in zip(f[:-2],ge):require(g in gs and g!=1,'wrong rotation orbit');store(z,np.roll(val[a],-gs[g],axis=-1))
+        elif op=='rotate':
+            require(len(f)==6 and f[3:]==['1','3','3'],'rotate shape');a=sym(f[1]);g=int(f[2]);require(shape[a]==2 and g in gs and g!=1,'rotation type');store(f[0],np.roll(val[a],-gs[g],axis=-1))
+        elif op in ('add','mul'):
+            require(len(f)==3,'binary arity');a,b=map(sym,f[1:]);require((shape[a],shape[b])==((2,2) if op=='add' else (2,1)),'binary type')
+            store(f[0],val[a]+val[b] if op=='add' else val[a]*val[b])
+        else:raise ValueError('unsupported HE operation')
+    return val[plan['output']]
+
+def certify(p):
+    # Every implemented map is linear in the single encrypted input; complete basis check.
+    n=p['n'];eye=np.eye(n,dtype=np.int64);want=eye
+    for s in p['src']['stages']:want=(want@np.asarray(s['matrix']).T)%T
+    require(np.array_equal(interpret(p,eye),want),'symbolic linear-map mismatch')
+    return n*n
+
+if __name__=='__main__':
+    for name in sys.argv[1:]:
+        src=source(D/f'{name}_graph.json')
+        (D/f'{name}_candidates.json').write_text(json.dumps([choices(x['matrix']) for x in src['stages']],indent=2)+'\n')
+        for mode in ('naive','bsgs','joint'):
+            p=build(src,mode);d=D/f'{name}_{mode}';d.mkdir(exist_ok=True)
+            (d/'plan.json').write_text(json.dumps(p,indent=2)+'\n')
+            with (d/'trace.csv').open('w') as f:
+                w=csv.writer(f,lineterminator='\n');w.writerow(['op','scheme','n','key_rns','output','input0','input1']);w.writerows(p['rows'])
+            print(name,mode,p['estimated_pisa'],[(s['b'],s['batches']) for s in p['selected']])

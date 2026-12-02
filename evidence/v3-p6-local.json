@@ -1,0 +1,668 @@
+{
+  "status": "PASS for recorded split native trials only",
+  "build": "debug",
+  "scope": "local diagnostic single trial per case; not release timings",
+  "binaries": {
+    "program_mapper": "e5c8f694d11e4646b6d3cd1e5e1968691a4954a0dfbea0e2ad7942e25ea6263a",
+    "functional_modeler": "2409569c8983dade9e366967e85e6446ce35dabf017f4f9fe0174bb33b441096"
+  },
+  "tests": {
+    "inherited": 79,
+    "new": 24,
+    "execution": "split groups all passed; full monolithic run hit tool limit"
+  },
+  "full_driver_smoke": "NOT_COMPLETED: local tool timeout after both fresh compiles; native modes executed separately",
+  "coefficients_checked": 1671168,
+  "slots_checked": 278528,
+  "results": [
+    {
+      "case": "p6-32-hybrid",
+      "stats": {
+        "pisa": 2636,
+        "coefficients_checked": 393216,
+        "execution_ms": 864.194,
+        "wall_seconds": 3.7220539429999917,
+        "fixture_sha256": "db04e54bf420bec480e61a731dea399c30e855e610c6bff0fff7782149df313e",
+        "output_sha256": "1457d99f2444e2798c9bae3af08697f25f13d339886977ac674a264b81e5ad30",
+        "validation": "PASS",
+        "seed": 1901,
+        "slots_checked": 65536,
+        "logical_outputs_checked": 128,
+        "logical_output_sha256": "f53c25cef40bad4c3d8e2c7852d6ecaae76df97072756e0f11d7d17c84918c10",
+        "certificate": {
+          "qualified": true,
+          "first_unqualified": null,
+          "limit": "244249322562464906608246784",
+          "modulus": "488498645124929813216493569",
+          "max_bound": "276705001437441934280",
+          "witnesses": 511,
+          "witness_method": "sample-translation-representatives",
+          "boundary_slots": 588672,
+          "pisa": 2636,
+          "relins": 1,
+          "standard_ge": [],
+          "hoisted_ge": [
+            5,
+            25,
+            125
+          ],
+          "evaluation_keys": 4,
+          "input_ciphertexts": 1,
+          "output_ciphertexts": 4,
+          "peak_live_components": 22
+        },
+        "layouts": {
+          "s32(4)": "P",
+          "s36(4)": "P",
+          "s40(4)": "P",
+          "s44(4)": "P",
+          "s48(4)": "P",
+          "s52(4)": "F"
+        },
+        "output_family": "F",
+        "conversions": [
+          {
+            "from": "s48(4)",
+            "to": "s52(4)",
+            "source": "P",
+            "target": "F",
+            "values": [
+              "ct9",
+              "ct10",
+              "ct11",
+              "ct12"
+            ]
+          }
+        ]
+      },
+      "manifest": {
+        "version": "p6-shared-orbit-v1",
+        "source_sha256": "3fc92cb14d0eeaa4cf8c3ee9cdaf672d90f5b19c9c0ba6826d3431bb4be2371d",
+        "bytecode_sha256": "6512cf69577dbaf46d96fd8bd86ee99cd38de8d0f5273ec3956de54ebd884653",
+        "native_probe_identical": true,
+        "batch": 32,
+        "period": 128,
+        "layouts": {
+          "s32(4)": "P",
+          "s36(4)": "P",
+          "s40(4)": "P",
+          "s44(4)": "P",
+          "s48(4)": "P",
+          "s52(4)": "F"
+        },
+        "output_family": "F",
+        "decisions": [],
+        "conversions": [
+          {
+            "from": "s48(4)",
+            "to": "s52(4)",
+            "source": "P",
+            "target": "F",
+            "values": [
+              "ct9",
+              "ct10",
+              "ct11",
+              "ct12"
+            ]
+          }
+        ],
+        "certificate": {
+          "qualified": true,
+          "first_unqualified": null,
+          "limit": "244249322562464906608246784",
+          "modulus": "488498645124929813216493569",
+          "max_bound": "276705001437441934280",
+          "witnesses": 511,
+          "witness_method": "sample-translation-representatives",
+          "boundary_slots": 588672,
+          "pisa": 2636,
+          "relins": 1,
+          "standard_ge": [],
+          "hoisted_ge": [
+            5,
+            25,
+            125
+          ],
+          "evaluation_keys": 4,
+          "input_ciphertexts": 1,
+          "output_ciphertexts": 4,
+          "peak_live_components": 22
+        },
+        "qualified_candidates": 4,
+        "candidates": 512,
+        "pisa": 2636,
+        "artifact_hashes": {
+          "plan.json": "5ad15bbd17fb93d2ba3372f9a92c56f146b3c8de784b15143cc9a922960467f7",
+          "search.json": "e48f45dd51b5d43ddf3f36d0463327b5aeb9e1f1db3706a816a654ad51fe7333",
+          "trace.csv": "e8b26e91eda17ee7cc1ec6d7be07cd6078da0124aed87742000931a4bd6eee51",
+          "trace_pisa.csv": "aa9a920df4f7926f82f9ca11457748cb2687cc8b711795217f294ce895dc6c20",
+          "trace_pisa.tw.mem": "948d68a11b91e55b3efea602701ca97ad3f2f8bd337402a3e55ac9a2b866892b"
+        }
+      },
+      "search": {
+        "search": "finite-per-SSA-layout-and-placement",
+        "search_order": "cost",
+        "limits": {
+          "max_inputs": 16,
+          "max_outputs": 16,
+          "max_keys": 64,
+          "max_live_components": 256
+        },
+        "input_family": "P",
+        "output_family": "F",
+        "uniform": false,
+        "placement": "full",
+        "assignments": 512,
+        "qualified": 4,
+        "cost_pruned": 508,
+        "rejections": {}
+      }
+    },
+    {
+      "case": "p6-32-uniform",
+      "stats": {
+        "pisa": 4292,
+        "coefficients_checked": 393216,
+        "execution_ms": 2741.08,
+        "wall_seconds": 8.268170086999817,
+        "fixture_sha256": "ecfab81fc0162a27cf7b4b85c609a1d821d3f7f775300494810b6c8d70cd78f9",
+        "output_sha256": "c4b9990794a64cbebc9ab9e08dd15fd82ee35cb35d94c1df944b8e940753b35c",
+        "validation": "PASS",
+        "seed": 1901,
+        "slots_checked": 65536,
+        "logical_outputs_checked": 128,
+        "logical_output_sha256": "f53c25cef40bad4c3d8e2c7852d6ecaae76df97072756e0f11d7d17c84918c10",
+        "certificate": {
+          "qualified": true,
+          "first_unqualified": null,
+          "limit": "244249322562464906608246784",
+          "modulus": "488498645124929813216493569",
+          "max_bound": "11061591368816419155377320",
+          "witnesses": 511,
+          "witness_method": "sample-translation-representatives",
+          "boundary_slots": 392448,
+          "pisa": 4292,
+          "relins": 1,
+          "standard_ge": [
+            5,
+            25,
+            18985
+          ],
+          "hoisted_ge": [
+            5,
+            25,
+            125
+          ],
+          "evaluation_keys": 7,
+          "input_ciphertexts": 1,
+          "output_ciphertexts": 4,
+          "peak_live_components": 12
+        },
+        "layouts": {
+          "s32(4)": "P",
+          "s36(4)": "P",
+          "s40(4)": "P",
+          "s44(4)": "P",
+          "s48(4)": "P",
+          "s52(4)": "P"
+        },
+        "output_family": "F",
+        "conversions": [
+          {
+            "from": "s52(4)",
+            "to": "output",
+            "source": "P",
+            "target": "F",
+            "values": [
+              "ct23",
+              "ct24",
+              "ct25",
+              "ct26"
+            ]
+          }
+        ]
+      },
+      "manifest": {
+        "version": "p6-shared-orbit-v1",
+        "source_sha256": "3fc92cb14d0eeaa4cf8c3ee9cdaf672d90f5b19c9c0ba6826d3431bb4be2371d",
+        "bytecode_sha256": "6512cf69577dbaf46d96fd8bd86ee99cd38de8d0f5273ec3956de54ebd884653",
+        "native_probe_identical": true,
+        "batch": 32,
+        "period": 128,
+        "layouts": {
+          "s32(4)": "P",
+          "s36(4)": "P",
+          "s40(4)": "P",
+          "s44(4)": "P",
+          "s48(4)": "P",
+          "s52(4)": "P"
+        },
+        "output_family": "F",
+        "decisions": [],
+        "conversions": [
+          {
+            "from": "s52(4)",
+            "to": "output",
+            "source": "P",
+            "target": "F",
+            "values": [
+              "ct23",
+              "ct24",
+              "ct25",
+              "ct26"
+            ]
+          }
+        ],
+        "certificate": {
+          "qualified": true,
+          "first_unqualified": null,
+          "limit": "244249322562464906608246784",
+          "modulus": "488498645124929813216493569",
+          "max_bound": "11061591368816419155377320",
+          "witnesses": 511,
+          "witness_method": "sample-translation-representatives",
+          "boundary_slots": 392448,
+          "pisa": 4292,
+          "relins": 1,
+          "standard_ge": [
+            5,
+            25,
+            18985
+          ],
+          "hoisted_ge": [
+            5,
+            25,
+            125
+          ],
+          "evaluation_keys": 7,
+          "input_ciphertexts": 1,
+          "output_ciphertexts": 4,
+          "peak_live_components": 12
+        },
+        "qualified_candidates": 4,
+        "candidates": 16,
+        "pisa": 4292,
+        "artifact_hashes": {
+          "plan.json": "50b00e4277f456d3e1176c324dd38d19cda0bdf9eab9694bb3f3818fbd1b856d",
+          "search.json": "61a07edd038e793bbaeba69b2bbdee6c8e77d0f5fbaafc64dfc5dcd719c9a015",
+          "trace.csv": "64f5c44598295fc7e16679781379cfbbe92e0db8cecf07d91ce97f8af4384d86",
+          "trace_pisa.csv": "9e86bb3a9b9fd1fe44bd737831c24b3dca53f21d9d0f0398b04f2ec17950f7b9",
+          "trace_pisa.tw.mem": "e87bc7acd0a3012ec18a8e6083b97bd4cfdb600bff1ff7561ef839330dbecc32"
+        }
+      },
+      "search": {
+        "search": "finite-per-SSA-layout-and-placement",
+        "search_order": "cost",
+        "limits": {
+          "max_inputs": 16,
+          "max_outputs": 16,
+          "max_keys": 64,
+          "max_live_components": 256
+        },
+        "input_family": "P",
+        "output_family": "F",
+        "uniform": true,
+        "placement": "full",
+        "assignments": 16,
+        "qualified": 4,
+        "cost_pruned": 12,
+        "rejections": {}
+      }
+    },
+    {
+      "case": "p6-32-merge",
+      "stats": {
+        "pisa": 4808,
+        "coefficients_checked": 98304,
+        "execution_ms": 2492.21,
+        "wall_seconds": 5.501922687000842,
+        "fixture_sha256": "2dd9a5c197512114986ab0941730e7bb5ab66daafd8387ba833866e644dd7453",
+        "output_sha256": "a5344f8bc58d36bf42070e9d307a6bc318f08673a57b26845f9bd92a778a56eb",
+        "validation": "PASS",
+        "seed": 1902,
+        "slots_checked": 16384,
+        "logical_outputs_checked": 128,
+        "logical_output_sha256": "072f55995cabd84418626f12e545418aae2019615f0021b073c99491ecd87255",
+        "certificate": {
+          "qualified": true,
+          "first_unqualified": null,
+          "limit": "244249322562464906608246784",
+          "modulus": "488498645124929813216493569",
+          "max_bound": "199341244123832120",
+          "witnesses": 511,
+          "witness_method": "sample-translation-representatives",
+          "boundary_slots": 1046528,
+          "pisa": 4808,
+          "relins": 4,
+          "standard_ge": [
+            3797,
+            18985,
+            29389
+          ],
+          "hoisted_ge": [],
+          "evaluation_keys": 4,
+          "input_ciphertexts": 4,
+          "output_ciphertexts": 1,
+          "peak_live_components": 22
+        },
+        "layouts": {
+          "s64(4)": "F",
+          "s68(4)": "F",
+          "s72(4)": "F",
+          "s76(4)": "F"
+        },
+        "output_family": "P",
+        "conversions": [
+          {
+            "from": "s76(4)",
+            "to": "output",
+            "source": "F",
+            "target": "P",
+            "values": [
+              "ct70"
+            ]
+          }
+        ]
+      },
+      "manifest": {
+        "version": "p6-shared-orbit-v1",
+        "source_sha256": "e5eb7e1d12c827846d277b1f6fe60a226dcd64fddb7873051f1ec31f4f094912",
+        "bytecode_sha256": "c6464c821123b8efe5847cc9929c8506f8426c63674c23869afbc1dde9823397",
+        "native_probe_identical": true,
+        "batch": 32,
+        "period": 128,
+        "layouts": {
+          "s64(4)": "F",
+          "s68(4)": "F",
+          "s72(4)": "F",
+          "s76(4)": "F"
+        },
+        "output_family": "P",
+        "decisions": [
+          "s72(4)"
+        ],
+        "conversions": [
+          {
+            "from": "s76(4)",
+            "to": "output",
+            "source": "F",
+            "target": "P",
+            "values": [
+              "ct70"
+            ]
+          }
+        ],
+        "certificate": {
+          "qualified": true,
+          "first_unqualified": null,
+          "limit": "244249322562464906608246784",
+          "modulus": "488498645124929813216493569",
+          "max_bound": "199341244123832120",
+          "witnesses": 511,
+          "witness_method": "sample-translation-representatives",
+          "boundary_slots": 1046528,
+          "pisa": 4808,
+          "relins": 4,
+          "standard_ge": [
+            3797,
+            18985,
+            29389
+          ],
+          "hoisted_ge": [],
+          "evaluation_keys": 4,
+          "input_ciphertexts": 4,
+          "output_ciphertexts": 1,
+          "peak_live_components": 22
+        },
+        "qualified_candidates": 2,
+        "candidates": 32,
+        "pisa": 4808,
+        "artifact_hashes": {
+          "plan.json": "1680db7ec0a4bee2a0b9f65c5d02682bef9ca57449634fbc1540cb0e27e21e8d",
+          "search.json": "88e7a957f083f2357122be1f2da34ebb147e4cba25f4ef24af572178850f6e54",
+          "trace.csv": "edab5e33b54ead5d1bb3a1a0979e43cca90b3f7e973f7c8a90324de4e42b0677",
+          "trace_pisa.csv": "65b2708de83da8b6f9afcec442cab1c77a6e8a203f3f25d4cd148dad4e08a596",
+          "trace_pisa.tw.mem": "268172635ab89440052a0231e60455154ecc250cdeb7d2cfbaa5f4f7e1b47391"
+        }
+      },
+      "search": {
+        "search": "finite-per-SSA-layout-and-placement",
+        "search_order": "cost",
+        "limits": {
+          "max_inputs": 16,
+          "max_outputs": 16,
+          "max_keys": 64,
+          "max_live_components": 256
+        },
+        "input_family": "F",
+        "output_family": "P",
+        "uniform": false,
+        "placement": "full",
+        "assignments": 32,
+        "qualified": 2,
+        "cost_pruned": 30,
+        "rejections": {}
+      }
+    },
+    {
+      "case": "p6-32-auto",
+      "stats": {
+        "pisa": 2912,
+        "coefficients_checked": 393216,
+        "execution_ms": 825.899,
+        "wall_seconds": 2.4709072740006377,
+        "fixture_sha256": "3de25f566627490358b2419490acad93a42ff61e25a34dbeca9235ff8cbd4001",
+        "output_sha256": "a9988f56d95178607266df0d24b8115f88d86ab25138245dfb4beec728960491",
+        "validation": "PASS",
+        "seed": 1902,
+        "slots_checked": 65536,
+        "logical_outputs_checked": 128,
+        "logical_output_sha256": "072f55995cabd84418626f12e545418aae2019615f0021b073c99491ecd87255",
+        "certificate": {
+          "qualified": true,
+          "first_unqualified": null,
+          "limit": "244249322562464906608246784",
+          "modulus": "488498645124929813216493569",
+          "max_bound": "60641533300348192",
+          "witnesses": 511,
+          "witness_method": "sample-translation-representatives",
+          "boundary_slots": 1046528,
+          "pisa": 2912,
+          "relins": 4,
+          "standard_ge": [],
+          "hoisted_ge": [],
+          "evaluation_keys": 1,
+          "input_ciphertexts": 4,
+          "output_ciphertexts": 4,
+          "peak_live_components": 22
+        },
+        "layouts": {
+          "s64(4)": "F",
+          "s68(4)": "F",
+          "s72(4)": "F",
+          "s76(4)": "F"
+        },
+        "output_family": "F",
+        "conversions": []
+      },
+      "manifest": {
+        "version": "p6-shared-orbit-v1",
+        "source_sha256": "e5eb7e1d12c827846d277b1f6fe60a226dcd64fddb7873051f1ec31f4f094912",
+        "bytecode_sha256": "c6464c821123b8efe5847cc9929c8506f8426c63674c23869afbc1dde9823397",
+        "native_probe_identical": true,
+        "batch": 32,
+        "period": 128,
+        "layouts": {
+          "s64(4)": "F",
+          "s68(4)": "F",
+          "s72(4)": "F",
+          "s76(4)": "F"
+        },
+        "output_family": "F",
+        "decisions": [
+          "s72(4)"
+        ],
+        "conversions": [],
+        "certificate": {
+          "qualified": true,
+          "first_unqualified": null,
+          "limit": "244249322562464906608246784",
+          "modulus": "488498645124929813216493569",
+          "max_bound": "60641533300348192",
+          "witnesses": 511,
+          "witness_method": "sample-translation-representatives",
+          "boundary_slots": 1046528,
+          "pisa": 2912,
+          "relins": 4,
+          "standard_ge": [],
+          "hoisted_ge": [],
+          "evaluation_keys": 1,
+          "input_ciphertexts": 4,
+          "output_ciphertexts": 4,
+          "peak_live_components": 22
+        },
+        "qualified_candidates": 2,
+        "candidates": 128,
+        "pisa": 2912,
+        "artifact_hashes": {
+          "plan.json": "26448664095e643a3150b28dba561e1666cd6a5e81f713a3400ff0e7d58ae1b8",
+          "search.json": "5a99b9805ceefa9e9895b8e00a3b0e8d74ac58b708885dd9fe7f57655a1aef1c",
+          "trace.csv": "7e15101ca956ab0ea64dccf02cde25ed986b26c407f18b027738bd801c2b4642",
+          "trace_pisa.csv": "e84a8eeda9d7b0c6f350f9652e62ef5d4a449446ced6c8ce202e40046bac2ec3",
+          "trace_pisa.tw.mem": "66fc6f8e4c280173bb6341b02ddfcd46b93438e6698107ac30228149996f157b"
+        }
+      },
+      "search": {
+        "search": "finite-per-SSA-layout-and-placement",
+        "search_order": "cost",
+        "limits": {
+          "max_inputs": 16,
+          "max_outputs": 16,
+          "max_keys": 64,
+          "max_live_components": 256
+        },
+        "input_family": "auto",
+        "output_family": "auto",
+        "uniform": false,
+        "placement": "full",
+        "assignments": 128,
+        "qualified": 2,
+        "cost_pruned": 126,
+        "rejections": {}
+      }
+    },
+    {
+      "case": "p6-branch-budget",
+      "stats": {
+        "pisa": 4136,
+        "coefficients_checked": 393216,
+        "execution_ms": 917.337,
+        "wall_seconds": 2.8165424529997836,
+        "fixture_sha256": "a75108adec36c3e2a91c964a65e83355f6b5ed165083c4817e304c3d776bedf2",
+        "output_sha256": "2b9d736d1df1ce6a301c89368c2d5f8ab4424f5e90fe5819fa74dbd0d4968666",
+        "validation": "PASS",
+        "seed": 1902,
+        "slots_checked": 65536,
+        "logical_outputs_checked": 8,
+        "logical_output_sha256": "68372a6f5b92df3b59f6c0245a959d0dabdc2a3c09215cf92b48425128b834b7",
+        "certificate": {
+          "qualified": true,
+          "first_unqualified": null,
+          "limit": "244249322562464906608246784",
+          "modulus": "488498645124929813216493569",
+          "max_bound": "180816171106409124",
+          "witnesses": 45,
+          "witness_method": "full",
+          "boundary_slots": 11520,
+          "pisa": 4136,
+          "relins": 4,
+          "standard_ge": [],
+          "hoisted_ge": [],
+          "evaluation_keys": 1,
+          "input_ciphertexts": 4,
+          "output_ciphertexts": 4,
+          "peak_live_components": 45
+        },
+        "layouts": {
+          "s128(4)": "F",
+          "s132(4)": "F",
+          "s136(4)": "F",
+          "s140(4)": "F",
+          "s144(4)": "F",
+          "s148(4)": "F",
+          "s152(4)": "F",
+          "s156(4)": "F"
+        },
+        "output_family": "F",
+        "conversions": []
+      },
+      "manifest": {
+        "version": "p6-shared-orbit-v1",
+        "source_sha256": "4dab93e21d29406094d98f1175d7c96fda99ea19e41e9123d447e19681d91ae4",
+        "bytecode_sha256": "e532725e5706e6d307b8b80afc645fbe38863af90eac4e615ecfcbc8bd11be70",
+        "native_probe_identical": true,
+        "batch": 2,
+        "period": 8,
+        "layouts": {
+          "s128(4)": "F",
+          "s132(4)": "F",
+          "s136(4)": "F",
+          "s140(4)": "F",
+          "s144(4)": "F",
+          "s148(4)": "F",
+          "s152(4)": "F",
+          "s156(4)": "F"
+        },
+        "output_family": "F",
+        "decisions": [],
+        "conversions": [],
+        "certificate": {
+          "qualified": true,
+          "first_unqualified": null,
+          "limit": "244249322562464906608246784",
+          "modulus": "488498645124929813216493569",
+          "max_bound": "180816171106409124",
+          "witnesses": 45,
+          "witness_method": "full",
+          "boundary_slots": 11520,
+          "pisa": 4136,
+          "relins": 4,
+          "standard_ge": [],
+          "hoisted_ge": [],
+          "evaluation_keys": 1,
+          "input_ciphertexts": 4,
+          "output_ciphertexts": 4,
+          "peak_live_components": 45
+        },
+        "qualified_candidates": 2,
+        "candidates": 4096,
+        "pisa": 4136,
+        "artifact_hashes": {
+          "plan.json": "9ac46d5e1ff734ae547fc300ae0c8ef4fa4297ecffba3731ce85f4246c8a3e53",
+          "search.json": "ed88b7031d9af8d0a66678416363c5a97e167c105dffc6dd03664244249c0c77",
+          "trace.csv": "b16e8f2506f1b086d0df3b5513a429862026e900018dca4cfb7e56bcac272023",
+          "trace_pisa.csv": "29c0c42b2adf52307afcf62de58c809ffe93699228c93df84a5878c1a417fc56",
+          "trace_pisa.tw.mem": "c523de3898e8715eaec818af0bb44bcae53faf0b17923e348ebc16424c09e7f1"
+        }
+      },
+      "search": {
+        "search": "finite-per-SSA-layout-and-placement",
+        "search_order": "cost",
+        "limits": {
+          "max_inputs": 16,
+          "max_outputs": 16,
+          "max_keys": 1,
+          "max_live_components": 256
+        },
+        "input_family": "F",
+        "output_family": "F",
+        "uniform": false,
+        "placement": "full",
+        "assignments": 4096,
+        "qualified": 2,
+        "cost_pruned": 4094,
+        "rejections": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+from Compiler.types import sint
+n = 4
+A = sint([2 if i == j else 1 if (i+1)%n == j else 0 for i in range(n) for j in range(n)])
+x = sint.get_input_from(0, size=n)
+y = sint.matrix_mul(A,x,n)
+print_ln('%s',y.reveal())

@@ -1,0 +1,69 @@
+name: P6 Global Layout
+on:
+  pull_request:
+    paths:
+      - 'tools/**'
+      - 'tests/**'
+      - 'cases/quadratic*.mpc'
+      - 'scripts/run_layout_search.py'
+      - 'scripts/bootstrap.py'
+      - 'scripts/build.sh'
+      - 'patches/**'
+      - 'upstreams.lock.json'
+      - 'requirements.txt'
+      - '.github/workflows/global-layout.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: global-layout-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [hybrid-small, hybrid-large, core]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13.5'
+          cache: pip
+      - run: sudo apt-get update && sudo apt-get install -y build-essential cmake patch git
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pytest -q tests
+      - run: python scripts/bootstrap.py
+      - run: scripts/build.sh release
+      - name: P6 native correctness and matched layout benchmark
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: python scripts/run_layout_search.py --suite "$SUITE" --out results/global-layout --warmups 1 --repeats 3
+      - name: Summary
+        if: success()
+        run: |
+          echo '## P6 global layout (CPU Modeler)' >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat results/global-layout/summary.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: global-layout-${{ matrix.suite }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            results/global-layout/summary.json
+            results/global-layout/samples.json
+            results/global-layout/environment.json
+            results/global-layout/**/manifest.json
+            results/global-layout/**/search.json
+            results/global-layout/**/verified-*.json
+            results/global-layout/**/*.log
+            build/release/*.log
+          retention-days: 30
+          if-no-files-found: warn

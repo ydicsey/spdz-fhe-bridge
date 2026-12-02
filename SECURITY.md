@@ -1,0 +1,3 @@
+# Security policy
+
+This is an experimental FHE compiler with synthetic BGV-style parameters and deterministic test keys. It is not for sensitive production data. MP-SPDZ `.mpc` is executable Python at compile time; do not compile untrusted programs outside a sandbox. Do not post private keys, user data, real ciphertexts, tokens or full fixtures in issues, CI or releases. Until a maintainer contact is configured, use the repository's private vulnerability reporting feature if enabled, or request a private channel without revealing the issue publicly. Ordinary correctness bugs with synthetic inputs can be reported via the issue template. Do not claim that a successful decryption test establishes cryptographic security.

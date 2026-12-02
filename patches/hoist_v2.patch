@@ -1,0 +1,128 @@
+--- a/program_mapper/trace_parser/program_trace_helper.cpp
++++ b/program_mapper/trace_parser/program_trace_helper.cpp
+@@ -5,6 +5,8 @@
+ #include <fstream>
+ #include <iostream>
+ #include <sstream>
++#include <regex>
++#include <set>
+ 
+ #ifdef ENABLE_DATA_FORMATS
+ #include "google/protobuf/util/json_util.h"
+@@ -263,6 +265,36 @@
+         auto trimmed          = std::remove(operation.begin(), operation.end(), ' ');
+         operation.erase(trimmed, operation.end());
+ 
++        // Experimental BGV CSV: hoist,scheme,N,key_rns,out0,...,outM-1,in,g0;...;gM-1
++        if (operation == "hoist") {
++            if (components.size() < 8 || components.size() > 14 ||
++                components[1] != "BGV" || components[2] != "16384" || components[3] != "4")
++                throw std::runtime_error("Unsupported hoist context/arity");
++            const size_t n = components.size() - 6;
++            std::vector<std::string> args(components.begin(), components.end()-1);
++            std::set<std::string> names;
++            for (size_t i=4; i<args.size(); ++i) {
++                if (!std::regex_match(args[i], std::regex("[A-Za-z][A-Za-z0-9]*-2-3")) || !names.insert(args[i]).second)
++                    throw std::runtime_error("Invalid or aliased hoist operand");
++            }
++            std::istringstream ge_stream(components.back());
++            std::string ge, canonical;
++            std::set<int> seen;
++            while (std::getline(ge_stream, ge, ';')) {
++                if (!std::regex_match(ge, std::regex("[0-9]{1,5}"))) throw std::runtime_error("Invalid hoist Galois element");
++                const int g=std::stoi(ge);
++                if (g<=1 || g>=32768 || g%2==0 || !seen.insert(g).second) throw std::runtime_error("Invalid/duplicate hoist Galois element");
++                if (!canonical.empty()) canonical += " ";
++                canonical += std::to_string(g);
++            }
++            if (seen.size()!=n) throw std::runtime_error("Hoist Galois/output count mismatch");
++            pisa::poly::PolyOperationDesc desc("hoist", {OP_NAME,FHE_SCHEME,POLYMOD_DEG_LOG2,KEY_RNS});
++            for (size_t i=0;i<n;++i) desc.desc.params.push_back(OUTPUT_ARGUMENT);
++            desc.desc.params.push_back(INPUT_ARGUMENT);
++            auto inst=pisa::poly::PolyOperation::create(desc,args,program);
++            inst->setParam({"hoist_ge", {canonical, pisa::poly::ValueType::STRING}});
++            return inst;
++        }
+         auto new_instruction = pisa::poly::library::createPolyOperation(operation, components, program);
+ 
+         return new_instruction;
+--- a/program_mapper/p_isa/pisakernel.cpp
++++ b/program_mapper/p_isa/pisakernel.cpp
+@@ -99,6 +99,7 @@
+     }
+ 
+     if (op.Name() == "rotate") input << " " << op.getGaloisElt();
++    if (op.Name() == "hoist") input << " " << op.getParam("hoist_ge").first;
+     return input.str();
+ }
+ 
+@@ -117,6 +118,11 @@
+     for (const auto &p : op.getOutputLocations())
+         kernel_file_name << "_o" << p.num_of_polynomials << "r" << p.num_of_rns_terms;
+     if (op.Name() == "rotate") kernel_file_name << "_ge" << op.getGaloisElt();
++    if (op.Name() == "hoist") {
++        auto ge = op.getParam("hoist_ge").first;
++        std::replace(ge.begin(), ge.end(), ' ', '_');
++        kernel_file_name << "_gev1_" << ge;
++    }
+     kernel_file_name << ".csv";
+ 
+     return std::filesystem::path(kernel_cache.getDirname()) / kernel_file_name.str();
+--- a/kerngen/pisa_generators/manifest.json
++++ b/kerngen/pisa_generators/manifest.json
+@@ -11,7 +11,8 @@
+     "MOD": ["Mod", "mod.py"],
+     "MODUP": ["ModUp", "mod.py"],
+     "RELIN": ["Relin", "relin.py"],
+-    "ROTATE": ["Rotate", "rotate.py"]
++    "ROTATE": ["Rotate", "rotate.py"],
++    "HOIST": ["Hoist", "hoist.py"]
+   },
+   "CKKS": {
+     "ADD": ["Add", "basic.py"],
+--- /dev/null
++++ b/kerngen/pisa_generators/hoist.py
+@@ -0,0 +1,43 @@
++# SPDX-License-Identifier: Apache-2.0
++"""Experimental BGV multi-output kernel: switch first, then Galois transform."""
++from dataclasses import dataclass
++from high_parser import HighOp, KernelContext, Polys, KeyPolys
++from .basic import Add, KeyMul, extract_last_part_polys, mixed_to_pisa_ops
++from .decomp import DigitDecompExtend
++from .mod import Mod
++from .ntt import INTT, NTT
++
++@dataclass
++class Hoist(HighOp):
++    context: KernelContext
++    outputs: list
++    input0: Polys
++    elements: list
++
++    @classmethod
++    def from_string(cls, context, polys_map, args_line):
++        a = args_line.split()
++        if len(a)%2 != 1 or not 5 <= len(a) <= 17:
++            raise ValueError('HOIST expects M outputs, one input, M Galois elements (2<=M<=8)')
++        n = (len(a)-1)//2
++        outputs, inp, gs = [polys_map[x] for x in a[:n]], polys_map[a[n]], [int(g) for g in a[n+1:]]
++        if context.poly_order != 16384 or context.current_rns != 3 or context.key_rns != 4:
++            raise ValueError('unsupported HOIST context')
++        if any(p.parts!=2 or p.rns!=3 for p in [inp,*outputs]) or len({p.name for p in [inp,*outputs]}) != n+1:
++            raise ValueError('HOIST requires distinct two-component operands')
++        if len(set(gs))!=n or any(g<=1 or g>=32768 or g%2==0 for g in gs):
++            raise ValueError('invalid HOIST Galois elements')
++        return cls(context,outputs,inp,gs)
++
++    def to_pisa(self):
++        ctx,ct=self.context,self.input0
++        last,digits,template=extract_last_part_polys(ct,ctx.key_rns)
++        ops=DigitDecompExtend(ctx,digits,last).to_pisa()
++        for i,(g,out) in enumerate(zip(self.elements,self.outputs)):
++            key=KeyPolys(f'gkhg{g}',parts=2,rns=4,digits=3)
++            product=Polys(f'hprod{i}',2,4); switched=Polys(f'hswitched{i}',2,3)
++            first=Polys.from_polys(switched);first.parts=1
++            orig=Polys.from_polys(ct);orig.parts=1
++            coeff=Polys(f'hcoeff{i}',2,3)
++            ops+=mixed_to_pisa_ops(KeyMul(ctx,product,template,key,1),Mod(ctx,switched,product,Mod.MOD_P),Add(ctx,first,first,orig),INTT(ctx,coeff,switched,g),NTT(ctx,out,coeff))
++        return ops

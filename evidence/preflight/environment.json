@@ -1,0 +1,59 @@
+{
+  "suite": "smoke",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "numpy": "2.3.5",
+  "pydantic": "2.13.5",
+  "pytest": "9.0.2",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "cmake_flags": [
+    "CMAKE_BUILD_TYPE:STRING=Release",
+    "CMAKE_CXX_COMPILER:FILEPATH=/usr/bin/c++",
+    "CMAKE_CXX_FLAGS_RELEASE:STRING=-O0 -g0"
+  ],
+  "threads": 2,
+  "build": "debug",
+  "upstreams": {
+    "mp_spdz": {
+      "repo": "https://github.com/data61/MP-SPDZ.git",
+      "commit": "f5f0cd2433c61d464666cbae19da16ac197d7a75",
+      "offline_file": "MP-SPDZ-master.zip",
+      "offline_sha256": "f61bcb28cfa6ff3c42f42efd64ea1a465277bcaa3633898de0371463ff15c41c"
+    },
+    "intel_sdk": {
+      "repo": "https://github.com/IntelLabs/encrypted-computing-sdk.git",
+      "commit": "717e845d4b910f9feea94c37f1a19069228ecb67",
+      "offline_file": "encrypted-computing-sdk-main.zip",
+      "offline_sha256": "050971cb51f8c02daf8c2ee50a274be86ecffc4d13d41594e0c208ba257b6e7b"
+    },
+    "snap": {
+      "repo": "https://github.com/snap-stanford/snap.git",
+      "commit": "6924a035aabd1ce0a547b94e995e142f29eb5040",
+      "offline_file": "snap-6924a035aabd1ce0a547b94e995e142f29eb5040.zip",
+      "offline_sha256": "92b60d3d0acee7619cc174e9f8e2b5b58dc06ee4c4df3cc00779a286c56223c0"
+    },
+    "json": {
+      "url": "https://github.com/nlohmann/json/releases/download/v3.11.2/json.tar.xz",
+      "version": "3.11.2",
+      "offline_file": "json.tar.xz",
+      "offline_sha256": "8c4b26bf4b422252e13f332bc5e388ec0ab5c3443d24399acb675e68278d341f"
+    },
+    "argmap": {
+      "url": "https://raw.githubusercontent.com/helibproject/argmap/main/argmap.h",
+      "local_file": "third_party/argmap/argmap.h",
+      "sha256": "0b3c1a679bf6f605a8c35db63cd1eb9a74630cb5d73e9073e10a51cfa4674dda"
+    }
+  },
+  "binaries_sha256": {
+    "program_mapper": "e5c8f694d11e4646b6d3cd1e5e1968691a4954a0dfbea0e2ad7942e25ea6263a",
+    "functional_modeler": "2409569c8983dade9e366967e85e6446ce35dabf017f4f9fe0174bb33b441096"
+  },
+  "patch_sha256": {
+    "assembler_iterator.patch": "a761a74846c578a0db9aacd08e2e35c13f2fab8e026442c0f0b242612bc9fef0",
+    "hoist_v2.patch": "d4adcc959b527d0ce0c642f46f3fe5850b18223156bb8ce6c2f59b84df478ff9",
+    "build_snap.patch": "0a8dc373b3ca8756d7ba1a6dde64bcded4136145905708bdbce033a611bbdf98",
+    "rotation_v1.patch": "7eb1a97385eca12587330c3c9d890782c2f25678f9d9d0d6b8a73a3ecdb7e171"
+  },
+  "git_commit": "local/unpublished"
+}

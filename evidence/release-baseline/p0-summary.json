@@ -1,0 +1,59 @@
+{
+  "status": "PASS",
+  "workload": "sumprod16",
+  "baseline": "original scalar immediate P0 strategy",
+  "mode_medians": {
+    "scalar_immediate": {
+      "execution_ms": 898.317,
+      "wall_seconds": 2.1444762630000014,
+      "pisa": 17728,
+      "mapper_seconds": 0.4150322000000415,
+      "execution_ms_min": 886.136,
+      "execution_ms_max": 905.029,
+      "wall_seconds_min": 2.1325204299999996,
+      "wall_seconds_max": 2.158472952000011
+    },
+    "packed_immediate": {
+      "execution_ms": 67.2809,
+      "wall_seconds": 0.21320478699999512,
+      "pisa": 1108,
+      "mapper_seconds": 0.21448197300003358,
+      "execution_ms_min": 56.6087,
+      "execution_ms_max": 70.5644,
+      "wall_seconds_min": 0.2004586289999679,
+      "wall_seconds_max": 0.215591293999978
+    },
+    "packed_lazy": {
+      "execution_ms": 33.9783,
+      "wall_seconds": 0.1760398389999409,
+      "pisa": 590,
+      "mapper_seconds": 0.214067722999971,
+      "execution_ms_min": 30.188,
+      "execution_ms_max": 34.7537,
+      "wall_seconds_min": 0.17006882999999107,
+      "wall_seconds_max": 0.1777536519999785
+    }
+  },
+  "modeler_execution_speedup": 26.437961875667707,
+  "modeler_wall_speedup": 12.181766781783532,
+  "pisa_ratio": 30.047457627118643,
+  "100x_modeler_execution_observed": false,
+  "100x_end_to_end_acceptance": "NOT_MEASURED",
+  "samples_per_mode": 3,
+  "warmups": 1,
+  "build": "release",
+  "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+  "python": "3.13.5 (main, Jun 12 2025, 03:51:07) [GCC 13.3.0]",
+  "threads": 2,
+  "source_sha256": "dc6471e1580fbd91cbb3f2af7ef664d2fd16a6fa0f9237d8b02a6e6caf53a4d9",
+  "bytecode_sha256": "494b1605bef105ad0f6d8a21c3ca13f1b465b4a48bd09209570e40dccc19b679",
+  "binary_sha256": {
+    "program_mapper": "396fafa5a90024a7cc71b2afac808b49771a308055d924a924ee6e49c5aea1d8",
+    "functional_modeler": "914a16681c941987402f6ad4ec89e4bbb678ec51e076d70cd04ea8dbba55ba11"
+  },
+  "cmake_flags": [
+    "CMAKE_BUILD_TYPE:STRING=Release",
+    "CMAKE_CXX_COMPILER:FILEPATH=/usr/bin/c++",
+    "CMAKE_CXX_FLAGS_RELEASE:STRING=-O2 -g0"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "version": "v2-experimental",
+  "source_sha256": "62342ddd5b00fd4b342a71aaaa74fdc470ce941db73bca64acec027d761cbbec",
+  "bytecode_sha256": "463b47561fd1fa46ca16923da79527cce465e488388fd304c75ebe7d0a23d268",
+  "native_probe_identical": true,
+  "context": "BGV N=16384 current_rns=3 key_rns=4 T=65537 test only",
+  "input_layout": "repeat n-vector in pow(5,i) orbit; other orbit zero",
+  "logical_width": 8,
+  "output": "ctv22",
+  "input_party": 0,
+  "standard_rotation_keys": [
+    5,
+    25,
+    125,
+    625,
+    3125,
+    12589,
+    15625
+  ],
+  "inverse_target_hoist_keys": [],
+  "key_convention": "standard: sigma_g(s)->s; hoist: s->sigma_inv(g)(s)",
+  "basis_check": "PASS",
+  "pisa": 4520,
+  "selected": [
+    {
+      "b": 8,
+      "baby": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "giant": [],
+      "batches": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "hoist": false,
+      "allow": false,
+      "active": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "estimated_pisa": 4520,
+      "decompositions": 7,
+      "rotations": 7
+    }
+  ],
+  "artifact_hashes": {
+    "trace.csv": "6c8e0fab39d487b02c0891ee0ab0a6559f50c5b089583d966e177d429a81fa8c",
+    "trace_pisa.csv": "bca8bd3f882eb905f3421a2f78ad9256b4f3e7e439d394a9e5a58b16a7f25cfd",
+    "trace_pisa.tw.mem": "2f30bf2e85fb6c50f83480461894669622fad45d132b6c6443afc15e3d306e2c"
+  },
+  "note": "Compiler artifact only; test fixtures/evaluation keys produced by verify.py. Not production FHE runtime."
+}

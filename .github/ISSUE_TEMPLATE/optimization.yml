@@ -1,0 +1,19 @@
+name: Optimization proposal
+description: Propose a correctness-preserving FHE compiler improvement
+title: '[opt] '
+body:
+  - type: textarea
+    attributes:
+      label: Algorithm, upstream source references and transformation preconditions
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Correctness proof or oracle, negative tests, fallback behavior
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Baseline and measurable cost (workload, P-ISA, cycles, memory, timings)
+    validations:
+      required: true

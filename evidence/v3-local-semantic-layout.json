@@ -1,0 +1,817 @@
+{
+  "scope": "Local debug native correctness, one seed per case; no paired runtime comparison",
+  "status": "PASS",
+  "planner_tests": 45,
+  "compiler_sha256": {
+    "tools/semantic_ir.py": "dadda52dfd3bb5aaf59cd8e1be4092da3951e577078a333297e33e2e53c4306b",
+    "tools/compile_mpc.py": "7e0ec5d577e288e72ef3e92e62fef8324aaac243565989000b4114d00fb69d1a",
+    "tools/verify.py": "5bdd9cb6e6d3667444317fe866d1c2bec1a45ca6d48aa45fd3e8c07715e26fbc"
+  },
+  "binary_sha256": {
+    "program_mapper": "e5c8f694d11e4646b6d3cd1e5e1968691a4954a0dfbea0e2ad7942e25ea6263a",
+    "functional_modeler": "2409569c8983dade9e366967e85e6446ce35dabf017f4f9fe0174bb33b441096"
+  },
+  "coefficients_checked": 393216,
+  "slots_checked": 65536,
+  "runs": [
+    {
+      "case": "matvec8_shift_final",
+      "logical_width": 8,
+      "physical_period": 8,
+      "conversions": [
+        {
+          "node": "v1",
+          "kind": "uniform-shift",
+          "shifts": [
+            6
+          ],
+          "estimated_pisa": 620
+        }
+      ],
+      "manifest": {
+        "version": "v3-semantic-layout-experimental",
+        "source_sha256": "62342ddd5b00fd4b342a71aaaa74fdc470ce941db73bca64acec027d761cbbec",
+        "bytecode_sha256": "463b47561fd1fa46ca16923da79527cce465e488388fd304c75ebe7d0a23d268",
+        "native_probe_identical": true,
+        "context": "BGV N=16384 current_rns=3 key_rns=4 T=65537 test only",
+        "input_layout": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "logical_width": 8,
+        "output": "ctv20",
+        "input_party": 0,
+        "standard_rotation_keys": [
+          625,
+          15625
+        ],
+        "inverse_target_hoist_keys": [
+          5,
+          25,
+          125
+        ],
+        "key_convention": "standard: sigma_g(s)->s; hoist: s->sigma_inv(g)(s)",
+        "basis_check": "PASS",
+        "pisa": 3034,
+        "selected": [
+          {
+            "b": 4,
+            "baby": [
+              1,
+              2,
+              3
+            ],
+            "giant": [
+              4
+            ],
+            "batches": [
+              3
+            ],
+            "hoist": true,
+            "allow": true,
+            "active": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "estimated_pisa": 2414,
+            "decompositions": 2,
+            "rotations": 4
+          }
+        ],
+        "artifact_hashes": {
+          "trace.csv": "4e5699110a2394be5eb1d3af2b1190e741f7926417b68caf9087004f62d5f156",
+          "trace_pisa.csv": "d2ce46a94f9bbadac04601fed5670e64557cc8ff1b85771b25835977ffe6cf0a",
+          "trace_pisa.tw.mem": "5e29197f52606b981479595e34edb4795bb1328aa93b962126b6b82de6909743"
+        },
+        "note": "Compiler artifact only; test fixtures/evaluation keys produced by verify.py. Not production FHE runtime.",
+        "physical_period": 8,
+        "output_layout": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          0,
+          1
+        ],
+        "layout_profile": {
+          "period": 8,
+          "input": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "stages": [
+            [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              0,
+              1
+            ]
+          ],
+          "output": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            0,
+            1
+          ]
+        },
+        "conversions": [
+          {
+            "node": "v1",
+            "kind": "uniform-shift",
+            "shifts": [
+              6
+            ],
+            "estimated_pisa": 620
+          }
+        ]
+      },
+      "verification": {
+        "pisa": 3034,
+        "coefficients_checked": 98304,
+        "execution_ms": 1146.39,
+        "wall_seconds": 4.456504013000085,
+        "fixture_sha256": "7e7d9f1f4210c55fba553cbade9cfbd9c7efe46b018a03f3c6df47da0ea940d5",
+        "output_sha256": "d69e0099e3e2549588a0c5aef5996fef545928d4c07b64e09ac9266aac07a967",
+        "case": "matvec8_shift_final",
+        "seed": 1400,
+        "mapper_seconds": 0.11265230100070767,
+        "slots_checked": 16384,
+        "logical_basis_coefficients": 64,
+        "opcodes": {
+          "intt": 602,
+          "mul": 442,
+          "muli": 396,
+          "ntt": 1260,
+          "mac": 160,
+          "add": 174
+        },
+        "output": [
+          65368,
+          65,
+          90,
+          65520,
+          65457,
+          65515,
+          124,
+          17
+        ],
+        "selected": [
+          {
+            "b": 4,
+            "baby": [
+              1,
+              2,
+              3
+            ],
+            "giant": [
+              4
+            ],
+            "batches": [
+              3
+            ],
+            "hoist": true,
+            "allow": true,
+            "active": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "estimated_pisa": 2414,
+            "decompositions": 2,
+            "rotations": 4
+          }
+        ],
+        "standard_ge": [
+          625,
+          15625
+        ],
+        "hoist_ge": [
+          5,
+          25,
+          125
+        ],
+        "hashes": {
+          "trace_pisa.csv": "d2ce46a94f9bbadac04601fed5670e64557cc8ff1b85771b25835977ffe6cf0a",
+          "trace_pisa.tw.mem": "5e29197f52606b981479595e34edb4795bb1328aa93b962126b6b82de6909743"
+        },
+        "cache_on_off_identical": false,
+        "validation": "PASS"
+      }
+    },
+    {
+      "case": "layout4_padded_final",
+      "logical_width": 4,
+      "physical_period": 8,
+      "conversions": [
+        {
+          "node": "v1",
+          "kind": "translation-masks",
+          "shifts": [
+            0,
+            1,
+            7
+          ],
+          "groups": [
+            2
+          ],
+          "bsgs_pisa": 1228,
+          "estimated_pisa": 1228
+        }
+      ],
+      "manifest": {
+        "version": "v3-semantic-layout-experimental",
+        "source_sha256": "88d420e8e375b6b54cfe208ea53c3b553e1820de3a5621d78156b9caf70335d9",
+        "bytecode_sha256": "f84ad3b937959a4b9ca7ca1845de327d78bc1c30529e673159fd877b03442756",
+        "native_probe_identical": true,
+        "context": "BGV N=16384 current_rns=3 key_rns=4 T=65537 test only",
+        "input_layout": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "logical_width": 4,
+        "output": "ctv16",
+        "input_party": 0,
+        "standard_rotation_keys": [
+          25,
+          3125
+        ],
+        "inverse_target_hoist_keys": [
+          5,
+          12589
+        ],
+        "key_convention": "standard: sigma_g(s)->s; hoist: s->sigma_inv(g)(s)",
+        "basis_check": "PASS",
+        "pisa": 2552,
+        "selected": [
+          {
+            "b": 5,
+            "baby": [
+              2
+            ],
+            "giant": [
+              5
+            ],
+            "batches": [
+              1
+            ],
+            "hoist": false,
+            "allow": false,
+            "active": [
+              0,
+              2,
+              5,
+              7
+            ],
+            "estimated_pisa": 1324,
+            "decompositions": 2,
+            "rotations": 2
+          }
+        ],
+        "artifact_hashes": {
+          "trace.csv": "918dc9136e0b114f2122391bfbc07866695c035dbb0071eb6d27b4b849224be1",
+          "trace_pisa.csv": "d997ecd077f2141b9ae53ca0840838dd539654338950b890c63cbce65ef36b92",
+          "trace_pisa.tw.mem": "0d8d8b3acf48155256dd36fe1d8493c79b6810ad4d835a54d1260bfd1daac3e2"
+        },
+        "note": "Compiler artifact only; test fixtures/evaluation keys produced by verify.py. Not production FHE runtime.",
+        "physical_period": 8,
+        "output_layout": [
+          0,
+          2,
+          1,
+          3
+        ],
+        "layout_profile": {
+          "period": 8,
+          "input": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "stages": [
+            [
+              0,
+              2,
+              1,
+              3
+            ]
+          ],
+          "output": [
+            0,
+            2,
+            1,
+            3
+          ]
+        },
+        "conversions": [
+          {
+            "node": "v1",
+            "kind": "translation-masks",
+            "shifts": [
+              0,
+              1,
+              7
+            ],
+            "groups": [
+              2
+            ],
+            "bsgs_pisa": 1228,
+            "estimated_pisa": 1228
+          }
+        ]
+      },
+      "verification": {
+        "pisa": 2552,
+        "coefficients_checked": 98304,
+        "execution_ms": 1955.64,
+        "wall_seconds": 5.313591586999792,
+        "fixture_sha256": "b01a23de2d71b7922b3c7dce71055511c2a64ad7f74012d9abacd8da5371acad",
+        "output_sha256": "651de57fe1839fe210f38de3f1adbbe54d8b6f788d7cea52aaa3b2e73eae73d2",
+        "case": "layout4_padded_final",
+        "seed": 1402,
+        "mapper_seconds": 0.14916464500038273,
+        "slots_checked": 16384,
+        "logical_basis_coefficients": 32,
+        "opcodes": {
+          "intt": 490,
+          "mul": 374,
+          "muli": 336,
+          "ntt": 1092,
+          "mac": 128,
+          "add": 132
+        },
+        "output": [
+          7,
+          25,
+          31,
+          3
+        ],
+        "selected": [
+          {
+            "b": 5,
+            "baby": [
+              2
+            ],
+            "giant": [
+              5
+            ],
+            "batches": [
+              1
+            ],
+            "hoist": false,
+            "allow": false,
+            "active": [
+              0,
+              2,
+              5,
+              7
+            ],
+            "estimated_pisa": 1324,
+            "decompositions": 2,
+            "rotations": 2
+          }
+        ],
+        "standard_ge": [
+          25,
+          3125
+        ],
+        "hoist_ge": [
+          5,
+          12589
+        ],
+        "hashes": {
+          "trace_pisa.csv": "d997ecd077f2141b9ae53ca0840838dd539654338950b890c63cbce65ef36b92",
+          "trace_pisa.tw.mem": "0d8d8b3acf48155256dd36fe1d8493c79b6810ad4d835a54d1260bfd1daac3e2"
+        },
+        "cache_on_off_identical": false,
+        "validation": "PASS"
+      }
+    },
+    {
+      "case": "layout4_bsgs",
+      "logical_width": 4,
+      "physical_period": 8,
+      "conversions": [
+        {
+          "node": "v2",
+          "kind": "bsgs",
+          "shifts": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "direct_pisa": 1698,
+          "estimated_pisa": 1324
+        }
+      ],
+      "manifest": {
+        "version": "v3-semantic-layout-experimental",
+        "source_sha256": "88d420e8e375b6b54cfe208ea53c3b553e1820de3a5621d78156b9caf70335d9",
+        "bytecode_sha256": "f84ad3b937959a4b9ca7ca1845de327d78bc1c30529e673159fd877b03442756",
+        "native_probe_identical": true,
+        "context": "BGV N=16384 current_rns=3 key_rns=4 T=65537 test only",
+        "input_layout": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "logical_width": 4,
+        "output": "ctv13",
+        "input_party": 0,
+        "standard_rotation_keys": [
+          5,
+          25
+        ],
+        "inverse_target_hoist_keys": [],
+        "key_convention": "standard: sigma_g(s)->s; hoist: s->sigma_inv(g)(s)",
+        "basis_check": "PASS",
+        "pisa": 1980,
+        "selected": [
+          {
+            "b": 1,
+            "baby": [],
+            "giant": [
+              2
+            ],
+            "batches": [],
+            "hoist": false,
+            "allow": false,
+            "active": [
+              0,
+              2
+            ],
+            "estimated_pisa": 656,
+            "decompositions": 1,
+            "rotations": 1
+          }
+        ],
+        "artifact_hashes": {
+          "trace.csv": "8cdefb96e418b4d08f8c96bc8924ec0b09f76f3fd866a65316f7a91d139b0d56",
+          "trace_pisa.csv": "b2b11bd4690a3a6b9a0704c4479f0e920ebf3146977c0e79abe16b8bcf58cd5d",
+          "trace_pisa.tw.mem": "fe6c3f77a670f715bf9fd4b79ab5512413f83909a688997b6e0ff39a2f8f557e"
+        },
+        "note": "Compiler artifact only; test fixtures/evaluation keys produced by verify.py. Not production FHE runtime.",
+        "physical_period": 8,
+        "output_layout": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "layout_profile": {
+          "period": 8,
+          "input": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "stages": [
+            [
+              0,
+              2,
+              4,
+              6
+            ]
+          ],
+          "output": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        "conversions": [
+          {
+            "node": "v2",
+            "kind": "bsgs",
+            "shifts": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "direct_pisa": 1698,
+            "estimated_pisa": 1324
+          }
+        ]
+      },
+      "verification": {
+        "pisa": 1980,
+        "coefficients_checked": 98304,
+        "execution_ms": 721.272,
+        "wall_seconds": 2.491585699999632,
+        "fixture_sha256": "853bf96b5c0b3686723d3cd29e5b7116312ebd2fb809982534d92f41c35f3c6e",
+        "output_sha256": "c6b887b19db587104a423b05f5f13c58493deddca0edce900c431529bd89aed2",
+        "case": "layout4_bsgs",
+        "seed": 1403,
+        "mapper_seconds": 0.09331961200041405,
+        "slots_checked": 16384,
+        "logical_basis_coefficients": 32,
+        "opcodes": {
+          "mul": 294,
+          "intt": 336,
+          "muli": 270,
+          "ntt": 882,
+          "mac": 96,
+          "add": 102
+        },
+        "output": [
+          12,
+          8,
+          65495,
+          65502
+        ],
+        "selected": [
+          {
+            "b": 1,
+            "baby": [],
+            "giant": [
+              2
+            ],
+            "batches": [],
+            "hoist": false,
+            "allow": false,
+            "active": [
+              0,
+              2
+            ],
+            "estimated_pisa": 656,
+            "decompositions": 1,
+            "rotations": 1
+          }
+        ],
+        "standard_ge": [
+          5,
+          25
+        ],
+        "hoist_ge": [],
+        "hashes": {
+          "trace_pisa.csv": "b2b11bd4690a3a6b9a0704c4479f0e920ebf3146977c0e79abe16b8bcf58cd5d",
+          "trace_pisa.tw.mem": "fe6c3f77a670f715bf9fd4b79ab5512413f83909a688997b6e0ff39a2f8f557e"
+        },
+        "cache_on_off_identical": false,
+        "validation": "PASS"
+      }
+    },
+    {
+      "case": "layout4_chain",
+      "logical_width": 4,
+      "physical_period": 8,
+      "conversions": [
+        {
+          "node": "v2",
+          "kind": "translation-masks",
+          "shifts": [
+            0,
+            1,
+            7
+          ],
+          "groups": [
+            2
+          ],
+          "bsgs_pisa": 1228,
+          "estimated_pisa": 1228
+        }
+      ],
+      "manifest": {
+        "version": "v3-semantic-layout-experimental",
+        "source_sha256": "d78cfba28e70a166169f821f080e0561b26cddb6d033e0ebe6a62d144a33840a",
+        "bytecode_sha256": "f61c4e6a77d0794fa15e8f8a913ee3a6cfd7e4a09ab68e3e6e840a9a89d7cdf8",
+        "native_probe_identical": true,
+        "context": "BGV N=16384 current_rns=3 key_rns=4 T=65537 test only",
+        "input_layout": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "logical_width": 4,
+        "output": "ctv15",
+        "input_party": 0,
+        "standard_rotation_keys": [],
+        "inverse_target_hoist_keys": [
+          5,
+          3125,
+          12589
+        ],
+        "key_convention": "standard: sigma_g(s)->s; hoist: s->sigma_inv(g)(s)",
+        "basis_check": "PASS",
+        "pisa": 2468,
+        "selected": [
+          {
+            "b": 6,
+            "baby": [
+              1,
+              5
+            ],
+            "giant": [],
+            "batches": [
+              2
+            ],
+            "hoist": true,
+            "allow": true,
+            "active": [
+              0,
+              1,
+              5
+            ],
+            "estimated_pisa": 1228,
+            "decompositions": 1,
+            "rotations": 2
+          },
+          {
+            "b": 1,
+            "baby": [],
+            "giant": [],
+            "batches": [],
+            "hoist": false,
+            "allow": false,
+            "active": [
+              0
+            ],
+            "estimated_pisa": 12,
+            "decompositions": 0,
+            "rotations": 0
+          }
+        ],
+        "artifact_hashes": {
+          "trace.csv": "1b74758a0df5f0dbb459629707d6b8650ff75752df9d699d79f2ba61f6f54851",
+          "trace_pisa.csv": "f40ba386d7b9e585d4a3577c266ec07ba3d37a7144d5a1fdb44336bb4bd1ef3f",
+          "trace_pisa.tw.mem": "b539dcc7eb8eb2014151c2accc9c1632f9e2c9d7e6508f044eba5d342ff35a43"
+        },
+        "note": "Compiler artifact only; test fixtures/evaluation keys produced by verify.py. Not production FHE runtime.",
+        "physical_period": 8,
+        "output_layout": [
+          0,
+          2,
+          1,
+          3
+        ],
+        "layout_profile": {
+          "period": 8,
+          "input": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "stages": [
+            [
+              0,
+              1,
+              2,
+              3
+            ],
+            [
+              0,
+              2,
+              1,
+              3
+            ]
+          ],
+          "output": [
+            0,
+            2,
+            1,
+            3
+          ]
+        },
+        "conversions": [
+          {
+            "node": "v2",
+            "kind": "translation-masks",
+            "shifts": [
+              0,
+              1,
+              7
+            ],
+            "groups": [
+              2
+            ],
+            "bsgs_pisa": 1228,
+            "estimated_pisa": 1228
+          }
+        ]
+      },
+      "verification": {
+        "pisa": 2468,
+        "coefficients_checked": 98304,
+        "execution_ms": 1133.97,
+        "wall_seconds": 3.2307819669995297,
+        "fixture_sha256": "6774164bac22203dc3d39f69b06c39eb0d48d55997900453d390d049657b1f27",
+        "output_sha256": "d6f719f815082f8c7e8d3a4a19b17eb546e8abac250b87e2898ee7795493d3ce",
+        "case": "layout4_chain",
+        "seed": 1404,
+        "mapper_seconds": 0.09635835900007805,
+        "slots_checked": 16384,
+        "logical_basis_coefficients": 32,
+        "opcodes": {
+          "intt": 532,
+          "mul": 368,
+          "muli": 312,
+          "ntt": 1008,
+          "mac": 128,
+          "add": 120
+        },
+        "output": [
+          65402,
+          65468,
+          65444,
+          65402
+        ],
+        "selected": [
+          {
+            "b": 6,
+            "baby": [
+              1,
+              5
+            ],
+            "giant": [],
+            "batches": [
+              2
+            ],
+            "hoist": true,
+            "allow": true,
+            "active": [
+              0,
+              1,
+              5
+            ],
+            "estimated_pisa": 1228,
+            "decompositions": 1,
+            "rotations": 2
+          },
+          {
+            "b": 1,
+            "baby": [],
+            "giant": [],
+            "batches": [],
+            "hoist": false,
+            "allow": false,
+            "active": [
+              0
+            ],
+            "estimated_pisa": 12,
+            "decompositions": 0,
+            "rotations": 0
+          }
+        ],
+        "standard_ge": [],
+        "hoist_ge": [
+          5,
+          3125,
+          12589
+        ],
+        "hashes": {
+          "trace_pisa.csv": "f40ba386d7b9e585d4a3577c266ec07ba3d37a7144d5a1fdb44336bb4bd1ef3f",
+          "trace_pisa.tw.mem": "b539dcc7eb8eb2014151c2accc9c1632f9e2c9d7e6508f044eba5d342ff35a43"
+        },
+        "cache_on_off_identical": false,
+        "validation": "PASS"
+      }
+    }
+  ],
+  "stress": {
+    "status": "NOT_RUN_TO_COMPLETION",
+    "pisa": 12304,
+    "reason": "local native verification invocation exceeded tool time limit; hosted stress workflow supplied"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "cache_on_off_identical": true,
+  "first_hash": {
+    "trace_pisa.csv": "1d0fe9e89391150c548be48d8e12246c165540c5efe1df58e8acf6f163f5b209",
+    "trace_pisa.tw.mem": "6236abfa255de1aa1992cb6cfdb7d15b9d9f2b4667ff7d70574b79e848877311"
+  },
+  "reversed_hash": {
+    "trace_pisa.csv": "301e0fc4cadd9f0cdbcc43b9c73da5a7527ee0c909ef3c4d6302051331553a1e",
+    "trace_pisa.tw.mem": "90cbefb166387a5e1ae33823e6ea87d41a4f58cd070e74bb677fcd920318dcb8"
+  },
+  "cache_files": [
+    "BGV_hoist_16384_2_3_kr4_i2r3_o2r3_o2r3_gev1_25_5.csv",
+    "BGV_hoist_16384_2_3_kr4_i2r3_o2r3_o2r3_gev1_5_25.csv"
+  ],
+  "wrong_key_rejected": true,
+  "runs": [
+    {
+      "pisa": 1788,
+      "coefficients_checked": 294912,
+      "execution_ms": 637.442,
+      "wall_seconds": 2.8501884209999844,
+      "fixture_sha256": "86bf64adf6954845b3650348fcb760a38e2b1126e124d297b9036a81eb69f3b4",
+      "output_sha256": "42bf51f6e21d24323dce290cfae84fd487e0c804dc166d4f9ed898cfd39bee54"
+    },
+    {
+      "pisa": 1788,
+      "coefficients_checked": 294912,
+      "execution_ms": 656.166,
+      "wall_seconds": 2.8729906319999827,
+      "fixture_sha256": "0db161e4276bc361f19a7ed8058dabf5cc0a0d6f0878bc1157691dd729cdfbe6",
+      "output_sha256": "cd34e3520efe2e3edc05732fc37ac66c4bedabd8e03613ddfd3271abc1f36d40"
+    }
+  ],
+  "slots_checked": 98304
+}

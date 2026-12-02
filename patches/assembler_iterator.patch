@@ -1,0 +1,36 @@
+--- a/assembler/common/priority_queue.py
++++ b/assembler/common/priority_queue.py
+@@ -44,6 +44,9 @@
+             self.__removed = removed
+             self.__current = 0
+ 
++        def __iter__(self):
++            return self
++
+         def __next__(self):
+             """
+             Returns the next task in the priority queue.
+--- a/assembler/memory_model/register_file.py
++++ b/assembler/memory_model/register_file.py
+@@ -37,6 +37,9 @@
+             self.__obj = obj
+             self.__i = 0
+ 
++        def __iter__(self):
++            return self
++
+         def __next__(self):
+             if self.__i >= self.__obj.register_count:
+                 raise StopIteration()
+--- a/assembler/common/counter.py
++++ b/assembler/common/counter.py
+@@ -45,6 +45,9 @@
+             self.__counter = None  # itertools.counter
+             self.reset()
+ 
++        def __iter__(self):
++            return self
++
+         def __next__(self):
+             """
+             Returns the next value in the counter sequence.

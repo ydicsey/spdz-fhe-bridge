@@ -1,0 +1,1426 @@
+{
+  "comparisons": [
+    {
+      "case": "matvec8",
+      "seed": 1200,
+      "naive_pisa": 4520,
+      "naive_execution_ms": 2073.97,
+      "naive_wall_seconds": 7.080569113999445,
+      "naive_rotations": 7,
+      "naive_decompositions": 7,
+      "naive_b": "8",
+      "bsgs_pisa": 2660,
+      "bsgs_execution_ms": 1186.68,
+      "bsgs_wall_seconds": 3.9010926299997664,
+      "bsgs_rotations": 4,
+      "bsgs_decompositions": 4,
+      "bsgs_b": "2",
+      "joint_pisa": 2414,
+      "joint_execution_ms": 1075.7,
+      "joint_wall_seconds": 4.02319863699995,
+      "joint_rotations": 4,
+      "joint_decompositions": 2,
+      "joint_b": "4",
+      "naive_over_joint_pisa": 1.8724109362054682,
+      "naive_over_joint_execution": 1.9280189643952772,
+      "bsgs_over_joint_pisa": 1.1019055509527755,
+      "bsgs_over_joint_execution": 1.1031700288184438
+    },
+    {
+      "case": "matvec16",
+      "seed": 1203,
+      "naive_pisa": 9672,
+      "naive_execution_ms": 6317.01,
+      "naive_wall_seconds": 16.376914055999805,
+      "naive_rotations": 15,
+      "naive_decompositions": 15,
+      "naive_b": "16",
+      "bsgs_pisa": 4092,
+      "bsgs_execution_ms": 1801.8,
+      "bsgs_wall_seconds": 5.913331724999807,
+      "bsgs_rotations": 6,
+      "bsgs_decompositions": 6,
+      "bsgs_b": "4",
+      "joint_pisa": 3846,
+      "joint_execution_ms": 1662.02,
+      "joint_wall_seconds": 6.03812298199955,
+      "joint_rotations": 6,
+      "joint_decompositions": 4,
+      "joint_b": "4",
+      "naive_over_joint_pisa": 2.514820592823713,
+      "naive_over_joint_execution": 3.8008026377540585,
+      "bsgs_over_joint_pisa": 1.06396255850234,
+      "bsgs_over_joint_execution": 1.0841024777078494
+    },
+    {
+      "case": "sparse8",
+      "seed": 1201,
+      "naive_pisa": 3232,
+      "naive_execution_ms": 1483.04,
+      "naive_wall_seconds": 4.957315596999251,
+      "naive_rotations": 5,
+      "naive_decompositions": 5,
+      "naive_b": "8",
+      "bsgs_pisa": 1992,
+      "bsgs_execution_ms": 852.951,
+      "bsgs_wall_seconds": 3.2938652080010797,
+      "bsgs_rotations": 3,
+      "bsgs_decompositions": 3,
+      "bsgs_b": "4",
+      "joint_pisa": 1920,
+      "joint_execution_ms": 831.259,
+      "joint_wall_seconds": 4.029772714000501,
+      "joint_rotations": 3,
+      "joint_decompositions": 2,
+      "joint_b": "4",
+      "naive_over_joint_pisa": 1.6833333333333333,
+      "naive_over_joint_execution": 1.7840889542248564,
+      "bsgs_over_joint_pisa": 1.0375,
+      "bsgs_over_joint_execution": 1.026095356561553
+    },
+    {
+      "case": "chain8",
+      "seed": 1202,
+      "naive_pisa": 9040,
+      "naive_execution_ms": 4613.51,
+      "naive_wall_seconds": 10.078892669000197,
+      "naive_rotations": 14,
+      "naive_decompositions": 14,
+      "naive_b": "8+8",
+      "bsgs_pisa": 5320,
+      "bsgs_execution_ms": 2541.58,
+      "bsgs_wall_seconds": 6.694926106001731,
+      "bsgs_rotations": 8,
+      "bsgs_decompositions": 8,
+      "bsgs_b": "2+2",
+      "joint_pisa": 4828,
+      "joint_execution_ms": 2209.76,
+      "joint_wall_seconds": 5.988877133000642,
+      "joint_rotations": 8,
+      "joint_decompositions": 4,
+      "joint_b": "4+4",
+      "naive_over_joint_pisa": 1.8724109362054682,
+      "naive_over_joint_execution": 2.0877878140612554,
+      "bsgs_over_joint_pisa": 1.1019055509527755,
+      "bsgs_over_joint_execution": 1.1501611034682497
+    }
+  ],
+  "matvec_runs": [
+    {
+      "pisa": 5320,
+      "coefficients_checked": 98304,
+      "execution_ms": 2541.58,
+      "wall_seconds": 6.694926106001731,
+      "fixture_sha256": "0fe545ac54a936d683a23528dba8c601b10c8441d0c290058881c6d57ef94ca1",
+      "output_sha256": "b323de4c9755f7f46851e163a959f2a7190b5b91119d4c4eb486c4cff4ba4b9a",
+      "case": "chain8_bsgs",
+      "seed": 1202,
+      "mapper_seconds": 7.462203634999241,
+      "slots_checked": 16384,
+      "logical_basis_coefficients": 64,
+      "opcodes": {
+        "intt": 896,
+        "mul": 784,
+        "muli": 720,
+        "ntt": 2352,
+        "mac": 256,
+        "add": 312
+      },
+      "output": [
+        631,
+        51,
+        65268,
+        64194,
+        651,
+        955,
+        65288,
+        588
+      ],
+      "selected": [
+        {
+          "b": 2,
+          "baby": [
+            1
+          ],
+          "giant": [
+            2,
+            4,
+            6
+          ],
+          "batches": [
+            1
+          ],
+          "hoist": false,
+          "allow": false,
+          "active": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "estimated_pisa": 2660,
+          "decompositions": 4,
+          "rotations": 4
+        },
+        {
+          "b": 2,
+          "baby": [
+            1
+          ],
+          "giant": [
+            2,
+            4,
+            6
+          ],
+          "batches": [
+            1
+          ],
+          "hoist": false,
+          "allow": false,
+          "active": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "estimated_pisa": 2660,
+          "decompositions": 4,
+          "rotations": 4
+        }
+      ],
+      "standard_ge": [
+        5,
+        25,
+        625,
+        15625
+      ],
+      "hoist_ge": [],
+      "hashes": {
+        "trace_pisa.csv": "5e3ddbf219478bc45c9a39f8d0bf093375715e6bf80a9b2362c8fd6a59782cd1",
+        "trace_pisa.tw.mem": "41f3dc062a5ab9e736152f2df4c3001d5abbfaed6ddc28468be5f772c77e5f20"
+      },
+      "cache_on_off_identical": false,
+      "validation": "PASS"
+    },
+    {
+      "pisa": 4828,
+      "coefficients_checked": 98304,
+      "execution_ms": 2209.76,
+      "wall_seconds": 5.988877133000642,
+      "fixture_sha256": "7afcfa778d6840292c8021017912f1039290362b407fbd48a006163ed0206772",
+      "output_sha256": "62fdbd62c54608350566731f735dcf5450043f1410586cc6366728e807bd111a",
+      "case": "chain8_joint",
+      "seed": 1202,
+      "mapper_seconds": 4.748023526999532,
+      "slots_checked": 16384,
+      "logical_basis_coefficients": 64,
+      "opcodes": {
+        "intt": 980,
+        "mul": 736,
+        "muli": 612,
+        "ntt": 1932,
+        "mac": 256,
+        "add": 312
+      },
+      "output": [
+        631,
+        51,
+        65268,
+        64194,
+        651,
+        955,
+        65288,
+        588
+      ],
+      "selected": [
+        {
+          "b": 4,
+          "baby": [
+            1,
+            2,
+            3
+          ],
+          "giant": [
+            4
+          ],
+          "batches": [
+            3
+          ],
+          "hoist": true,
+          "allow": true,
+          "active": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "estimated_pisa": 2414,
+          "decompositions": 2,
+          "rotations": 4
+        },
+        {
+          "b": 4,
+          "baby": [
+            1,
+            2,
+            3
+          ],
+          "giant": [
+            4
+          ],
+          "batches": [
+            3
+          ],
+          "hoist": true,
+          "allow": true,
+          "active": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "estimated_pisa": 2414,
+          "decompositions": 2,
+          "rotations": 4
+        }
+      ],
+      "standard_ge": [
+        625
+      ],
+      "hoist_ge": [
+        5,
+        25,
+        125
+      ],
+      "hashes": {
+        "trace_pisa.csv": "9e58f95ad45d2efae148295f84c301262ebd164748ff20981db4a14df7473e51",
+        "trace_pisa.tw.mem": "34bc347355b0387c0987d31fb024ba7803de574e84f346edef8fe9c1ed4333f6"
+      },
+      "cache_on_off_identical": false,
+      "validation": "PASS"
+    },
+    {
+      "pisa": 9040,
+      "coefficients_checked": 98304,
+      "execution_ms": 4613.51,
+      "wall_seconds": 10.078892669000197,
+      "fixture_sha256": "4e9f8acdad994b7806de3663c238d0b6d6a3c9531f49fe42c1c7c879217155c4",
+      "output_sha256": "69965fd0bb018ba4ade15ce496b42131f12740a5a1368633398735b960d16cde",
+      "case": "chain8_naive",
+      "seed": 1202,
+      "mapper_seconds": 11.043502684999112,
+      "slots_checked": 16384,
+      "logical_basis_coefficients": 64,
+      "opcodes": {
+        "intt": 1568,
+        "mul": 1228,
+        "muli": 1260,
+        "ntt": 4116,
+        "mac": 448,
+        "add": 420
+      },
+      "output": [
+        631,
+        51,
+        65268,
+        64194,
+        651,
+        955,
+        65288,
+        588
+      ],
+      "selected": [
+        {
+          "b": 8,
+          "baby": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "giant": [],
+          "batches": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "hoist": false,
+          "allow": false,
+          "active": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "estimated_pisa": 4520,
+          "decompositions": 7,
+          "rotations": 7
+        },
+        {
+          "b": 8,
+          "baby": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "giant": [],
+          "batches": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "hoist": false,
+          "allow": false,
+          "active": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "estimated_pisa": 4520,
+          "decompositions": 7,
+          "rotations": 7
+        }
+      ],
+      "standard_ge": [
+        5,
+        25,
+        125,
+        625,
+        3125,
+        12589,
+        15625
+      ],
+      "hoist_ge": [],
+      "hashes": {
+        "trace_pisa.csv": "ca3c9b93be4431a3b27adfa482c3a7163c162428f7919ffced8b9afdc5c6364a",
+        "trace_pisa.tw.mem": "01e1a38487b6d9974945775f6ceae957e973a56155bff79fb6e9fff7688a660a"
+      },
+      "cache_on_off_identical": false,
+      "validation": "PASS"
+    },
+    {
+      "pisa": 4092,
+      "coefficients_checked": 98304,
+      "execution_ms": 1801.8,
+      "wall_seconds": 5.913331724999807,
+      "fixture_sha256": "ba4262e451d72da1777428f2e4039bf0e6a561f4edc6629923a4660d489e4aad",
+      "output_sha256": "f497845c613962ffc5bfbad8aef14d2b3c75eb149b0da6d41f629c6f0aff9ea4",
+      "case": "matvec16_bsgs",
+      "seed": 1203,
+      "mapper_seconds": 10.100962091999463,
+      "slots_checked": 16384,
+      "logical_basis_coefficients": 256,
+      "opcodes": {
+        "intt": 672,
+        "mul": 636,
+        "muli": 540,
+        "ntt": 1764,
+        "mac": 192,
+        "add": 288
+      },
+      "output": [
+        65475,
+        226,
+        65523,
+        65437,
+        78,
+        65496,
+        65520,
+        65390,
+        65458,
+        297,
+        65396,
+        65475,
+        226,
+        65523,
+        65437,
+        78
+      ],
+      "selected": [
+        {
+          "b": 4,
+          "baby": [
+            1,
+            2,
+            3
+          ],
+          "giant": [
+            4,
+            8,
+            12
+          ],
+          "batches": [
+            1,
+            1,
+            1
+          ],
+          "hoist": false,
+          "allow": false,
+          "active": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "estimated_pisa": 4092,
+          "decompositions": 6,
+          "rotations": 6
+        }
+      ],
+      "standard_ge": [
+        5,
+        25,
+        125,
+        625,
+        19025,
+        30177
+      ],
+      "hoist_ge": [],
+      "hashes": {
+        "trace_pisa.csv": "fe205310a1635339f092380105bd62237da74ff64e79fefd45ceb7a043959f7e",
+        "trace_pisa.tw.mem": "b0459c6c05c4e1666f07949f311e32382e9d30bdfc352c11efd976095c734046"
+      },
+      "cache_on_off_identical": false,
+      "validation": "PASS"
+    },
+    {
+      "pisa": 3846,
+      "coefficients_checked": 98304,
+      "execution_ms": 1662.02,
+      "wall_seconds": 6.03812298199955,
+      "fixture_sha256": "c9d8038bdafeb47c7b473980099b6c2739fe5fea4c009d2499a54270e7e331b7",
+      "output_sha256": "1afd79607725f6b6a59b01db77f06df056f881acc1c454a68ce6e82d54b34373",
+      "case": "matvec16_joint",
+      "seed": 1203,
+      "mapper_seconds": 6.777509998999449,
+      "slots_checked": 16384,
+      "logical_basis_coefficients": 256,
+      "opcodes": {
+        "intt": 714,
+        "mul": 612,
+        "muli": 486,
+        "ntt": 1554,
+        "mac": 192,
+        "add": 288
+      },
+      "output": [
+        65475,
+        226,
+        65523,
+        65437,
+        78,
+        65496,
+        65520,
+        65390,
+        65458,
+        297,
+        65396,
+        65475,
+        226,
+        65523,
+        65437,
+        78
+      ],
+      "selected": [
+        {
+          "b": 4,
+          "baby": [
+            1,
+            2,
+            3
+          ],
+          "giant": [
+            4,
+            8,
+            12
+          ],
+          "batches": [
+            3
+          ],
+          "hoist": true,
+          "allow": true,
+          "active": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "estimated_pisa": 3846,
+          "decompositions": 4,
+          "rotations": 6
+        }
+      ],
+      "standard_ge": [
+        625,
+        19025,
+        30177
+      ],
+      "hoist_ge": [
+        5,
+        25,
+        125
+      ],
+      "hashes": {
+        "trace_pisa.csv": "0a01eb0a8d272236d1606a1ba6178f3e635764e89aff81a7fb07deed3b8fcb11",
+        "trace_pisa.tw.mem": "df4c1e0ecf6da0d539e74bb056cc80578a3790bb48643312f0ca05c24ea783e9"
+      },
+      "cache_on_off_identical": false,
+      "validation": "PASS"
+    },
+    {
+      "pisa": 9672,
+      "coefficients_checked": 98304,
+      "execution_ms": 6317.01,
+      "wall_seconds": 16.376914055999805,
+      "fixture_sha256": "9de13d67211f3134dc6adf43fbdaa48e677f4c70434b91af443a0eb9ce67c807",
+      "output_sha256": "83d942ec2325b608497d62d485c2b19cd46e65abbc523c72734fa21344098bd7",
+      "case": "matvec16_naive",
+      "seed": 1203,
+      "mapper_seconds": 0.5181361730010394,
+      "slots_checked": 16384,
+      "logical_basis_coefficients": 256,
+      "opcodes": {
+        "intt": 1680,
+        "mul": 1302,
+        "muli": 1350,
+        "ntt": 4410,
+        "mac": 480,
+        "add": 450
+      },
+      "output": [
+        65475,
+        226,
+        65523,
+        65437,
+        78,
+        65496,
+        65520,
+        65390,
+        65458,
+        297,
+        65396,
+        65475,
+        226,
+        65523,
+        65437,
+        78
+      ],
+      "selected": [
+        {
+          "b": 16,
+          "baby": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "giant": [],
+          "batches": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "hoist": false,
+          "allow": false,
+          "active": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "estimated_pisa": 9672,
+          "decompositions": 15,
+          "rotations": 15
+        }
+      ],
+      "standard_ge": [
+        5,
+        25,
+        125,
+        625,
+        761,
+        3125,
+        3805,
+        12589,
+        15625,
+        16873,
+        18829,
+        19025,
+        19813,
+        29589,
+        30177
+      ],
+      "hoist_ge": [],
+      "hashes": {
+        "trace_pisa.csv": "e66ae75df29cdf0a97e47b6508cc6498f9acfbf1f4f954e1fc1254a0a28067bd",
+        "trace_pisa.tw.mem": "53de012f3723046c445cc7805b6c87e7b329f88ddf1a0968d30320b1cbe54bd9"
+      },
+      "cache_on_off_identical": false,
+      "validation": "PASS"
+    },
+    {
+      "pisa": 2660,
+      "coefficients_checked": 98304,
+      "execution_ms": 1186.68,
+      "wall_seconds": 3.9010926299997664,
+      "fixture_sha256": "e07b575581f3146fe1bb16d7c7024aecd8b2a6187379e08edbd23425f913280d",
+      "output_sha256": "7737802c5f7ae5335b0b0db458d1cae15dcf8aabbc9c9a67648a2aafae0924b7",
+      "case": "matvec8_bsgs",
+      "seed": 1200,
+      "mapper_seconds": 0.13427536499875714,
+      "slots_checked": 16384,
+      "logical_basis_coefficients": 64,
+      "opcodes": {
+        "intt": 448,
+        "mul": 392,
+        "muli": 360,
+        "ntt": 1176,
+        "mac": 128,
+        "add": 156
+      },
+      "output": [
+        65520,
+        17,
+        65489,
+        129,
+        65535,
+        65393,
+        77,
+        23
+      ],
+      "selected": [
+        {
+          "b": 2,
+          "baby": [
+            1
+          ],
+          "giant": [
+            2,
+            4,
+            6
+          ],
+          "batches": [
+            1
+          ],
+          "hoist": false,
+          "allow": false,
+          "active": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "estimated_pisa": 2660,
+          "decompositions": 4,
+          "rotations": 4
+        }
+      ],
+      "standard_ge": [
+        5,
+        25,
+        625,
+        15625
+      ],
+      "hoist_ge": [],
+      "hashes": {
+        "trace_pisa.csv": "bc73eefea029598fadc072ffd15e224fc90d79cf4f11e14192df838a7210a887",
+        "trace_pisa.tw.mem": "417934b9aeded77399f14a31875129c472fa0d45d5ae3d86a24e400ef1d59101"
+      },
+      "cache_on_off_identical": false,
+      "validation": "PASS"
+    },
+    {
+      "pisa": 2414,
+      "coefficients_checked": 98304,
+      "execution_ms": 1075.7,
+      "wall_seconds": 4.02319863699995,
+      "fixture_sha256": "9d67040672e55d71eeadd832b07494a14f09afe768b2a73f47179766cc15d86c",
+      "output_sha256": "c8216ec414d77489458fe87dd20ef74186bc56182d11b3bf9727e11d64631824",
+      "case": "matvec8_joint",
+      "seed": 1200,
+      "mapper_seconds": 0.10599937000006321,
+      "slots_checked": 16384,
+      "logical_basis_coefficients": 64,
+      "opcodes": {
+        "intt": 490,
+        "mul": 368,
+        "muli": 306,
+        "ntt": 966,
+        "mac": 128,
+        "add": 156
+      },
+      "output": [
+        65520,
+        17,
+        65489,
+        129,
+        65535,
+        65393,
+        77,
+        23
+      ],
+      "selected": [
+        {
+          "b": 4,
+          "baby": [
+            1,
+            2,
+            3
+          ],
+          "giant": [
+            4
+          ],
+          "batches": [
+            3
+          ],
+          "hoist": true,
+          "allow": true,
+          "active": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "estimated_pisa": 2414,
+          "decompositions": 2,
+          "rotations": 4
+        }
+      ],
+      "standard_ge": [
+        625
+      ],
+      "hoist_ge": [
+        5,
+        25,
+        125
+      ],
+      "hashes": {
+        "trace_pisa.csv": "443dc29bfa5ad3f92f4fba32e071ff1328ce13963551f7fb51dbd50d1ac64289",
+        "trace_pisa.tw.mem": "57732598dde032c516915cd9c0be18d2cd524d0baafd1461621738b1b670ee97"
+      },
+      "cache_on_off_identical": false,
+      "validation": "PASS"
+    },
+    {
+      "pisa": 2414,
+      "coefficients_checked": 98304,
+      "execution_ms": 1008.27,
+      "wall_seconds": 4.6449632909989305,
+      "fixture_sha256": "22a0033d064e3a6574778aa1450d92996f79c2fa46dd2ef70ee5120a80e5f187",
+      "output_sha256": "ce0196c25fcfe1841bffe18e568175d4fdd684808c3e9d2bc505feb7fc00bfed",
+      "case": "matvec8_joint",
+      "seed": 1204,
+      "mapper_seconds": 0.11518617199908476,
+      "slots_checked": 16384,
+      "logical_basis_coefficients": 64,
+      "opcodes": {
+        "intt": 490,
+        "mul": 368,
+        "muli": 306,
+        "ntt": 966,
+        "mac": 128,
+        "add": 156
+      },
+      "output": [
+        21,
+        23,
+        65430,
+        65531,
+        150,
+        65359,
+        132,
+        57
+      ],
+      "selected": [
+        {
+          "b": 4,
+          "baby": [
+            1,
+            2,
+            3
+          ],
+          "giant": [
+            4
+          ],
+          "batches": [
+            3
+          ],
+          "hoist": true,
+          "allow": true,
+          "active": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "estimated_pisa": 2414,
+          "decompositions": 2,
+          "rotations": 4
+        }
+      ],
+      "standard_ge": [
+        625
+      ],
+      "hoist_ge": [
+        5,
+        25,
+        125
+      ],
+      "hashes": {
+        "trace_pisa.csv": "443dc29bfa5ad3f92f4fba32e071ff1328ce13963551f7fb51dbd50d1ac64289",
+        "trace_pisa.tw.mem": "57732598dde032c516915cd9c0be18d2cd524d0baafd1461621738b1b670ee97"
+      },
+      "cache_on_off_identical": false,
+      "validation": "PASS"
+    },
+    {
+      "pisa": 4520,
+      "coefficients_checked": 98304,
+      "execution_ms": 2073.97,
+      "wall_seconds": 7.080569113999445,
+      "fixture_sha256": "47441a55b28147d631467cc9a0bf8511577f30ded09735b4f053d98fd0460744",
+      "output_sha256": "705ebe399d626a6f2d85db032f61673cac0b1c10a36a640c444d3771ee01c716",
+      "case": "matvec8_naive",
+      "seed": 1200,
+      "mapper_seconds": 10.41015927600165,
+      "slots_checked": 16384,
+      "logical_basis_coefficients": 64,
+      "opcodes": {
+        "intt": 784,
+        "mul": 614,
+        "muli": 630,
+        "ntt": 2058,
+        "mac": 224,
+        "add": 210
+      },
+      "output": [
+        65520,
+        17,
+        65489,
+        129,
+        65535,
+        65393,
+        77,
+        23
+      ],
+      "selected": [
+        {
+          "b": 8,
+          "baby": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "giant": [],
+          "batches": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "hoist": false,
+          "allow": false,
+          "active": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "estimated_pisa": 4520,
+          "decompositions": 7,
+          "rotations": 7
+        }
+      ],
+      "standard_ge": [
+        5,
+        25,
+        125,
+        625,
+        3125,
+        12589,
+        15625
+      ],
+      "hoist_ge": [],
+      "hashes": {
+        "trace_pisa.csv": "bca8bd3f882eb905f3421a2f78ad9256b4f3e7e439d394a9e5a58b16a7f25cfd",
+        "trace_pisa.tw.mem": "2f30bf2e85fb6c50f83480461894669622fad45d132b6c6443afc15e3d306e2c"
+      },
+      "cache_on_off_identical": false,
+      "validation": "PASS"
+    },
+    {
+      "pisa": 1992,
+      "coefficients_checked": 98304,
+      "execution_ms": 852.951,
+      "wall_seconds": 3.2938652080010797,
+      "fixture_sha256": "a545eeb55f7086766506ccdb4e6f148dcabfeae5ecfa3e370a76ce495739a89a",
+      "output_sha256": "2ba7e0c4ff6cf138c4febc944db0c5129729370f713a489a2c4509782d58b88f",
+      "case": "sparse8_bsgs",
+      "seed": 1201,
+      "mapper_seconds": 5.323310301000674,
+      "slots_checked": 16384,
+      "logical_basis_coefficients": 64,
+      "opcodes": {
+        "intt": 336,
+        "mul": 294,
+        "muli": 270,
+        "ntt": 882,
+        "mac": 96,
+        "add": 114
+      },
+      "output": [
+        30,
+        65525,
+        65494,
+        76,
+        65459,
+        65454,
+        65420,
+        23
+      ],
+      "selected": [
+        {
+          "b": 4,
+          "baby": [
+            1,
+            2
+          ],
+          "giant": [
+            4
+          ],
+          "batches": [
+            1,
+            1
+          ],
+          "hoist": false,
+          "allow": false,
+          "active": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6
+          ],
+          "estimated_pisa": 1992,
+          "decompositions": 3,
+          "rotations": 3
+        }
+      ],
+      "standard_ge": [
+        5,
+        25,
+        625
+      ],
+      "hoist_ge": [],
+      "hashes": {
+        "trace_pisa.csv": "fdefcb42049c2f8dba669012fc2359c89a7302d96a3dfbc0a89e63d2f572480d",
+        "trace_pisa.tw.mem": "ba387b4fd2748922b07bc70781d7b2027f598a6e1f338e7af15d0158fc0d120c"
+      },
+      "cache_on_off_identical": false,
+      "validation": "PASS"
+    },
+    {
+      "pisa": 1920,
+      "coefficients_checked": 98304,
+      "execution_ms": 831.259,
+      "wall_seconds": 4.029772714000501,
+      "fixture_sha256": "780de23e6488609ac7f106c217dfc127b91bededdd74af324637d44758b325e6",
+      "output_sha256": "3e14ba687ccb15b256abd21b1e489e4efcd4e888a0a8ea742730fa6fab2ec149",
+      "case": "sparse8_joint",
+      "seed": 1201,
+      "mapper_seconds": 4.8341335029999755,
+      "slots_checked": 16384,
+      "logical_basis_coefficients": 64,
+      "opcodes": {
+        "intt": 378,
+        "mul": 288,
+        "muli": 246,
+        "ntt": 798,
+        "mac": 96,
+        "add": 114
+      },
+      "output": [
+        30,
+        65525,
+        65494,
+        76,
+        65459,
+        65454,
+        65420,
+        23
+      ],
+      "selected": [
+        {
+          "b": 4,
+          "baby": [
+            1,
+            2
+          ],
+          "giant": [
+            4
+          ],
+          "batches": [
+            2
+          ],
+          "hoist": true,
+          "allow": true,
+          "active": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6
+          ],
+          "estimated_pisa": 1920,
+          "decompositions": 2,
+          "rotations": 3
+        }
+      ],
+      "standard_ge": [
+        625
+      ],
+      "hoist_ge": [
+        5,
+        25
+      ],
+      "hashes": {
+        "trace_pisa.csv": "3ad973ded256b7096ee03185792db596bafcd17e77abfcaabf70b22c2524a3d6",
+        "trace_pisa.tw.mem": "8a4b19de1616d2852965025b1a595b144107be0660214af37916a78d020488d9"
+      },
+      "cache_on_off_identical": false,
+      "validation": "PASS"
+    },
+    {
+      "pisa": 3232,
+      "coefficients_checked": 98304,
+      "execution_ms": 1483.04,
+      "wall_seconds": 4.957315596999251,
+      "fixture_sha256": "4366863750e5ad52dd059647610c28a7a060cdaaab9df381112c46bc9247a8e5",
+      "output_sha256": "01868da5a24393257ae94b39e284a09c3acc26a547b5494a0355c3676a2053ad",
+      "case": "sparse8_naive",
+      "seed": 1201,
+      "mapper_seconds": 8.02169544499884,
+      "slots_checked": 16384,
+      "logical_basis_coefficients": 64,
+      "opcodes": {
+        "intt": 560,
+        "mul": 442,
+        "muli": 450,
+        "ntt": 1470,
+        "mac": 160,
+        "add": 150
+      },
+      "output": [
+        30,
+        65525,
+        65494,
+        76,
+        65459,
+        65454,
+        65420,
+        23
+      ],
+      "selected": [
+        {
+          "b": 8,
+          "baby": [
+            1,
+            2,
+            4,
+            5,
+            6
+          ],
+          "giant": [],
+          "batches": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "hoist": false,
+          "allow": false,
+          "active": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6
+          ],
+          "estimated_pisa": 3232,
+          "decompositions": 5,
+          "rotations": 5
+        }
+      ],
+      "standard_ge": [
+        5,
+        25,
+        625,
+        3125,
+        15625
+      ],
+      "hoist_ge": [],
+      "hashes": {
+        "trace_pisa.csv": "2f09a3f8d4135646be4ff14aa60d6187ec0ecdcc7daba8faf8a60a18ccbe20ed",
+        "trace_pisa.tw.mem": "8942e7ff53e1b2492a4dafe1c0f8a4ad4ade1809e95323723b62f8846956941b"
+      },
+      "cache_on_off_identical": false,
+      "validation": "PASS"
+    }
+  ],
+  "mixed_keys": {
+    "cache_on_off_identical": true,
+    "first_hash": {
+      "trace_pisa.csv": "1d0fe9e89391150c548be48d8e12246c165540c5efe1df58e8acf6f163f5b209",
+      "trace_pisa.tw.mem": "6236abfa255de1aa1992cb6cfdb7d15b9d9f2b4667ff7d70574b79e848877311"
+    },
+    "reversed_hash": {
+      "trace_pisa.csv": "301e0fc4cadd9f0cdbcc43b9c73da5a7527ee0c909ef3c4d6302051331553a1e",
+      "trace_pisa.tw.mem": "90cbefb166387a5e1ae33823e6ea87d41a4f58cd070e74bb677fcd920318dcb8"
+    },
+    "cache_files": [
+      "BGV_hoist_16384_2_3_kr4_i2r3_o2r3_o2r3_gev1_25_5.csv",
+      "BGV_hoist_16384_2_3_kr4_i2r3_o2r3_o2r3_gev1_5_25.csv"
+    ],
+    "wrong_key_rejected": true,
+    "runs": [
+      {
+        "pisa": 1788,
+        "coefficients_checked": 294912,
+        "execution_ms": 749.133,
+        "wall_seconds": 3.257707554999797,
+        "fixture_sha256": "86bf64adf6954845b3650348fcb760a38e2b1126e124d297b9036a81eb69f3b4",
+        "output_sha256": "42bf51f6e21d24323dce290cfae84fd487e0c804dc166d4f9ed898cfd39bee54"
+      },
+      {
+        "pisa": 1788,
+        "coefficients_checked": 294912,
+        "execution_ms": 1611.35,
+        "wall_seconds": 5.465495280001051,
+        "fixture_sha256": "0db161e4276bc361f19a7ed8058dabf5cc0a0d6f0878bc1157691dd729cdfbe6",
+        "output_sha256": "cd34e3520efe2e3edc05732fc37ac66c4bedabd8e03613ddfd3271abc1f36d40"
+      }
+    ],
+    "slots_checked": 98304
+  },
+  "negative": {
+    "ir_rejections": [
+      "swapped Galois/output binding",
+      "duplicate Galois",
+      "3-component HOIST",
+      "duplicate output SSA",
+      "incompatible context",
+      "incorrect diagonal",
+      "unproven public matrix"
+    ],
+    "planner_edge_cases": [
+      {
+        "case": "identity",
+        "estimated_pisa": 12,
+        "counts": {
+          "mul": 1
+        }
+      },
+      {
+        "case": "zero",
+        "estimated_pisa": 12,
+        "counts": {
+          "mul": 1
+        }
+      },
+      {
+        "case": "single_diagonal",
+        "estimated_pisa": 632,
+        "counts": {
+          "mul": 1,
+          "rotate": 1
+        }
+      },
+      {
+        "case": "capacity1",
+        "estimated_pisa": 2660,
+        "counts": {
+          "rotate": 4,
+          "mul": 8,
+          "add": 7
+        }
+      }
+    ],
+    "mapper_rejections": [
+      {
+        "case": "even",
+        "returncode": 1
+      },
+      {
+        "case": "duplicate",
+        "returncode": 1
+      },
+      {
+        "case": "arity",
+        "returncode": 1
+      },
+      {
+        "case": "alias",
+        "returncode": 1
+      },
+      {
+        "case": "parts",
+        "returncode": 1
+      }
+    ]
+  },
+  "totals": {
+    "native_positive_runs": 15,
+    "coefficient_comparisons": 1867776,
+    "slot_comparisons": 311296,
+    "basis_coefficients": 1408
+  },
+  "regression": {
+    "kerngen_tests": 45,
+    "mp_bytecode_hash_equal": 4,
+    "arithmetic_pisa_mem_identical": true,
+    "cli_output_identical": true
+  },
+  "assembler": {
+    "prep_rc": 0,
+    "unmodified_assembler_rc": 1,
+    "first_iterator_fix_assembler_rc": 1,
+    "three_iterator_fix_assembler_rc": 0,
+    "three_iterator_fix_linker_rc": 1,
+    "linker_error": "Could not find MStore with SPAD address 65 in kernel MInsts."
+  },
+  "limitations": [
+    "test-only fixed BGV context",
+    "public constant square matrix-vector chains only",
+    "one repeated Galois orbit and zero other orbit",
+    "local cost search with fixed layout, no general graph/layout optimum",
+    "O0 CPU modeler timings single same-seed runs; not hardware or end-to-end",
+    "HBM linker unresolved",
+    "100x runtime acceptance not reached"
+  ]
+}

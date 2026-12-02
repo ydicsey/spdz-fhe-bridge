@@ -1,0 +1,183 @@
+--- a/kerngen/high_parser/pisa_operations.py
++++ b/kerngen/high_parser/pisa_operations.py
+@@ -155,12 +155,15 @@
+         return self._op_str("ntt")
+ 
+ 
++@dataclass
+ class INTT(Butterfly, PIsaOp):
+     """Class representing the p-isa INTT operation"""
+ 
++    galois_element: int = 1
++
+     def __str__(self) -> str:
+         """Return the p-isa instructions of an inverse NTT"""
+-        return self._op_str("intt")
++        return self._op_str("intt") + (f", {self.galois_element}" if self.galois_element != 1 else "")
+ 
+ 
+ @dataclass
+--- a/kerngen/pisa_generators/ntt.py
++++ b/kerngen/pisa_generators/ntt.py
+@@ -32,6 +32,7 @@
+     *,  # only kwargs after
+     init_input: bool = False,
+     unit_size: int = 8192,
++    galois_element: int = 1,
+ ) -> list[PIsaOp]:
+     """Helper to return butterflies pisa operations for NTT/INTT"""
+     ntt_stages_div_by_two = context.ntt_stages % 2
+@@ -55,6 +56,7 @@
+             stage,
+             unit[0] if issubclass(op, pisa_op.NTT) else unit[2],
+             q,
++            **({"galois_element": galois_element} if issubclass(op, pisa_op.INTT) else {}),
+         )
+         # units for omegas (aka w) taken from 16K onwards
+         for part, (stage, dst, src), q, unit in it.product(
+@@ -107,11 +109,12 @@
+     context: KernelContext
+     output: Polys
+     input0: Polys
++    galois_element: int = 1
+ 
+     def to_pisa(self) -> list[PIsaOp]:
+         """Return the p-isa code to perform an INTT"""
+         # TODO Is this passed in?
+-        ipsi = Polys("ipsi", parts=1, rns=self.input0.rns, start_rns=self.input0.start_rns)
++        ipsi = Polys("ipsi" if self.galois_element == 1 else f"ipsig{self.galois_element}", parts=1, rns=self.input0.rns, start_rns=self.input0.start_rns)
+         # TODO We need to decide whether output symbols need to be defined
+         outtmp = Polys("outtmp", self.output.parts, self.output.rns)
+         iN = Immediate(name="iN")
+@@ -123,6 +126,7 @@
+             outtmp=outtmp,
+             input0=self.input0,
+             init_input=True,
++            galois_element=self.galois_element,
+         )
+ 
+         # Essentially a scalar mul since ipsi 1 part
+--- a/kerngen/pisa_generators/decomp.py
++++ b/kerngen/pisa_generators/decomp.py
+@@ -20,6 +20,7 @@
+     context: KernelContext
+     output: Polys
+     input0: Polys
++    galois_element: int = 1
+ 
+     def to_pisa(self) -> list[PIsaOp]:
+         """Return the p-isa code performing Digit decomposition followed by
+@@ -78,7 +79,7 @@
+             ls.extend(NTT(self.context, output_tmp, output_split).to_pisa())
+ 
+         return mixed_to_pisa_ops(
+-            INTT(self.context, rns_poly, self.input0),
++            INTT(self.context, rns_poly, self.input0, self.galois_element),
+             Muli(self.context, rns_poly, rns_poly, one),
+             Comment("<reorderable>"),
+             ls,
+--- a/kerngen/pisa_generators/rotate.py
++++ b/kerngen/pisa_generators/rotate.py
+@@ -21,15 +21,26 @@
+     context: KernelContext
+     output: Polys
+     input0: Polys
++    galois_element: int = 1
++
++    @classmethod
++    def from_string(cls, context, polys_map, args_line):
++        args = args_line.split()
++        if len(args) not in (2, 3):
++            raise ValueError("ROTATE expects output input [galois_element]")
++        ge = int(args[2]) if len(args) == 3 else 1
++        if not 0 < ge < 2 * context.poly_order or ge % 2 == 0:
++            raise ValueError("invalid Galois element")
++        return cls(context, polys_map[args[0]], polys_map[args[1]], ge)
+ 
+     def to_pisa(self) -> list[PIsaOp]:
+         """Return the p-isa code to perform a rotate. Note:
+         currently only supports polynomials with two parts. Currently only
+         supports number of digits equal to the RNS size"""
+-        self.output.parts = 2
+-        self.input0.parts = 2
++        if self.output.parts != 2 or self.input0.parts != 2:
++            raise ValueError("ROTATE requires two components")
+ 
+-        relin_key = KeyPolys("gk", parts=2, rns=self.context.key_rns, digits=self.input0.rns)
++        relin_key = KeyPolys("gk" if self.galois_element == 1 else f"gkg{self.galois_element}", parts=2, rns=self.context.key_rns, digits=self.input0.rns)
+         mul_by_rlk = Polys("c2_gk", parts=2, rns=self.context.key_rns)
+         mul_by_rlk_modded_down = Polys.from_polys(mul_by_rlk)
+         mul_by_rlk_modded_down.rns = self.input0.rns
+@@ -53,12 +64,12 @@
+         return mixed_to_pisa_ops(
+             Comment("Start of rotate kernel"),
+             Comment("Digit Decomp"),
+-            DigitDecompExtend(self.context, last_coeff, input_last_part),
++            DigitDecompExtend(self.context, last_coeff, input_last_part, self.galois_element),
+             Comment("Multiply by rotate key"),
+             KeyMul(self.context, mul_by_rlk, upto_last_coeffs, relin_key, 1),
+             Comment("Mod switch down to Q"),
+             Mod(self.context, mul_by_rlk_modded_down, mul_by_rlk, Mod.MOD_P),
+-            INTT(self.context, cd, start_input),
++            INTT(self.context, cd, start_input, self.galois_element),
+             NTT(self.context, cd, cd),
+             Add(self.context, self.output, cd, first_part_rlk),
+             Comment("End of rotate kernel"),
+--- a/program_mapper/p_isa/pisakernel.cpp
++++ b/program_mapper/p_isa/pisakernel.cpp
+@@ -98,6 +98,7 @@
+         input << " input" << op.numInputOperands();
+     }
+ 
++    if (op.Name() == "rotate") input << " " << op.getGaloisElt();
+     return input.str();
+ }
+ 
+@@ -109,7 +110,14 @@
+                      << op.Name() << "_"
+                      << op.parentProgram()->getPolyModulusDegree() << "_"
+                      << op.getInputLocations().front().num_of_polynomials << "_"
+-                     << op.getInputLocations().front().num_of_rns_terms << ".csv";
++                     << op.getInputLocations().front().num_of_rns_terms
++                     << "_kr" << op.parentProgram()->getKeyRns();
++    for (const auto &p : op.getInputLocations())
++        kernel_file_name << "_i" << p.num_of_polynomials << "r" << p.num_of_rns_terms;
++    for (const auto &p : op.getOutputLocations())
++        kernel_file_name << "_o" << p.num_of_polynomials << "r" << p.num_of_rns_terms;
++    if (op.Name() == "rotate") kernel_file_name << "_ge" << op.getGaloisElt();
++    kernel_file_name << ".csv";
+ 
+     return std::filesystem::path(kernel_cache.getDirname()) / kernel_file_name.str();
+ }
+@@ -148,7 +156,11 @@
+ 
+     if (!kernel_cache.use_cache() || !std::filesystem::exists(kernel_file_path))
+     {
+-        [[maybe_unused]] auto rc = system(command_string.c_str());
++        auto rc = system(command_string.c_str());
++        if (rc != 0) {
++            std::filesystem::remove(kernel_file_path);
++            throw std::runtime_error("Kernel generation failed");
++        }
+     }
+ 
+     kernel->instructions = pisa::PISAParser::parse(kernel_file_path);
+--- a/functional_modeler/data_handlers/json_data_handler.h
++++ b/functional_modeler/data_handlers/json_data_handler.h
+@@ -357,6 +357,16 @@
+         TwiddleMap<T> intt_tf;
+         std::vector<T> values;
+         auto inputs = m_input_json.find("metadata")->find("twiddle")->find("intt");
++        if (inputs->is_object()) {
++            for (const auto &input : inputs->items()) {
++                std::string ge = input.key() == "default" ? "1" : input.key();
++                if (!input.value().is_array() || intt_tf.count(ge))
++                    throw std::runtime_error("Invalid INTT twiddle table");
++                for (const auto &row : input.value())
++                    intt_tf[ge].push_back(row.template get<std::vector<T>>());
++            }
++            return intt_tf;
++        }
+         if (!inputs->empty())
+         {
+             for (const auto &input : inputs->items())

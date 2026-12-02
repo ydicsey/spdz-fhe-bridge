@@ -1,0 +1,8 @@
+from Compiler.types import sint
+n=4
+B=sint([((i*3+j*2+1)%7)-3 for i in range(n) for j in range(n)])
+x=sint.get_input_from(0,size=n)
+h=x+x
+z=x*h+x
+y=sint.matrix_mul(B,z,n)
+print_ln('%s',y.reveal())

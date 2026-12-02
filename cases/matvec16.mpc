@@ -1,0 +1,7 @@
+from Compiler.types import sint
+n=16
+A=sint([((i*7+j*3+1)%11)-5 for i in range(n) for j in range(n)])
+x=sint.get_input_from(0,size=n)
+unused=x*x
+y=sint.matrix_mul(A,x,n)
+print_ln('%s',y.reveal())

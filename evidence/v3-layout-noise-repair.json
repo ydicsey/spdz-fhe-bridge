@@ -1,0 +1,384 @@
+{
+  "scope": "local Debug native verification; no matched runtime speedup vs invalid baseline",
+  "original_hosted_run": 46875469401,
+  "original_stress_artifact": 15599074402,
+  "diagnosis": {
+    "seed": 1401,
+    "static": {
+      "model": "fixed-ternary-phase-linf-v1",
+      "qualified": false,
+      "modulus": "488498645124929813216493569",
+      "limit": "244249322562464906608246784",
+      "input_bound": "98305",
+      "switch_bound": "4283701924",
+      "output_bound": "161813539908013211042667805591306568",
+      "max_bound": "161813539908013211042667805591306568",
+      "first_unqualified": {
+        "row": 52,
+        "op": "mul",
+        "value": "ctv59",
+        "bound": "12613092792428761467875892400"
+      }
+    },
+    "first_incorrect": {
+      "row": 69,
+      "op": "mul",
+      "value": "ctv78",
+      "slot_mismatches": 16384,
+      "centered_max_abs": "244242067542836989620436416",
+      "lift_max_abs": "31052630448720222422554214089",
+      "wrapped_coefficients": 16008,
+      "exact_lift_mod_q_matches": true
+    },
+    "scope": "independent synthetic ring oracle; no native timing"
+  },
+  "planner_tests_passed": 48,
+  "repaired_stress": [
+    {
+      "pisa": 7644,
+      "coefficients_checked": 98304,
+      "execution_ms": 3658.06,
+      "wall_seconds": 9.090248448999773,
+      "fixture_sha256": "9bf68235e68f6621354d49e8499d94a9bf27ec0a0e71b9f7aa89d46dac47e23b",
+      "output_sha256": "cf246cd3cf1abca42e372cd5132e93799e69fced4044a6fc0d4d43ae1ed6dcf7",
+      "noise": {
+        "model": "fixed-ternary-phase-linf-v1",
+        "qualified": true,
+        "modulus": "488498645124929813216493569",
+        "limit": "244249322562464906608246784",
+        "input_bound": "98305",
+        "switch_bound": "4283701924",
+        "output_bound": "122437003041735745846540",
+        "max_bound": "122437003041735745846540",
+        "first_unqualified": null
+      },
+      "case": "chain8-padded",
+      "seed": 1401,
+      "mapper_seconds": 0.33881662800013146,
+      "slots_checked": 16384,
+      "logical_basis_coefficients": 128,
+      "opcodes": {
+        "intt": 1428,
+        "mul": 1200,
+        "muli": 972,
+        "ntt": 3108,
+        "mac": 384,
+        "add": 552
+      },
+      "output": [
+        346,
+        64975,
+        65419,
+        144,
+        289,
+        65295,
+        65362,
+        65325
+      ],
+      "selected": [
+        {
+          "b": 4,
+          "baby": [
+            1,
+            2,
+            3
+          ],
+          "giant": [
+            4,
+            8,
+            12
+          ],
+          "batches": [
+            3
+          ],
+          "hoist": true,
+          "allow": true,
+          "active": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "estimated_pisa": 3822,
+          "decompositions": 4,
+          "rotations": 6
+        },
+        {
+          "b": 4,
+          "baby": [
+            1,
+            2,
+            3
+          ],
+          "giant": [
+            4,
+            8,
+            12
+          ],
+          "batches": [
+            3
+          ],
+          "hoist": true,
+          "allow": true,
+          "active": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "estimated_pisa": 3822,
+          "decompositions": 4,
+          "rotations": 6
+        }
+      ],
+      "standard_ge": [
+        625,
+        19025,
+        30177
+      ],
+      "hoist_ge": [
+        5,
+        25,
+        125
+      ],
+      "hashes": {
+        "trace_pisa.csv": "59b76960fe18bfc0204958b03351aa0586da429f6ed434f6c39145a31b761190",
+        "trace_pisa.tw.mem": "43642e8d6140055aaed501d47abb97aaa139787b7a392021bac8a0b43207fed7"
+      },
+      "cache_on_off_identical": false,
+      "validation": "PASS"
+    },
+    {
+      "pisa": 7644,
+      "coefficients_checked": 98304,
+      "execution_ms": 3571.72,
+      "wall_seconds": 8.156657396999435,
+      "fixture_sha256": "78acee5dd7cc87509fce3996b52f8b92b7b48fbf64382301e200e17d1444e4ba",
+      "output_sha256": "a966145a400c8d9b05754c846e78d0f279afe0b88ced185e5107286b6d63f8bb",
+      "noise": {
+        "model": "fixed-ternary-phase-linf-v1",
+        "qualified": true,
+        "modulus": "488498645124929813216493569",
+        "limit": "244249322562464906608246784",
+        "input_bound": "98305",
+        "switch_bound": "4283701924",
+        "output_bound": "122437003041735745846540",
+        "max_bound": "122437003041735745846540",
+        "first_unqualified": null
+      },
+      "case": "chain8-padded",
+      "seed": 1501,
+      "mapper_seconds": 0.34081295000032696,
+      "slots_checked": 16384,
+      "logical_basis_coefficients": 128,
+      "opcodes": {
+        "intt": 1428,
+        "mul": 1200,
+        "muli": 972,
+        "ntt": 3108,
+        "mac": 384,
+        "add": 552
+      },
+      "output": [
+        64820,
+        64036,
+        65436,
+        1078,
+        64739,
+        64787,
+        65355,
+        1608
+      ],
+      "selected": [
+        {
+          "b": 4,
+          "baby": [
+            1,
+            2,
+            3
+          ],
+          "giant": [
+            4,
+            8,
+            12
+          ],
+          "batches": [
+            3
+          ],
+          "hoist": true,
+          "allow": true,
+          "active": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "estimated_pisa": 3822,
+          "decompositions": 4,
+          "rotations": 6
+        },
+        {
+          "b": 4,
+          "baby": [
+            1,
+            2,
+            3
+          ],
+          "giant": [
+            4,
+            8,
+            12
+          ],
+          "batches": [
+            3
+          ],
+          "hoist": true,
+          "allow": true,
+          "active": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "estimated_pisa": 3822,
+          "decompositions": 4,
+          "rotations": 6
+        }
+      ],
+      "standard_ge": [
+        625,
+        19025,
+        30177
+      ],
+      "hoist_ge": [
+        5,
+        25,
+        125
+      ],
+      "hashes": {
+        "trace_pisa.csv": "59b76960fe18bfc0204958b03351aa0586da429f6ed434f6c39145a31b761190",
+        "trace_pisa.tw.mem": "43642e8d6140055aaed501d47abb97aaa139787b7a392021bac8a0b43207fed7"
+      },
+      "cache_on_off_identical": false,
+      "validation": "PASS"
+    }
+  ],
+  "core_partial": [
+    {
+      "case": "matvec8-shift",
+      "seed": 1400,
+      "pisa": 3034,
+      "logical_width": 8,
+      "physical_period": 8,
+      "conversions": [
+        {
+          "node": "v1",
+          "kind": "uniform-shift",
+          "shifts": [
+            6
+          ],
+          "estimated_pisa": 620
+        }
+      ],
+      "noise": {
+        "model": "fixed-ternary-phase-linf-v1",
+        "qualified": true,
+        "modulus": "488498645124929813216493569",
+        "limit": "244249322562464906608246784",
+        "input_bound": "98305",
+        "switch_bound": "4283701924",
+        "output_bound": "13522209029276497",
+        "max_bound": "13522209029276497",
+        "first_unqualified": null
+      },
+      "lowering": "explicit",
+      "coefficients_checked": 98304,
+      "slots_checked": 16384,
+      "execution_ms": 1269.36,
+      "wall_seconds": 5.030645101000118,
+      "validation": "PASS"
+    },
+    {
+      "case": "matvec8-shift",
+      "seed": 1500,
+      "pisa": 3034,
+      "logical_width": 8,
+      "physical_period": 8,
+      "conversions": [
+        {
+          "node": "v1",
+          "kind": "uniform-shift",
+          "shifts": [
+            6
+          ],
+          "estimated_pisa": 620
+        }
+      ],
+      "noise": {
+        "model": "fixed-ternary-phase-linf-v1",
+        "qualified": true,
+        "modulus": "488498645124929813216493569",
+        "limit": "244249322562464906608246784",
+        "input_bound": "98305",
+        "switch_bound": "4283701924",
+        "output_bound": "13522209029276497",
+        "max_bound": "13522209029276497",
+        "first_unqualified": null
+      },
+      "lowering": "explicit",
+      "coefficients_checked": 98304,
+      "slots_checked": 16384,
+      "execution_ms": 1619.62,
+      "wall_seconds": 5.029587308000373,
+      "validation": "PASS"
+    }
+  ],
+  "core_batch_status": "local tool timeout during later case; only two shift trials passed this rerun; full hosted core/stress pending",
+  "moduli_changed": false,
+  "new_pisa_opcodes": 0,
+  "new_sdk_patches": 0
+}

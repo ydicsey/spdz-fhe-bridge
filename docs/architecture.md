@@ -1,0 +1,82 @@
+# Compiler architecture and pass inventory
+
+Living architecture document. Update this file and the [decision log](decisions.md) in the same PR whenever a pass contract, supported graph domain, cost model, backend interface or verification strategy changes. Distinguish proposed, implemented, locally tested, hosted-tested and merged status. The experimental branch is ahead of main; see PRs for integration status.
+
+## Boundaries and ownership
+
+| Component | Role | What is actually used |
+|---|---|---|
+| MP-SPDZ (pinned) | Frontend, typed source execution, native dependency graph and DCE | Native Python compiler; post-DCE graph capture before MPC merge, bytecode hash equality. No claim that arbitrary MPC protocols translate to FHE. |
+| SPDZ-FHE Bridge | FHE semantic import, legality, algorithm selection, packing, cost planning, verification | Project Python code, restricted BGV linear chains, quadratic DAG path, feature-major batched quadratic path, P6 shared-orbit search, and separate P0 vector harness. |
+| Intel Encrypted Computing SDK (pinned) | Backend lowering | Native Program Mapper, Kerngen, NTT/INTT, RNS and key switching, Functional Modeler. Small rotation/HOIST patches; no new P-ISA opcode. Assembler/HBM linker remains experimental. |
+| HEIR | Algorithm design | BSGS, binary reduction, conversion cost and layout/relinearization research; no linked HEIR dependency. |
+| Fhelipe | Algorithm design | Layout and translation masks; independently adapted destination masks. No GPL source copied. Multi-chunk decomposer and global layout hoisting remain research. |
+| OpenFHE | Algorithm design | Same-source rotation hoisting and inverse-target key convention; not linked. |
+| HECO | Related work | SIMD/vectorization research, not integrated. |
+
+Upstream versions and license boundaries: [upstreams.lock.json](../upstreams.lock.json), [references](references.md), [third-party notices](../THIRD_PARTY_NOTICES.md). The owner approved Apache-2.0 for independently developed Bridge code (2026-12-02, ADR-012); third-party terms are unchanged. No production FHE security claim.
+
+## Pipeline and artifacts
+
+```mermaid
+flowchart TD
+  A[Trusted .mpc source] --> B[Native MP-SPDZ compiler / DCE]
+  B --> C[Original graph + native bytecode equality]
+  C --> D[Restricted semantic import + typed SSA]
+  D --> E[Public matrix fusion / explicit layout planning]
+  E --> F[Lower to native HE CSV with BSGS / HOIST / MUL / RELIN]
+  F --> G[Trace semantics + phase-bound legality for typed linear/quadratic paths]
+  G -->|qualified| H[Intel Mapper / Kerngen]
+  G -->|unqualified| X[Reject or explicitly permitted absorption; recheck]
+  H --> I[P-ISA + memory manifest]
+  I --> J[Native Functional Modeler]
+  C --> K[Independent logical reference]
+  K --> L[Coefficient and all-slot checks]
+  J --> L
+  L -->|all pass| M[Benchmark evidence]
+```
+
+`tools/mp_probe.py` captures native graph; `tools/compiler.py` imports verified public constants and matrix chain, selects BSGS and hoist groups, and implements cost-aware contiguous matrix fusion. `tools/semantic_ir.py` is opt-in typed path: `input`, `matvec`, `convert`, fixed context and periodic layout. `tools/noise.py` qualifies emitted typed linear traces before native mapping. `tools/quadratic_ir.py` adds opt-in quadratic SSA import, immediate/lazy RELIN legalization and the degree-two phase/witness certificate. `tools/compile_mpc.py` emits `graph.json`, `program.bc`, `semantic_ir.json` (typed linear mode), `quadratic_ir.json` (typed quadratic mode), `plan.json` (including requested IR and noise qualification where applicable), `trace.csv`, `trace_pisa.csv`, `trace_pisa.tw.mem`, `manifest.json`. `tools/verify.py` recomputes certificates, independently executes ring operations, checks native coefficients, exact sinks and every decrypted slot. Historical P0 path `vector_validation.py`/`verify_p0.py` is separate; the new quadratic path independently legalizes RELIN but is not a general/global placement solver.
+
+## Eight-pass design (stable identifiers)
+
+These are architectural pass boundaries, not eight already implemented standalone executables. The original linear fusion and BSGS/HOIST remain cross-cutting transformations/lowering below. Status includes hosted PR #9 and #11 acceptance and PR #13 hosted feature-major acceptance; P6 shared-orbit core and paired Release tests passed as of 2026-12-02.
+
+| Pass | Input -> output | Invariant / current implementation | Status |
+|---|---|---|---|
+| P1 FHE Type Inference | Original post-DCE graph -> typed semantic SSA | `semantic_ir.CipherType` validates BGV N=16384, t=65537, 3 active/4 key RNS, 2 components, NTT/Montgomery, symbolic key, fixed logical vector shape. Quadratic path separately validates 2/3-component SSA and logical degree <=2. | Restricted linear/quadratic import implemented |
+| P2 Layout Candidate Generation | Logical shape + constraints -> legal layouts | `Layout` verifies injective logical-to-slot map, period divides 8192 and 2..64; explicit profile. Feature-major natural-slot tiling remains separate; P6 enumerates shared-orbit P/F families with explicit endpoints. | Validation and bounded P/F enumeration implemented |
+| P3 Layout Propagation | Typed graph + layout candidates -> compatible edge layouts | `make_ir` inserts conversions between requested layouts. Quadratic DAG uses one fixed canonical layout. Feature-major path propagates one feature per ciphertext and independent samples per natural slot across a quadratic DAG; P6 now searches layouts per SSA, with explicit conversions on incompatible edges. | Bounded shared-orbit DAG search |
+| P4 Conversion Lowering | Convert + source/destination layouts -> rotations/masks/adds | Identity/uniform shift, destination masks with same-source HOIST, sparse BSGS. Padding and other orbit zero. P6 also implements encrypted P<->F split/merge. | Single-CT and bounded cross-CT hosted passed |
+| P5 Conversion Hoisting / Absorption | Layout-changing graph -> equivalent cheaper/legal graph | Opt-in fallback absorbs conversion into adjacent public matvec (physical row/column positions differ), preserving original logical graph and input/output layout. No general conversion-hoist pass. | Restricted absorption implemented; core/stress hosted passed |
+| P6 Global Layout Search | Candidates + kernel/edge costs -> plan | Existing global matrix-fusion DP minimizes additive P-ISA cost; local conversion selection; P6 finite per-SSA layout/RELIN search, cost-ordered exact pruning, endpoint/key/live-component/phase budgets. At most 8 source values, 13 joint bits and period 128. | Bounded global solver hosted passed; general DAG/ABI search open |
+| P7 Global RELIN Placement | Typed CT graph -> degree/legalization plan | Quadratic SSA has immediate/lazy legalization, equal-component ADD and mandatory 2-component inputs to matvec/reveal, shared RELIN at fanout. Feature-major path enumerates up to 10 quadratic source SSA materialization decisions, supports 3-component CT-PT MUL and equal-component ADD across public matvecs, rechecks phase and cost. P6 jointly enumerates placement and layout decisions. HEIR global ILP remains future work. | Quadratic/feature-major and bounded P6 hosted passed |
+| P8 Correctness Certification | Original graph + emitted trace -> validated artifacts | Basis equality at materialized typed boundaries for linear maps, phase bound (test-only), exact sink set, native coefficient and all-slot comparisons. Quadratic structural degree/type check plus complete degree-two witness set at source boundaries, independent ring and all-slot validation. | Linear/quadratic/feature-major hosted passed; P6 full or translation-reduced multi-sample witnesses/native checks hosted passed |
+
+### Existing optimization order
+
+Original graph/DCE and public-constant proof precede fusion. `--mode global` chooses contiguous public matrix blocks via DP with `BA mod t`; it is separate from `--layout-profile` (joint mode only). BSGS and hoist grouping are selected together from actual Intel instruction-count constants (620 ordinary rotation, 276 shared decomposition, 446 per hoisted branch, 12 CT-PT multiply/add). Sparse diagonals omitted. Native program mapping reuses upstream cache/namespace and arithmetic. The typed path first certifies explicit layout lowering and its phase bound; only if unqualified and opt-in is given, try absorption, re-certify and re-check bound. Do not claim a fully global solver or a runtime/noise optimum.
+
+## Correctness and resources
+
+- Semantic contracts: one input, public square matrices, fixed width/layout period, final-only reveal; unsupported source fails closed. Quadratic mode adds one-input degree-two DAG at fixed width 2..16, without variable layouts; no secret matrices, higher-degree DAG, multikey or cross-period conversion. P6 supports bounded shared-orbit P/F multi-ciphertext split/merge only. At explicit layout boundaries, logical-to-physical mapping and zero padding are certified.
+- Distinguish normal key `sigma_g(s)->s` and hoist key `s->sigma_(g^-1)(s)`; no interchange. No host permutation, decrypt/re-encrypt or new P-ISA opcode.
+- The fixed test BGV context's centered phase bound is a separate legality check, not a security parameter selection. Preserve rejected plans/diagnostics and require independent output verification. Details in [semantic-layout](semantic-layout.md). The quadratic extension uses N*B_a*B_b for CT-CT MUL and B+SWITCH_BOUND for RELIN, with the same fixed parameters. Other modes/higher-degree extensions still need qualification. See [quadratic IR](quadratic-ir.md).
+- Cost metrics: emitted P-ISA counts, Modeler execution, Modeler wall, full client/transfer/hardware time are different. No ratios across different workloads/hosts. Preserve original P0 and v2 controls. 256-lane P0 observed 427.08x execution / 252.31x Modeler wall ([run](https://github.com/ydicsey/spdz-fhe-bridge/actions/runs/46871592649)); full end-to-end remains unmeasured. PR #13 observed matched dense128 131.80x execution / 303.09x Modeler wall and branching64 102.72x execution / 148.00x Modeler wall ([run](https://github.com/ydicsey/spdz-fhe-bridge/actions/runs/46889317000)); these measure batch throughput, not single-sample latency.
+
+## Feature-major batch branch (ADR-010)
+
+`tools/batch_ir.py` reuses the original quadratic source import and logical reference. One ciphertext per feature per tile contains independent examples in natural slots, with unused slots zero. Constant plaintext weights are encoded as constant ring polynomials, not slot masks. Matvec lowers to componentwise CT-PT MUL/ADD; no rotation keys. 3-component linear operations allow postponing RELIN across branch joins. Enumerate bounded source-vector materialization assignments; certify each candidate and filter unqualified phase bounds before selecting minimum estimated P-ISA. This is exact only within the finite enumerated family, not an unrestricted global solver. `compile_batch.py` maps a full tiled program natively; `verify_batch.py` checks the original graph, complete degree-two witnesses, independent ring coefficients and all slots for every sample/feature, and the exact output sink set. `p0_fixture.py` is the byte-identical streaming serializer from PR #7 (reuse rather than duplicate). `scripts/run_batch.py` compares complete scalar-immediate, feature-major immediate and feature-major global on a matched independent-example batch. No intra-network switch to or from the natural-slot ABI; P6 supplies a separate shared-orbit hybrid ABI. See [feature-major batch](feature-batch.md).
+
+## P6 shared-orbit layout search (ADR-011)
+
+`tools/layout_search.py` adds bounded per-SSA P/F assignment with real encrypted conversion, phase and endpoint/key/live-component constraints, and joint source-vector RELIN decisions. Both layouts share period `n*batch <= 128`, one orbit, zero padding. Use cost-order pruning after finding a feasible incumbent, check all equal-cost ties; retain exhaustive mode for comparison. Every candidate that can win is certified against original graph; greater-cost candidates are explicitly marked unclassified/pruned. For larger periods prove sample-block translation symmetry before reducing the degree-two witness set, including cross-example mixed terms. `compile_layout_search.py`, `verify_layout_search.py`, `scripts/run_layout_search.py` produce native trace/search artifacts and full output checks. See [global layout](global-layout.md). Five extended local native trials and 22 hosted Release native trials passed ([P6 evidence](../evidence/release-p6/README.md)). Integrated candidate checks remain separate. No claim of unrestricted global optimum, natural-slot ABI conversion or hardware memory optimum.
+
+## Next milestones
+
+1. PR #9 repair passed hosted CI, Global Fusion and all 10 typed layout trials ([run](https://github.com/ydicsey/spdz-fhe-bridge/actions/runs/46879317752)). The owner approved the initial Bridge license; complete review and integrated checks preserving ancestry.
+2. Quadratic import/legalization hosted passed ([run](https://github.com/ydicsey/spdz-fhe-bridge/actions/runs/46880863623)); 12 native trials. Feature-major finite placement and full matched dense128/branches64 hosted benchmarks passed (24 native trials).
+3. Dense `B((Ax)^2)` remains unqualified in the canonical periodic path; feature-major layout qualified in hosted Release with unchanged parameters. P6 bounded shared-orbit hybrid search passed paired Release and core. Extend to larger DAGs, natural-slot ABI and calibrated costs without weakening phase gates.
+4. Extend general DAG/level planning and calibrated memory/key costs; repair HBM linker; measure complete end-to-end costs on matched complex workloads.
+
+All pass additions require source references, algebra/legality preconditions, failure behavior, native and negative tests, and reviewable benchmark evidence. Keep architecture accurate rather than silently marking proposed passes as done.

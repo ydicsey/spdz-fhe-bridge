@@ -1,0 +1,75 @@
+{
+  "pisa": 2660,
+  "coefficients_checked": 98304,
+  "execution_ms": 908.635,
+  "wall_seconds": 3.441658078000046,
+  "fixture_sha256": "e07b575581f3146fe1bb16d7c7024aecd8b2a6187379e08edbd23425f913280d",
+  "output_sha256": "7737802c5f7ae5335b0b0db458d1cae15dcf8aabbc9c9a67648a2aafae0924b7",
+  "case": "matvec8_bsgs",
+  "seed": 1200,
+  "mapper_seconds": 0.10088960100006261,
+  "slots_checked": 16384,
+  "logical_basis_coefficients": 64,
+  "opcodes": {
+    "intt": 448,
+    "mul": 392,
+    "muli": 360,
+    "ntt": 1176,
+    "mac": 128,
+    "add": 156
+  },
+  "output": [
+    65520,
+    17,
+    65489,
+    129,
+    65535,
+    65393,
+    77,
+    23
+  ],
+  "selected": [
+    {
+      "b": 2,
+      "baby": [
+        1
+      ],
+      "giant": [
+        2,
+        4,
+        6
+      ],
+      "batches": [
+        1
+      ],
+      "hoist": false,
+      "allow": false,
+      "active": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "estimated_pisa": 2660,
+      "decompositions": 4,
+      "rotations": 4
+    }
+  ],
+  "standard_ge": [
+    5,
+    25,
+    625,
+    15625
+  ],
+  "hoist_ge": [],
+  "hashes": {
+    "trace_pisa.csv": "bc73eefea029598fadc072ffd15e224fc90d79cf4f11e14192df838a7210a887",
+    "trace_pisa.tw.mem": "417934b9aeded77399f14a31875129c472fa0d45d5ae3d86a24e400ef1d59101"
+  },
+  "cache_on_off_identical": false,
+  "validation": "PASS"
+}

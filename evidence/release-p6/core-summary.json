@@ -1,0 +1,126 @@
+{
+  "status": "PASS",
+  "suite": "core",
+  "verified_trials": 6,
+  "coefficients_checked": 1769472,
+  "slots_checked": 294912,
+  "modes": {
+    "merge": {
+      "pisa": 4808,
+      "batch": 32,
+      "compile_seconds": 1.1182508279999865,
+      "certificate": {
+        "qualified": true,
+        "first_unqualified": null,
+        "limit": "244249322562464906608246784",
+        "modulus": "488498645124929813216493569",
+        "max_bound": "199341244123832120",
+        "witnesses": 511,
+        "witness_method": "sample-translation-representatives",
+        "boundary_slots": 1046528,
+        "pisa": 4808,
+        "relins": 4,
+        "standard_ge": [
+          3797,
+          18985,
+          29389
+        ],
+        "hoisted_ge": [],
+        "evaluation_keys": 4,
+        "input_ciphertexts": 4,
+        "output_ciphertexts": 1,
+        "peak_live_components": 22
+      },
+      "conversions": [
+        {
+          "from": "s76(4)",
+          "to": "output",
+          "source": "F",
+          "target": "P",
+          "values": [
+            "ct70"
+          ]
+        }
+      ],
+      "samples": 2,
+      "execution_ms_median": 225.301,
+      "execution_ms_min": 220.234,
+      "execution_ms_max": 230.368,
+      "wall_seconds_median": 0.6167902485000099,
+      "wall_seconds_min": 0.6144646730000147,
+      "wall_seconds_max": 0.619115824000005,
+      "verification_pipeline_seconds_median": 3.421935213999987,
+      "verification_pipeline_seconds_min": 3.4217898579999826,
+      "verification_pipeline_seconds_max": 3.4220805699999914
+    },
+    "auto": {
+      "pisa": 2912,
+      "batch": 32,
+      "compile_seconds": 0.7656992109999976,
+      "certificate": {
+        "qualified": true,
+        "first_unqualified": null,
+        "limit": "244249322562464906608246784",
+        "modulus": "488498645124929813216493569",
+        "max_bound": "60641533300348192",
+        "witnesses": 511,
+        "witness_method": "sample-translation-representatives",
+        "boundary_slots": 1046528,
+        "pisa": 2912,
+        "relins": 4,
+        "standard_ge": [],
+        "hoisted_ge": [],
+        "evaluation_keys": 1,
+        "input_ciphertexts": 4,
+        "output_ciphertexts": 4,
+        "peak_live_components": 22
+      },
+      "conversions": [],
+      "samples": 2,
+      "execution_ms_median": 123.8805,
+      "execution_ms_min": 122.753,
+      "execution_ms_max": 125.008,
+      "wall_seconds_median": 0.36795972000000177,
+      "wall_seconds_min": 0.3657035409999878,
+      "wall_seconds_max": 0.3702158990000157,
+      "verification_pipeline_seconds_median": 2.0182633810000112,
+      "verification_pipeline_seconds_min": 2.017830704000005,
+      "verification_pipeline_seconds_max": 2.0186960580000175
+    },
+    "branch-key-budget": {
+      "pisa": 4136,
+      "batch": 2,
+      "compile_seconds": 2.0688183440000216,
+      "certificate": {
+        "qualified": true,
+        "first_unqualified": null,
+        "limit": "244249322562464906608246784",
+        "modulus": "488498645124929813216493569",
+        "max_bound": "180816171106409124",
+        "witnesses": 45,
+        "witness_method": "full",
+        "boundary_slots": 11520,
+        "pisa": 4136,
+        "relins": 4,
+        "standard_ge": [],
+        "hoisted_ge": [],
+        "evaluation_keys": 1,
+        "input_ciphertexts": 4,
+        "output_ciphertexts": 4,
+        "peak_live_components": 45
+      },
+      "conversions": [],
+      "samples": 2,
+      "execution_ms_median": 142.786,
+      "execution_ms_min": 142.635,
+      "execution_ms_max": 142.937,
+      "wall_seconds_median": 0.41187722350001366,
+      "wall_seconds_min": 0.4091007030000071,
+      "wall_seconds_max": 0.4146537440000202,
+      "verification_pipeline_seconds_median": 3.347375641499994,
+      "verification_pipeline_seconds_min": 3.3221765479999874,
+      "verification_pipeline_seconds_max": 3.3725747350000006
+    }
+  },
+  "scope": "matched fixed endpoint CPU Modeler only for hybrid suites; core is correctness only; not scalar P0 or end-to-end"
+}

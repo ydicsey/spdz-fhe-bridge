@@ -1,0 +1,119 @@
+{
+  "status": "PASS",
+  "suite": "hybrid-large",
+  "verified_trials": 8,
+  "coefficients_checked": 3145728,
+  "slots_checked": 524288,
+  "modes": {
+    "uniform": {
+      "pisa": 4292,
+      "batch": 32,
+      "compile_seconds": 1.7673821850000024,
+      "certificate": {
+        "qualified": true,
+        "first_unqualified": null,
+        "limit": "244249322562464906608246784",
+        "modulus": "488498645124929813216493569",
+        "max_bound": "11061591368816419155377320",
+        "witnesses": 511,
+        "witness_method": "sample-translation-representatives",
+        "boundary_slots": 392448,
+        "pisa": 4292,
+        "relins": 1,
+        "standard_ge": [
+          5,
+          25,
+          18985
+        ],
+        "hoisted_ge": [
+          5,
+          25,
+          125
+        ],
+        "evaluation_keys": 7,
+        "input_ciphertexts": 1,
+        "output_ciphertexts": 4,
+        "peak_live_components": 12
+      },
+      "conversions": [
+        {
+          "from": "s52(4)",
+          "to": "output",
+          "source": "P",
+          "target": "F",
+          "values": [
+            "ct23",
+            "ct24",
+            "ct25",
+            "ct26"
+          ]
+        }
+      ],
+      "samples": 3,
+      "execution_ms_median": 154.329,
+      "execution_ms_min": 151.187,
+      "execution_ms_max": 154.496,
+      "wall_seconds_median": 1.009780587999984,
+      "wall_seconds_min": 1.007410990000011,
+      "wall_seconds_max": 1.0320409200000142,
+      "verification_pipeline_seconds_median": 6.175867995000004,
+      "verification_pipeline_seconds_min": 6.127075002999987,
+      "verification_pipeline_seconds_max": 6.228937933999987
+    },
+    "global": {
+      "pisa": 2636,
+      "batch": 32,
+      "compile_seconds": 1.3667465319999792,
+      "certificate": {
+        "qualified": true,
+        "first_unqualified": null,
+        "limit": "244249322562464906608246784",
+        "modulus": "488498645124929813216493569",
+        "max_bound": "276705001437441934280",
+        "witnesses": 511,
+        "witness_method": "sample-translation-representatives",
+        "boundary_slots": 588672,
+        "pisa": 2636,
+        "relins": 1,
+        "standard_ge": [],
+        "hoisted_ge": [
+          5,
+          25,
+          125
+        ],
+        "evaluation_keys": 4,
+        "input_ciphertexts": 1,
+        "output_ciphertexts": 4,
+        "peak_live_components": 22
+      },
+      "conversions": [
+        {
+          "from": "s48(4)",
+          "to": "s52(4)",
+          "source": "P",
+          "target": "F",
+          "values": [
+            "ct9",
+            "ct10",
+            "ct11",
+            "ct12"
+          ]
+        }
+      ],
+      "samples": 3,
+      "execution_ms_median": 88.3401,
+      "execution_ms_min": 87.6683,
+      "execution_ms_max": 91.2708,
+      "wall_seconds_median": 0.6809128099999953,
+      "wall_seconds_min": 0.677313512999973,
+      "wall_seconds_max": 0.7007351839999956,
+      "verification_pipeline_seconds_median": 4.7744594389999975,
+      "verification_pipeline_seconds_min": 4.774047217000003,
+      "verification_pipeline_seconds_max": 4.874316589000017
+    }
+  },
+  "scope": "matched fixed endpoint CPU Modeler only for hybrid suites; core is correctness only; not scalar P0 or end-to-end",
+  "pisa_ratio": 1.6282245827010622,
+  "modeler_execution_speedup": 1.746986928925822,
+  "modeler_wall_speedup": 1.4829807475644217
+}

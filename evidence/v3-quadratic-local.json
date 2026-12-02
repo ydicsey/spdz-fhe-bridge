@@ -1,0 +1,148 @@
+{
+  "status": "LOCAL_DEBUG_PASS",
+  "tests": 60,
+  "build": "debug",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "threads": 2,
+  "binaries": {
+    "program_mapper": "e5c8f694d11e4646b6d3cd1e5e1968691a4954a0dfbea0e2ad7942e25ea6263a",
+    "functional_modeler": "2409569c8983dade9e366967e85e6446ce35dabf017f4f9fe0174bb33b441096"
+  },
+  "cmake_flags": [
+    "CMAKE_BUILD_TYPE:STRING=Release",
+    "CMAKE_CXX_COMPILER:FILEPATH=/usr/bin/c++",
+    "CMAKE_CXX_FLAGS_RELEASE:STRING=-O0 -g0"
+  ],
+  "native_runs": [
+    {
+      "mode": "quadratic-lazy",
+      "seed": 1601,
+      "pisa": 1962,
+      "coefficients_checked": 98304,
+      "slots_checked": 16384,
+      "execution_ms": 740.383,
+      "wall_seconds": 2.5939604630002577,
+      "output": [
+        64697,
+        5320,
+        60917,
+        980
+      ],
+      "quadratic_certificate": {
+        "witnesses": 15,
+        "boundary_values": 360,
+        "noise": {
+          "model": "fixed-ternary-quadratic-phase-v1",
+          "qualified": true,
+          "modulus": "488498645124929813216493569",
+          "limit": "244249322562464906608246784",
+          "first_unqualified": null,
+          "output_bound": "157214695012464774372"
+        }
+      },
+      "validation": "PASS",
+      "hashes": {
+        "trace_pisa.csv": "4a842f98ad379d6eecde2d0f2c49ed16a85096ab734679ff9e9415c10dc4b3d0",
+        "trace_pisa.tw.mem": "fe1a26dcf3185e4e6cb038dd7734aca449a363467bdc997d372f857bd2efb7e5"
+      },
+      "native_probe_identical": true,
+      "source_sha256": "3fc92cb14d0eeaa4cf8c3ee9cdaf672d90f5b19c9c0ba6826d3431bb4be2371d",
+      "bytecode_sha256": "6512cf69577dbaf46d96fd8bd86ee99cd38de8d0f5273ec3956de54ebd884653",
+      "counts": {
+        "add": 5,
+        "mul": 6,
+        "relin": 1,
+        "rotate": 2
+      }
+    },
+    {
+      "mode": "quadratic-immediate",
+      "seed": 1601,
+      "pisa": 2480,
+      "coefficients_checked": 98304,
+      "slots_checked": 16384,
+      "execution_ms": 789.969,
+      "wall_seconds": 2.7635656100001142,
+      "output": [
+        64697,
+        5320,
+        60917,
+        980
+      ],
+      "quadratic_certificate": {
+        "witnesses": 15,
+        "boundary_values": 360,
+        "noise": {
+          "model": "fixed-ternary-quadratic-phase-v1",
+          "qualified": true,
+          "modulus": "488498645124929813216493569",
+          "limit": "244249322562464906608246784",
+          "first_unqualified": null,
+          "output_bound": "157215545695695053836"
+        }
+      },
+      "validation": "PASS",
+      "hashes": {
+        "trace_pisa.csv": "1411822f4b79fd42f094f485cff2938cf1c9d38dddf318321035f0e289f32f00",
+        "trace_pisa.tw.mem": "a3869847841a12d27782321521fcea490f59c4d39406fe930fc6e64e44384066"
+      },
+      "native_probe_identical": true,
+      "source_sha256": "3fc92cb14d0eeaa4cf8c3ee9cdaf672d90f5b19c9c0ba6826d3431bb4be2371d",
+      "bytecode_sha256": "6512cf69577dbaf46d96fd8bd86ee99cd38de8d0f5273ec3956de54ebd884653",
+      "counts": {
+        "add": 5,
+        "mul": 6,
+        "relin": 2,
+        "rotate": 2
+      }
+    },
+    {
+      "mode": "quadratic-mixed",
+      "seed": 1602,
+      "pisa": 1908,
+      "coefficients_checked": 98304,
+      "slots_checked": 16384,
+      "execution_ms": 657.464,
+      "wall_seconds": 2.5940981470002953,
+      "output": [
+        63709,
+        2047,
+        64515,
+        753
+      ],
+      "quadratic_certificate": {
+        "witnesses": 15,
+        "boundary_values": 300,
+        "noise": {
+          "model": "fixed-ternary-quadratic-phase-v1",
+          "qualified": true,
+          "modulus": "488498645124929813216493569",
+          "limit": "244249322562464906608246784",
+          "first_unqualified": null,
+          "output_bound": "62886605790338438302"
+        }
+      },
+      "validation": "PASS",
+      "hashes": {
+        "trace_pisa.csv": "3eca3dfbcf301382c6479cf8d127a4d14d65ea85cf4fccf3f44d74aa8a3af55a",
+        "trace_pisa.tw.mem": "a47995be0bc1ef74f5062453a00c309d0b29de58896f649e0bc9dd050880fa10"
+      },
+      "native_probe_identical": true,
+      "source_sha256": "a0ed6db9f016e4996633248c2edf40eb652710f59df88cd7f14f8a3956825efa",
+      "bytecode_sha256": "927c35d5d55cf681fcced7b3757c64383919542a52b4587119b2d006909e4e22",
+      "counts": {
+        "add": 5,
+        "mul": 5,
+        "relin": 1,
+        "rotate": 2
+      }
+    }
+  ],
+  "dense_presquare": {
+    "lazy_native_cli": "rejected before trace emission",
+    "immediate": "unit test rejected"
+  },
+  "timing_scope": "single local debug observations; not a formal speedup benchmark",
+  "full_hosted_suite": "NOT_RUN"
+}

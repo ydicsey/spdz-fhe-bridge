@@ -1,0 +1,551 @@
+{
+  "scope": "local Debug native observations; not release performance",
+  "unit_tests": 79,
+  "cases": [
+    {
+      "case": "batch-branches-scalar",
+      "manifest": {
+        "version": "feature-major-v1",
+        "mode": "scalar-immediate",
+        "source_sha256": "4dab93e21d29406094d98f1175d7c96fda99ea19e41e9123d447e19681d91ae4",
+        "bytecode_sha256": "e532725e5706e6d307b8b80afc645fbe38863af90eac4e615ecfcbc8bd11be70",
+        "native_probe_identical": true,
+        "layout": "feature-major, natural slots, independent examples, zero unused slots",
+        "batch": 4,
+        "tile": 1,
+        "logical_width": 4,
+        "input_ciphertexts": 16,
+        "output_ciphertexts": 16,
+        "counts": {
+          "mul": 288,
+          "add": 208,
+          "relin": 32
+        },
+        "pisa": 23488,
+        "polynomial_check": "PASS",
+        "phase": {
+          "witnesses": 15,
+          "boundary_values": 480,
+          "qualified": true,
+          "first_unqualified": null,
+          "limit": "244249322562464906608246784",
+          "modulus": "488498645124929813216493569",
+          "max_bound": "180816243929341832",
+          "output_bound": "180816243929341832"
+        },
+        "placement": {
+          "policy": "immediate",
+          "assignments": 1,
+          "qualified": 1,
+          "eligible": [
+            "s140(4)",
+            "s144(4)",
+            "s148(4)",
+            "s152(4)",
+            "s156(4)"
+          ]
+        },
+        "decisions": [
+          "s140(4)",
+          "s144(4)"
+        ],
+        "rotation_keys": 0,
+        "artifact_hashes": {
+          "plan.json": "f535804e6edceb43d25d29c2236ace444fa587023064747baf18ae3d68c6d8c1",
+          "trace.csv": "ef11983a13f87e1d9dcf2ca81c819efa549c134c6359940c0f470cb2bdaf2016",
+          "trace_pisa.csv": "45d7194d0c56323c9676378dc717cf2c266919d217fd76c3aaf315abfc1ec350",
+          "trace_pisa.tw.mem": "5638fb507f7d665e9bb8c0661998091f951a86c4cfa476a0e05b0726dbb727e5"
+        }
+      },
+      "validation": {
+        "validation": "PASS",
+        "seed": 1801,
+        "pisa": 23488,
+        "batch": 4,
+        "tile": 1,
+        "input_ciphertexts": 16,
+        "output_ciphertexts": 16,
+        "coefficients_checked": 1572864,
+        "slots_checked": 262144,
+        "logical_outputs_checked": 16,
+        "execution_ms": 6466.66,
+        "wall_seconds": 11.69966235099946,
+        "encryption_seconds": 0.23982884799988824,
+        "reference_seconds": 4.568263156001194,
+        "fixture_seconds": 0.4267929930001628,
+        "coefficient_comparison_seconds": 0.11374726000030932,
+        "decryption_seconds": 0.8221322219997091,
+        "fixture_bytes": 40813854,
+        "fixture_sha256": "afb4769c15233ee08dd6eeb088f2165e550826f22b7363a2905ba6dd9eb33fdf",
+        "output_sha256": "b8085309f856434d68fe0aec5fd2e6c5f68157e3b5bf515bf4bc033058bc0279",
+        "logical_output_sha256": "157ec9e43c2ba9d4fae2f9d3cdb5464adcbf7b2691d7ac63b366337ce00fe0ad",
+        "phase": {
+          "witnesses": 15,
+          "boundary_values": 480,
+          "qualified": true,
+          "first_unqualified": null,
+          "limit": "244249322562464906608246784",
+          "modulus": "488498645124929813216493569",
+          "max_bound": "180816243929341832",
+          "output_bound": "180816243929341832"
+        }
+      }
+    },
+    {
+      "case": "batch-branches-immediate",
+      "manifest": {
+        "version": "feature-major-v1",
+        "mode": "batch-immediate",
+        "source_sha256": "4dab93e21d29406094d98f1175d7c96fda99ea19e41e9123d447e19681d91ae4",
+        "bytecode_sha256": "e532725e5706e6d307b8b80afc645fbe38863af90eac4e615ecfcbc8bd11be70",
+        "native_probe_identical": true,
+        "layout": "feature-major, natural slots, independent examples, zero unused slots",
+        "batch": 4,
+        "tile": 4,
+        "logical_width": 4,
+        "input_ciphertexts": 4,
+        "output_ciphertexts": 4,
+        "counts": {
+          "mul": 72,
+          "add": 52,
+          "relin": 8
+        },
+        "pisa": 5872,
+        "polynomial_check": "PASS",
+        "phase": {
+          "witnesses": 15,
+          "boundary_values": 480,
+          "qualified": true,
+          "first_unqualified": null,
+          "limit": "244249322562464906608246784",
+          "modulus": "488498645124929813216493569",
+          "max_bound": "180816243929341832",
+          "output_bound": "180816243929341832"
+        },
+        "placement": {
+          "policy": "immediate",
+          "assignments": 1,
+          "qualified": 1,
+          "eligible": [
+            "s140(4)",
+            "s144(4)",
+            "s148(4)",
+            "s152(4)",
+            "s156(4)"
+          ]
+        },
+        "decisions": [
+          "s140(4)",
+          "s144(4)"
+        ],
+        "rotation_keys": 0,
+        "artifact_hashes": {
+          "plan.json": "0a7594e4b27b28defe26e08aff53a40e6ad148b20dea1e35ca1844553d52d631",
+          "trace.csv": "acde82a08780da9e6df12f798bfca5f027c368cc384860c0a5ad7d372510fa8c",
+          "trace_pisa.csv": "412e0cd8efcaa2c2d546850ce4d7b0af82c5deafed36a7c817d10cd6b2e0f1df",
+          "trace_pisa.tw.mem": "e6da83d163c5d2015e84e9303bb12cc160aab22cde0180506ac16faf309b0c5d"
+        }
+      },
+      "validation": {
+        "validation": "PASS",
+        "seed": 1801,
+        "pisa": 5872,
+        "batch": 4,
+        "tile": 4,
+        "input_ciphertexts": 4,
+        "output_ciphertexts": 4,
+        "coefficients_checked": 393216,
+        "slots_checked": 65536,
+        "logical_outputs_checked": 16,
+        "execution_ms": 1616.9,
+        "wall_seconds": 3.662031355000181,
+        "encryption_seconds": 0.06938524300039717,
+        "reference_seconds": 1.3135829590000867,
+        "fixture_seconds": 0.18249251599991112,
+        "coefficient_comparison_seconds": 0.024406143000305747,
+        "decryption_seconds": 0.15523800299979484,
+        "fixture_bytes": 17551307,
+        "fixture_sha256": "6f95b9d4a2b361288a31b19f1101161a51a1f8c05052f330e9c4560cc835b37f",
+        "output_sha256": "2d259b5644f0843c6c01922ffcf4857c7bcd8cc27c51bb824848a041b9cc71a2",
+        "logical_output_sha256": "157ec9e43c2ba9d4fae2f9d3cdb5464adcbf7b2691d7ac63b366337ce00fe0ad",
+        "phase": {
+          "witnesses": 15,
+          "boundary_values": 480,
+          "qualified": true,
+          "first_unqualified": null,
+          "limit": "244249322562464906608246784",
+          "modulus": "488498645124929813216493569",
+          "max_bound": "180816243929341832",
+          "output_bound": "180816243929341832"
+        }
+      }
+    },
+    {
+      "case": "batch-branches-global",
+      "manifest": {
+        "version": "feature-major-v1",
+        "mode": "batch-global",
+        "source_sha256": "4dab93e21d29406094d98f1175d7c96fda99ea19e41e9123d447e19681d91ae4",
+        "bytecode_sha256": "e532725e5706e6d307b8b80afc645fbe38863af90eac4e615ecfcbc8bd11be70",
+        "native_probe_identical": true,
+        "layout": "feature-major, natural slots, independent examples, zero unused slots",
+        "batch": 4,
+        "tile": 4,
+        "logical_width": 4,
+        "input_ciphertexts": 4,
+        "output_ciphertexts": 4,
+        "counts": {
+          "mul": 72,
+          "add": 52,
+          "relin": 4
+        },
+        "pisa": 4136,
+        "polynomial_check": "PASS",
+        "phase": {
+          "witnesses": 15,
+          "boundary_values": 480,
+          "qualified": true,
+          "first_unqualified": null,
+          "limit": "244249322562464906608246784",
+          "modulus": "488498645124929813216493569",
+          "max_bound": "180816171106409124",
+          "output_bound": "180816171106409124"
+        },
+        "placement": {
+          "policy": "global",
+          "assignments": 32,
+          "qualified": 32,
+          "eligible": [
+            "s140(4)",
+            "s144(4)",
+            "s148(4)",
+            "s152(4)",
+            "s156(4)"
+          ]
+        },
+        "decisions": [],
+        "rotation_keys": 0,
+        "artifact_hashes": {
+          "plan.json": "a54955a01da65344336ffdaae7a5600bd8d4c41a3ff73e1505aced079a551c2d",
+          "trace.csv": "e4a81aef85ff22c2c13d04c8ebcc01fa5d04234024eeef7d73577d50f55f4673",
+          "trace_pisa.csv": "3a6c7fd78b20be106121a5d28e982537c4acad8b1eaa5e512dc5673e356eced0",
+          "trace_pisa.tw.mem": "9f0b3b5416b1ca497c2687edb11b0a5fcef7e2d341a9a899ff6c5525e0282b17"
+        }
+      },
+      "validation": {
+        "validation": "PASS",
+        "seed": 1801,
+        "pisa": 4136,
+        "batch": 4,
+        "tile": 4,
+        "input_ciphertexts": 4,
+        "output_ciphertexts": 4,
+        "coefficients_checked": 393216,
+        "slots_checked": 65536,
+        "logical_outputs_checked": 16,
+        "execution_ms": 1027.7,
+        "wall_seconds": 2.9065002240004105,
+        "encryption_seconds": 0.07723241399980907,
+        "reference_seconds": 0.9593576440001925,
+        "fixture_seconds": 0.19045998799992958,
+        "coefficient_comparison_seconds": 0.026177673999882245,
+        "decryption_seconds": 0.12021188600010646,
+        "fixture_bytes": 17551735,
+        "fixture_sha256": "1de8873e0f2dfbfac63b8389f7e78c164658ea0b049b6ed572f795d25dff667b",
+        "output_sha256": "a32cfcad5c5ed2bdba19cdba723a54ef1a2497a5384d6f9c73c31cb7a5f3e169",
+        "logical_output_sha256": "157ec9e43c2ba9d4fae2f9d3cdb5464adcbf7b2691d7ac63b366337ce00fe0ad",
+        "phase": {
+          "witnesses": 15,
+          "boundary_values": 480,
+          "qualified": true,
+          "first_unqualified": null,
+          "limit": "244249322562464906608246784",
+          "modulus": "488498645124929813216493569",
+          "max_bound": "180816171106409124",
+          "output_bound": "180816171106409124"
+        }
+      }
+    },
+    {
+      "case": "batch-dense-global",
+      "manifest": {
+        "version": "feature-major-v1",
+        "mode": "batch-global",
+        "source_sha256": "e5eb7e1d12c827846d277b1f6fe60a226dcd64fddb7873051f1ec31f4f094912",
+        "bytecode_sha256": "c6464c821123b8efe5847cc9929c8506f8426c63674c23869afbc1dde9823397",
+        "native_probe_identical": true,
+        "layout": "feature-major, natural slots, independent examples, zero unused slots",
+        "batch": 4,
+        "tile": 4,
+        "logical_width": 4,
+        "input_ciphertexts": 4,
+        "output_ciphertexts": 4,
+        "counts": {
+          "mul": 36,
+          "add": 24,
+          "relin": 4
+        },
+        "pisa": 2912,
+        "polynomial_check": "PASS",
+        "phase": {
+          "witnesses": 15,
+          "boundary_values": 240,
+          "qualified": true,
+          "first_unqualified": null,
+          "limit": "244249322562464906608246784",
+          "modulus": "488498645124929813216493569",
+          "max_bound": "60641533300348192",
+          "output_bound": "60641533300348192"
+        },
+        "placement": {
+          "policy": "global",
+          "assignments": 4,
+          "qualified": 4,
+          "eligible": [
+            "s72(4)",
+            "s76(4)"
+          ]
+        },
+        "decisions": [
+          "s72(4)"
+        ],
+        "rotation_keys": 0,
+        "artifact_hashes": {
+          "plan.json": "bee3e9f5be01e0d4125fdcad4307936f01b41eb5a8a7ec2c150661c342fcda91",
+          "trace.csv": "d061c58f8111320b9fa590ea62af424a032fbba922857817fa9a83bf28cb0390",
+          "trace_pisa.csv": "2c623d864bb56a3e8446c946a045a5caa8e4adeb90f4fccedffc9f09c7314dce",
+          "trace_pisa.tw.mem": "a691bf415fad78e5d6901980bc6570a34bfc620f3b31dc05297cfa5bacc40c5f"
+        }
+      },
+      "validation": {
+        "validation": "PASS",
+        "seed": 1801,
+        "pisa": 2912,
+        "batch": 4,
+        "tile": 4,
+        "input_ciphertexts": 4,
+        "output_ciphertexts": 4,
+        "coefficients_checked": 393216,
+        "slots_checked": 65536,
+        "logical_outputs_checked": 16,
+        "execution_ms": 1345.66,
+        "wall_seconds": 3.2136561369998162,
+        "encryption_seconds": 0.07701659099984681,
+        "reference_seconds": 0.7540714560000197,
+        "fixture_seconds": 0.17301477000000887,
+        "coefficient_comparison_seconds": 0.023512910999670567,
+        "decryption_seconds": 0.12981532300000254,
+        "fixture_bytes": 16568106,
+        "fixture_sha256": "2617d7873198ac238af4cb9d5c9d05fe6f255522be20b8afba636c1371e2f340",
+        "output_sha256": "eaebaefae4da202b8ca2adec1f317d3df76e784e766219809f7f502696348cbf",
+        "logical_output_sha256": "a9fdaec8fcecdf7ab4e775cd3043eb6e5ff443eeffcc034638f598bc3f82ec8c",
+        "phase": {
+          "witnesses": 15,
+          "boundary_values": 240,
+          "qualified": true,
+          "first_unqualified": null,
+          "limit": "244249322562464906608246784",
+          "modulus": "488498645124929813216493569",
+          "max_bound": "60641533300348192",
+          "output_bound": "60641533300348192"
+        }
+      }
+    },
+    {
+      "case": "batch-dense128-global",
+      "manifest": {
+        "version": "feature-major-v1",
+        "mode": "batch-global",
+        "source_sha256": "e5eb7e1d12c827846d277b1f6fe60a226dcd64fddb7873051f1ec31f4f094912",
+        "bytecode_sha256": "c6464c821123b8efe5847cc9929c8506f8426c63674c23869afbc1dde9823397",
+        "native_probe_identical": true,
+        "layout": "feature-major, natural slots, independent examples, zero unused slots",
+        "batch": 128,
+        "tile": 128,
+        "logical_width": 4,
+        "input_ciphertexts": 4,
+        "output_ciphertexts": 4,
+        "counts": {
+          "mul": 36,
+          "add": 24,
+          "relin": 4
+        },
+        "pisa": 2912,
+        "polynomial_check": "PASS",
+        "phase": {
+          "witnesses": 15,
+          "boundary_values": 240,
+          "qualified": true,
+          "first_unqualified": null,
+          "limit": "244249322562464906608246784",
+          "modulus": "488498645124929813216493569",
+          "max_bound": "60641533300348192",
+          "output_bound": "60641533300348192"
+        },
+        "placement": {
+          "policy": "global",
+          "assignments": 4,
+          "qualified": 4,
+          "eligible": [
+            "s72(4)",
+            "s76(4)"
+          ]
+        },
+        "decisions": [
+          "s72(4)"
+        ],
+        "rotation_keys": 0,
+        "artifact_hashes": {
+          "plan.json": "063a1fb22dd308d44af738f10e18afa19bfb89a5395bd2fa69a503436140051c",
+          "trace.csv": "d061c58f8111320b9fa590ea62af424a032fbba922857817fa9a83bf28cb0390",
+          "trace_pisa.csv": "2c623d864bb56a3e8446c946a045a5caa8e4adeb90f4fccedffc9f09c7314dce",
+          "trace_pisa.tw.mem": "a691bf415fad78e5d6901980bc6570a34bfc620f3b31dc05297cfa5bacc40c5f"
+        }
+      },
+      "validation": {
+        "validation": "PASS",
+        "seed": 1801,
+        "pisa": 2912,
+        "batch": 128,
+        "tile": 128,
+        "input_ciphertexts": 4,
+        "output_ciphertexts": 4,
+        "coefficients_checked": 393216,
+        "slots_checked": 65536,
+        "logical_outputs_checked": 512,
+        "execution_ms": 805.191,
+        "wall_seconds": 2.6627319309991435,
+        "encryption_seconds": 0.08549396399939724,
+        "reference_seconds": 0.8376694969992968,
+        "fixture_seconds": 0.1942269050014147,
+        "coefficient_comparison_seconds": 0.022393360999558354,
+        "decryption_seconds": 0.1230398489988147,
+        "fixture_bytes": 16567931,
+        "fixture_sha256": "9e9dabd3eaacc862219d1330bf84d5373cbe868d4a4eab360384ff8abc27f6cf",
+        "output_sha256": "c3b1c9c5d049da8e066191198a0b235c8518d6d51d57d71e0bd08a0bc744aff6",
+        "logical_output_sha256": "9bbb7735e5724af5b707e47b47b9354b1d827bb06de1266536a61c37972123db",
+        "phase": {
+          "witnesses": 15,
+          "boundary_values": 240,
+          "qualified": true,
+          "first_unqualified": null,
+          "limit": "244249322562464906608246784",
+          "modulus": "488498645124929813216493569",
+          "max_bound": "60641533300348192",
+          "output_bound": "60641533300348192"
+        }
+      }
+    }
+  ],
+  "split_smoke": [
+    {
+      "mode": "scalar-immediate",
+      "validation": {
+        "validation": "PASS",
+        "seed": 1801,
+        "pisa": 2912,
+        "batch": 1,
+        "tile": 1,
+        "input_ciphertexts": 4,
+        "output_ciphertexts": 4,
+        "coefficients_checked": 393216,
+        "slots_checked": 65536,
+        "logical_outputs_checked": 4,
+        "execution_ms": 732.329,
+        "wall_seconds": 2.536280894000811,
+        "encryption_seconds": 0.08206232000156888,
+        "reference_seconds": 0.7940760130004492,
+        "fixture_seconds": 0.18890469600046345,
+        "coefficient_comparison_seconds": 0.030208891999791376,
+        "decryption_seconds": 0.13212675000067975,
+        "fixture_bytes": 16568173,
+        "fixture_sha256": "5ff3cf926c9fb27574c8c472048cd638ec0a389bf4ad4b710d0496da2029b274",
+        "output_sha256": "69a666c0e18c94077606e63f0cf687e2f0ba3742f687c880d5647ae585ea48c1",
+        "logical_output_sha256": "3132a2a0410ffdc1be994154608732da5b31a79af7b2e70d2d3ca26a5942f055",
+        "phase": {
+          "witnesses": 15,
+          "boundary_values": 240,
+          "qualified": true,
+          "first_unqualified": null,
+          "limit": "244249322562464906608246784",
+          "modulus": "488498645124929813216493569",
+          "max_bound": "60641533300348192",
+          "output_bound": "60641533300348192"
+        }
+      }
+    },
+    {
+      "mode": "batch-immediate",
+      "validation": {
+        "validation": "PASS",
+        "seed": 1801,
+        "pisa": 2912,
+        "batch": 1,
+        "tile": 1,
+        "input_ciphertexts": 4,
+        "output_ciphertexts": 4,
+        "coefficients_checked": 393216,
+        "slots_checked": 65536,
+        "logical_outputs_checked": 4,
+        "execution_ms": 930.49,
+        "wall_seconds": 2.64917979799975,
+        "encryption_seconds": 0.10042282700123906,
+        "reference_seconds": 0.8706184160000703,
+        "fixture_seconds": 0.17603044799943746,
+        "coefficient_comparison_seconds": 0.024462639001285424,
+        "decryption_seconds": 0.12449445700076467,
+        "fixture_bytes": 16568173,
+        "fixture_sha256": "5ff3cf926c9fb27574c8c472048cd638ec0a389bf4ad4b710d0496da2029b274",
+        "output_sha256": "69a666c0e18c94077606e63f0cf687e2f0ba3742f687c880d5647ae585ea48c1",
+        "logical_output_sha256": "3132a2a0410ffdc1be994154608732da5b31a79af7b2e70d2d3ca26a5942f055",
+        "phase": {
+          "witnesses": 15,
+          "boundary_values": 240,
+          "qualified": true,
+          "first_unqualified": null,
+          "limit": "244249322562464906608246784",
+          "modulus": "488498645124929813216493569",
+          "max_bound": "60641533300348192",
+          "output_bound": "60641533300348192"
+        }
+      }
+    },
+    {
+      "mode": "batch-global",
+      "validation": {
+        "validation": "PASS",
+        "seed": 1801,
+        "pisa": 2912,
+        "batch": 1,
+        "tile": 1,
+        "input_ciphertexts": 4,
+        "output_ciphertexts": 4,
+        "coefficients_checked": 393216,
+        "slots_checked": 65536,
+        "logical_outputs_checked": 4,
+        "execution_ms": 1854.87,
+        "wall_seconds": 5.38539724399925,
+        "encryption_seconds": 0.08079147199896397,
+        "reference_seconds": 1.1285692370001925,
+        "fixture_seconds": 0.34306603699951665,
+        "coefficient_comparison_seconds": 0.0488863680002396,
+        "decryption_seconds": 0.18826600300053542,
+        "fixture_bytes": 16568173,
+        "fixture_sha256": "5ff3cf926c9fb27574c8c472048cd638ec0a389bf4ad4b710d0496da2029b274",
+        "output_sha256": "69a666c0e18c94077606e63f0cf687e2f0ba3742f687c880d5647ae585ea48c1",
+        "logical_output_sha256": "3132a2a0410ffdc1be994154608732da5b31a79af7b2e70d2d3ca26a5942f055",
+        "phase": {
+          "witnesses": 15,
+          "boundary_values": 240,
+          "qualified": true,
+          "first_unqualified": null,
+          "limit": "244249322562464906608246784",
+          "modulus": "488498645124929813216493569",
+          "max_bound": "60641533300348192",
+          "output_bound": "60641533300348192"
+        }
+      }
+    }
+  ],
+  "split_smoke_note": "run_batch.py fresh dense batch=1 compiled all three and verified scalar, then tool time limit; verified packed immediate/global separately using the same compiled artifacts. All logical hashes match. Full runner orchestration not completed locally. Final strengthened manifest checks reran dense128 global. Hosted release runs pending."
+}

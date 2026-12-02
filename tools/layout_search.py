@@ -201,7 +201,11 @@ def certify(p):
     check(p['outputs'],w[src['output']],p['output_family'])
     # Reconstruct the expected conversions and policy from public source and
     # assignment; bind their metadata to the exact actual certified trace.
-    require(p==emit(src,b,[layout[r] for r in regs],p['decisions'],p['output_family']),'plan metadata/emission mismatch')
+    expected=emit(src,b,[layout[r] for r in regs],p['decisions'],p['output_family'])
+    if 'schedule' in p:
+        from lifetime import schedule_plan
+        expected=schedule_plan(expected)
+    require(p==expected,'plan metadata/emission mismatch')
     # HE-operation liveness proxy: component count, not physical SPAD/HBM.
     live=set(p['inputs']);uses.update(p['outputs']);peak=sum(parts[z] for z in live)
     for ins,new in steps:
@@ -212,10 +216,11 @@ def certify(p):
     relins=sum(r[0]=='relin' for r in p['rows']);keys=len(standard)+len(hoisted)+bool(relins)
     return dict(qualified=first is None,first_unqualified=first,limit=str(LIMIT),modulus=str(Q),max_bound=str(max(bounds.values())),witnesses=len(x),witness_method='full' if period<=32 else 'sample-translation-representatives',boundary_slots=len(x)*period*sum(len(z) for z in p['bindings'].values()),pisa=cost,relins=relins,standard_ge=sorted(standard),hoisted_ge=sorted(hoisted),evaluation_keys=keys,input_ciphertexts=len(p['inputs']),output_ciphertexts=len(p['outputs']),peak_live_components=peak)
 
-def select(src,batch=1,*,input_family='auto',output_family='auto',max_inputs=16,max_outputs=16,max_keys=64,max_live_components=256,uniform=False,placement='full',search_order='cost',node_budget=10000):
+def select(src,batch=1,*,input_family='auto',output_family='auto',max_inputs=16,max_outputs=16,max_keys=64,max_live_components=256,uniform=False,placement='full',search_order='cost',node_budget=10000,schedule='source'):
+    require(schedule in ('source','lifetime'),'schedule policy')
     if search_order=='prefix':
         from prefix_search import select_prefix
-        return select_prefix(src,batch,input_family=input_family,output_family=output_family,max_inputs=max_inputs,max_outputs=max_outputs,max_keys=max_keys,max_live_components=max_live_components,uniform=uniform,placement=placement,node_budget=node_budget)
+        return select_prefix(src,batch,input_family=input_family,output_family=output_family,max_inputs=max_inputs,max_outputs=max_outputs,max_keys=max_keys,max_live_components=max_live_components,uniform=uniform,placement=placement,node_budget=node_budget,schedule=schedule)
     check_shape(src['input']['n'],batch)
     regs=[src['input']['reg'],*(o['out'] for o in src['ops'])];require(len(regs)<=8,'P6 search cap: 8 source SSA values')
     require(input_family in ('auto',*FAMILIES) and output_family in ('auto',*FAMILIES),'endpoint layout')
@@ -242,7 +247,11 @@ def select(src,batch=1,*,input_family='auto',output_family='auto',max_inputs=16,
         if search_order=='cost' and best is not None and cost>best[0][0]:
             entry.update(status='cost-pruned');report.append(entry);continue
         p=emit(src,batch,assignment,decisions,out)
-        try:c=certify(p)
+        try:
+            if schedule=='lifetime':
+                from lifetime import schedule_plan
+                p=schedule_plan(p)
+            c=certify(p)
         except ValueError as e:
             if str(e)!='exact sink/input coverage':raise
             entry.update(status='invalid-sinks');report.append(entry);continue
@@ -256,4 +265,4 @@ def select(src,batch=1,*,input_family='auto',output_family='auto',max_inputs=16,
         report.append(entry)
     require(best is not None,'no qualified P6 assignment within budgets')
     _,p,c=best
-    return p,c,dict(search='finite-per-SSA-layout-and-placement',search_order=search_order,limits=dict(zip(('max_inputs','max_outputs','max_keys','max_live_components'),limits)),input_family=input_family,output_family=output_family,uniform=uniform,placement=placement,assignments=len(report),qualified=sum(e['status']=='qualified' for e in report),cost_pruned=sum(e['status']=='cost-pruned' for e in report),rejections=dict(Counter(e['status'] for e in report if e['status'] not in ('qualified','cost-pruned'))),candidates=report)
+    return p,c,dict(search='finite-per-SSA-layout-and-placement',search_order=search_order,**({'schedule':schedule} if schedule!='source' else {}),limits=dict(zip(('max_inputs','max_outputs','max_keys','max_live_components'),limits)),input_family=input_family,output_family=output_family,uniform=uniform,placement=placement,assignments=len(report),qualified=sum(e['status']=='qualified' for e in report),cost_pruned=sum(e['status']=='cost-pruned' for e in report),rejections=dict(Counter(e['status'] for e in report if e['status'] not in ('qualified','cost-pruned'))),candidates=report)

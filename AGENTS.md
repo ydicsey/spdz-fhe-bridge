@@ -83,3 +83,7 @@ CI success is necessary, not sufficient for merging. Owner requested repair befo
 ## Scalable P6 prefix search (ADR-013)
 
 Use opt-in `--search-order prefix --node-budget N` for larger quadratic DAGs (64 source values max). Keep legacy exact modes and full certificate. Prune only sound monotone prefix costs/phase/key bounds; do not treat a budget-limited incumbent as a proven optimum or a failed bounded search as infeasibility. Seed attempts are separate from expansion count. Verify search replay with the recorded budget and original graph; use `scripts/run_layout_search.py --suite scalable --out results/p6-scalable-NEW` for native three-branch regression. Preserve all existing tests. Update architecture and ADR with actual observed results.
+
+## HE lifetime scheduling (ADR-015)
+
+Use `--schedule lifetime` only as a dependency-preserving exact row permutation. HOIST outputs are atomic; don't introduce free recomputation or reorder a use before its producer. Compare with source-order fallback; recompute liveness in the full certificate, replay exact schedule in verification, and enforce all previous phase/key/sink constraints. The proxy excludes plaintext/key/SPAD/HBM allocation, so report it as live ciphertext components and area, not hardware memory. Run `python scripts/run_layout_search.py --suite scalable-lifetime --out results/lifetime-NEW`; preserve matched endpoints and full native checks. Do not claim runtime or physical-memory improvement from proxy alone.

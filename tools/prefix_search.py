@@ -67,7 +67,7 @@ class PrefixEmitter(p6.Emitter):
 
 
 def select_prefix(src,batch,*,input_family,output_family,max_inputs,max_outputs,
-                  max_keys,max_live_components,uniform,placement,node_budget):
+                  max_keys,max_live_components,uniform,placement,node_budget,schedule):
     n=src['input']['n'];p6.check_shape(n,batch)
     ops=src['ops'];regs=[src['input']['reg'],*(o['out'] for o in ops)]
     require(len(regs)<=64,'prefix search cap: 64 source SSA values')
@@ -99,7 +99,11 @@ def select_prefix(src,batch,*,input_family,output_family,max_inputs,max_outputs,
         if best is not None and cost>best[0][0]:
             entry['status']='cost-pruned'
         else:
-            try:c=p6.certify(p)
+            try:
+                if schedule=='lifetime':
+                    from lifetime import schedule_plan
+                    p=schedule_plan(p)
+                c=p6.certify(p)
             except ValueError as exc:
                 if str(exc)!='exact sink/input coverage':raise
                 entry['status']='invalid-sinks'
@@ -168,6 +172,7 @@ def select_prefix(src,batch,*,input_family,output_family,max_inputs,max_outputs,
         raise ValueError('prefix search budget exhausted without qualified incumbent' if halted else 'no qualified P6 assignment within budgets')
     _,p,c=best
     return p,c,dict(search='prefix-branch-and-bound',search_order='prefix',node_budget=node_budget,
+        **({'schedule':schedule} if schedule!='source' else {}),
         expanded_prefixes=expanded,pruned_prefixes=dict(pruned),complete=not halted,
         optimality='finite-model-optimal' if not halted else 'budget-limited-incumbent',
         limits=dict(zip(('max_inputs','max_outputs','max_keys','max_live_components'),limits)),

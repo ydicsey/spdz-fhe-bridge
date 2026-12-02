@@ -10,6 +10,7 @@ from check import run
 from compiler import D,ORBIT,T,certify,interpret,source
 from semantic_ir import certify_layout,endpoints
 from noise import encode_period
+import quadratic_ir as quadratic
 B=Path(sys.argv[1]); S=Path(sys.argv[2]); orbit=np.array([(pow(5,i,2*v.N)-1)//2 for i in range(ORBIT)])
 
 def pack(x):
@@ -23,11 +24,14 @@ def compile_native(path,disable=False):
     return elapsed
 
 def trial(name,seed,cache_check=False):
-    path=D/name; p=json.loads((path/'plan.json').read_text()); typed='semantic_ir' in p
+    path=D/name; p=json.loads((path/'plan.json').read_text()); typed='semantic_ir' in p; nonlinear='typed_nodes' in p
     if typed:
         assert p['src']==source(path/'graph.json'), 'typed source graph mismatch'
         assert p['semantic_ir']==json.loads((path/'semantic_ir.json').read_text()), 'typed IR artifact mismatch'
         basis_count=certify_layout(p); in_layout,out_layout=endpoints(p)
+    elif nonlinear:
+        assert p['src']==quadratic.source(path/'graph.json') and p['typed_nodes']==json.loads((path/'quadratic_ir.json').read_text())
+        certificate=quadratic.certify(p);basis_count=0
     else:basis_count=certify(p)
     # Check that the artifact is exactly the trace independently interpreted by certificate.
     with (path/'trace.csv').open() as f: assert list(csv.reader(f))[1:]==p['rows']
@@ -43,6 +47,7 @@ def trial(name,seed,cache_check=False):
     for g in hoisted-standard:
         for x in list(m):
             if x.startswith(f'gkg{g}_'):del m[x]
+    if nonlinear:v.keygen(m,secret,rng)
     x=np.random.default_rng(seed+9900).integers(-20,21,p['src']['input']['n'] if typed else p['n']);physical_input=in_layout.embed(x) if typed else x;v.encrypt(m,'ctin',pack(physical_input),secret,rng)
     val={'ctin':v.extract(m,'ctin',2)}
     for z,pt in p['pts'].items():
@@ -56,16 +61,20 @@ def trial(name,seed,cache_check=False):
             for zz,g in zip(row[4:-2],gs):
                 switched=ref_switch(hkeys[g],val[a]);val[name0(zz)]=[[r[perm(g)] for r in c] for c in switched]
         elif op=='rotate':val[z]=rot(val[a],int(row[6]),keys)
+        elif op=='relin':val[z]=v.relin_reference(m,val[a])
         elif op=='add':val[z]=v.add(val[a],val[name0(row[6])])
         elif op=='mul':val[z]=v.mult(val[a],val[name0(row[6])])
         else:raise ValueError(op)
     ref={};store(ref,p['output'],val[p['output']]);want=x
-    for stage in p['src']['stages']:want=(np.asarray(stage['matrix'])@want)%T
+    if nonlinear:want=quadratic.reference(p['src'],x)[p['src']['output']]
+    else:
+        for stage in p['src']['stages']:want=(np.asarray(stage['matrix'])@want)%T
     physical_output=out_layout.embed(want) if typed else want
-    np.testing.assert_array_equal(interpret(p,physical_input),physical_output)
+    if not nonlinear:np.testing.assert_array_equal(interpret(p,physical_input),physical_output)
     got,stats=run(path,m,tw,itw,ref,f'modeler-seed{seed}');np.testing.assert_array_equal(v.decrypt(got,p['output'],secret),pack(physical_output))
-    if typed:stats['noise']=p['noise']
-    stats.update(case=name,seed=seed,mapper_seconds=t,slots_checked=v.N,logical_basis_coefficients=basis_count,opcodes=dict(count),output=want.tolist(),selected=p['selected'],standard_ge=sorted(standard),hoist_ge=sorted(hoisted),hashes=hashes,cache_on_off_identical=cache_check,validation='PASS')
+    if typed or nonlinear:stats['noise']=p['noise']
+    if nonlinear:stats['quadratic_certificate']=certificate
+    stats.update(case=name,seed=seed,mapper_seconds=t,slots_checked=v.N,logical_basis_coefficients=basis_count,opcodes=dict(count),output=want.tolist(),selected=p.get('selected',[]),standard_ge=sorted(standard),hoist_ge=sorted(hoisted),hashes=hashes,cache_on_off_identical=cache_check,validation='PASS')
     out=path/f'verified-seed{seed}.json';out.write_text(json.dumps(stats,indent=2)+'\n'); print(name,seed,'PASS',stats['pisa'],stats['execution_ms'],flush=True)
     return stats
 

@@ -6,13 +6,14 @@ import argparse,csv,hashlib,json,os,re,subprocess,sys
 from pathlib import Path
 from compiler import source,build,choices
 from semantic_ir import lower as lower_layout
+import quadratic_ir as quadratic
 
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
 def command(args,cwd,log):
     with log.open('w') as f: subprocess.run(list(map(str,args)),cwd=cwd,stdout=f,stderr=subprocess.STDOUT,check=True,env={**os.environ,'PYTHONHASHSEED':'0'},timeout=180)
 
 def main():
-    a=argparse.ArgumentParser(description=__doc__);a.add_argument('app',type=Path);a.add_argument('--mp-root',type=Path,required=True);a.add_argument('--sdk',type=Path,required=True,help='patched p-isa_tools root');a.add_argument('--mapper',type=Path,required=True);a.add_argument('--out',type=Path,required=True);a.add_argument('--mode',choices=['joint','bsgs','naive','global'],default='joint');a.add_argument('--cap',type=int,choices=range(1,9),default=8);a.add_argument('--layout-profile',type=Path,help='explicit periodic layouts for typed IR; joint mode only');a.add_argument('--allow-absorb-conversions',action='store_true',help='allow internal layout materialization to be eliminated if the explicit plan exceeds the test phase bound');o=a.parse_args()
+    a=argparse.ArgumentParser(description=__doc__);a.add_argument('app',type=Path);a.add_argument('--mp-root',type=Path,required=True);a.add_argument('--sdk',type=Path,required=True,help='patched p-isa_tools root');a.add_argument('--mapper',type=Path,required=True);a.add_argument('--out',type=Path,required=True);a.add_argument('--mode',choices=['joint','bsgs','naive','global','quadratic-immediate','quadratic-lazy'],default='joint');a.add_argument('--cap',type=int,choices=range(1,9),default=8);a.add_argument('--layout-profile',type=Path,help='explicit periodic layouts for typed IR; joint mode only');a.add_argument('--allow-absorb-conversions',action='store_true',help='allow internal layout materialization to be eliminated if the explicit plan exceeds the test phase bound');o=a.parse_args()
     if o.layout_profile and o.mode!='joint':raise ValueError('layout profile requires joint mode')
     if o.allow_absorb_conversions and not o.layout_profile:raise ValueError('conversion absorption requires layout profile')
     app,m,s,mapper,out=[x.resolve() for x in (o.app,o.mp_root,o.sdk,o.mapper,o.out)];out.mkdir(parents=True,exist_ok=True)
@@ -27,16 +28,23 @@ def main():
     command([sys.executable,Path(__file__).with_name('mp_probe.py').resolve(),out/'graph.json','-D','-a',out/'probe',tag],m,out/'probe.log')
     if sha(bc)!=h:raise RuntimeError('native/probe bytecode mismatch')
     (out/'program.bc').write_bytes(bc.read_bytes());(out/'program.sch').write_bytes((m/'Programs/Schedules'/f'{tag}.sch').read_bytes())
-    src=source(out/'graph.json');p=lower_layout(src,json.loads(o.layout_profile.read_text()),o.cap,allow_absorb=o.allow_absorb_conversions) if o.layout_profile else build(src,o.mode,o.cap)
+    is_quadratic=o.mode.startswith('quadratic-')
+    src=quadratic.source(out/'graph.json') if is_quadratic else source(out/'graph.json')
+    p=quadratic.lower(src,o.mode,o.cap) if is_quadratic else lower_layout(src,json.loads(o.layout_profile.read_text()),o.cap,allow_absorb=o.allow_absorb_conversions) if o.layout_profile else build(src,o.mode,o.cap)
     if o.layout_profile:(out/'semantic_ir.json').write_text(json.dumps(p['semantic_ir'],indent=2)+'\n')
-    (out/'plan.json').write_text(json.dumps(p,indent=2)+'\n');(out/'candidates.json').write_text(json.dumps([choices(x['matrix'],o.cap) for x in src['stages']],indent=2)+'\n')
+    (out/'plan.json').write_text(json.dumps(p,indent=2)+'\n')
+    if is_quadratic:(out/'quadratic_ir.json').write_text(json.dumps(p['typed_nodes'],indent=2)+'\n')
+    else:(out/'candidates.json').write_text(json.dumps([choices(x['matrix'],o.cap) for x in src['stages']],indent=2)+'\n')
     with (out/'trace.csv').open('w') as f:
         w=csv.writer(f,lineterminator='\n');w.writerow(['op','scheme','n','key_rns','output','input0','input1']);w.writerows(p['rows'])
     command([mapper,'--kernlib','CSV','trace.csv',kg],out,out/'mapper.log')
     count=sum(1 for _ in (out/'trace_pisa.csv').open())
     if count!=p['estimated_pisa']:raise RuntimeError(f'native kernel count mismatch: {count} vs {p["estimated_pisa"]}')
     standard=sorted({int(row[6]) for row in p['rows'] if row[0]=='rotate'});hoisted=sorted({int(g) for row in p['rows'] if row[0]=='hoist' for g in row[-1].split(';')})
-    manifest=dict(version='v3-experimental' if o.mode=='global' else 'v2-experimental',source_sha256=sha(app),bytecode_sha256=h,native_probe_identical=True,context='BGV N=16384 current_rns=3 key_rns=4 T=65537 test only',input_layout='repeat n-vector in pow(5,i) orbit; other orbit zero',logical_width=p['n'],output=p['output'],input_party=src['input']['party'],standard_rotation_keys=standard,inverse_target_hoist_keys=hoisted,key_convention='standard: sigma_g(s)->s; hoist: s->sigma_inv(g)(s)',basis_check='PASS',pisa=count,selected=p['selected'],artifact_hashes={f:sha(out/f) for f in ('trace.csv','trace_pisa.csv','trace_pisa.tw.mem')},note='Compiler artifact only; test fixtures/evaluation keys produced by verify.py. Not production FHE runtime.')
+    manifest=dict(version='v3-experimental' if o.mode=='global' else 'v2-experimental',source_sha256=sha(app),bytecode_sha256=h,native_probe_identical=True,context='BGV N=16384 current_rns=3 key_rns=4 T=65537 test only',input_layout='repeat n-vector in pow(5,i) orbit; other orbit zero',logical_width=p['n'],output=p['output'],input_party=src['input']['party'],standard_rotation_keys=standard,inverse_target_hoist_keys=hoisted,key_convention='standard: sigma_g(s)->s; hoist: s->sigma_inv(g)(s)',basis_check='PASS',pisa=count,selected=p.get('selected',[]),artifact_hashes={f:sha(out/f) for f in ('trace.csv','trace_pisa.csv','trace_pisa.tw.mem')},note='Compiler artifact only; test fixtures/evaluation keys produced by verify.py. Not production FHE runtime.')
+    if is_quadratic:
+        certificate=quadratic.certify(p)
+        manifest.pop('basis_check');manifest.update(version='v3-quadratic-experimental',polynomial_check='PASS',witnesses=certificate['witnesses'],noise=p['noise'],counts=p['counts'])
     if o.layout_profile:
         manifest.update(version='v3-semantic-layout-experimental',logical_width=src['input']['n'],physical_period=p['n'],input_layout=p['layout_profile']['input'],output_layout=p['layout_profile']['output'],layout_profile=p['layout_profile'],conversions=p['conversions'],noise=p['noise'],lowering=p['semantic_ir'].get('lowering','explicit'))
         if 'rejected_explicit' in p:manifest['rejected_explicit']=p['rejected_explicit']

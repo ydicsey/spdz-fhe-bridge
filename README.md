@@ -12,6 +12,16 @@ This is an independent research project, not an official MP-SPDZ or Intel produc
 
 See the living [architecture and eight-pass inventory](docs/architecture.md), [decision log](docs/decisions.md), and [P6 global layout](docs/global-layout.md). The sections below describe the original v2 CLI and historical experiments; opt-in v3 paths add typed layout conversion, bounded quadratic graphs, feature-major batching and bounded joint layout/RELIN search. On hosted Release runs, the matched dense128 and branches64 nonlinear workloads observed 131.80× and 102.72× Modeler execution speedups respectively ([historical summaries](evidence/release-nonlinear/README.md)). P6's matched fixed-endpoint 32-example hybrid case observed 1.75× over the uniform layout ([P6 summaries](evidence/release-p6/README.md)). These results are batch throughput, not single-example latency, full end-to-end acceptance or physical hardware validation. The integration candidate must independently pass its own checks.
 
+## v4 Unified Driver prototype
+
+After the pinned setup/native build, compile a trusted supported application without choosing an optimization mode:
+
+```bash
+./fhecc cases/chain8.mpc --contract bgv-test-65537-logical-v1 --out results/unified-NEW
+```
+
+The explicit contract binds native/frontend arithmetic to Z/65537Z and one party-0 logical input vector; it does not assume general integer/fixed-point or production runtime semantics. The driver selects qualified linear/fusion, quadratic, feature-major or P6 paths, verifies them natively and publishes a manifest/certificate only on success. Existing research CLIs remain. See [contract, ABI, limits and regression](docs/unified-driver.md) and the [completed integration evidence](docs/integration-2026-12-03.md).
+
 ## Architecture (original v2 path)
 
 ```mermaid

@@ -121,3 +121,9 @@ Use `--schedule lifetime` only as a dependency-preserving exact row permutation.
 ## CPU online transaction benchmark (ADR-019)
 
 Use `scripts/run_batch.py --online --case dense|branches --out results/online-NEW` only with exact source/phase/artifact gates. Timed fixture has zero expected outputs; never treat native empty comparison as proof. Regenerate identical fixture, compare all ciphertext coefficients and all slots after timing. Report contiguous CPU key-setup-to-decode transaction, compile separately; no physical E2E claim or selective reporting below 100x. Preserve normal validation baseline.
+
+## v4 Unified Driver (ADR-021)
+
+`fhecc` / `tools/unified_driver.py` automatically select existing qualified paths under mandatory `bgv-test-65537-logical-v1`. Bind native MP-SPDZ and probe to `-P 65537 -F 15`, inspect `p:65537` in the schedule, preserve native/probe bytecode identity and original research CLI defaults. Do not silently reinterpret general integer/fixed-point or MPC protocol semantics. The logical ABI owns fresh-input packing and final decode; emit the selected physical ABI and reject pre-encrypted ABI substitution, multiple owners/inputs, unsupported graphs and unqualified phase/resource bounds. Native/source scheduling and decomposition remain defaults.
+
+Run `python scripts/run_unified.py --out results/unified-NEW` for all automatic families, two seeds and rejection cases. Publish a fresh destination only after exact plan/artifact/environment binding and independent native all-coefficient/all-slot/sink verification. Preserve failed staging logs and do not create a success certificate for failures. The certificate is a validation record, not production security or hardware qualification. Any numeric/ABI extension must update architecture, ADR-021 and coverage with source references, legalization and negative tests.

@@ -6,16 +6,16 @@ Living architecture document. Update this file and the [decision log](decisions.
 
 The primary goal is to lower the difficulty of developing FHE applications using MP-SPDZ's high-level language. Investigate whether the compilation flow, VM instruction set or selected execution abstractions can be adapted to the Intel FHE Software Model. The current post-DCE import is the implemented bounded route, not a conclusion that every bytecode or VM abstraction is portable. Compare alternatives using pinned source and explicit numeric, ownership, I/O and execution contracts.
 
-The existing eight passes remain the core architecture. Proposed extensions (not implemented by this document change):
+The existing eight passes remain the core architecture. The bounded v4 driver is implemented as a prototype; broader frontend, parameter and runtime extensions remain proposed:
 
 | Area | Responsibility |
 |---|---|
-| Unified compiler driver | Inspect the source graph, select a qualified lowering path and expose expert overrides; report why unsupported or infeasible programs fail. |
+| Unified compiler driver | `fhecc` / `tools/unified_driver.py` select existing qualified whole-program paths under an explicit test numeric/logical ABI contract; research CLIs retain expert controls. See [driver](unified-driver.md). |
 | Frontend legalization | Extend supported types, operations, arrays and static control flow with explicit arithmetic and ownership semantics; track source-to-backend coverage. |
 | Parameter planning | Coordinate P1–P7 with noise, level, precision, key and security constraints; reject unqualified configurations. |
 | Application runtime | Define client key ownership, input/output ABI, encryption, evaluation and authorized decryption; preserve existing independent verification. |
 
-The proposed application-facing interface is a simple compile command (e.g. `fhecc model.mpc`, not an existing executable), without mandatory FHE strategy flags. Retain research CLIs as controls. Evaluate usability separately from execution speed. See [frontend coverage](frontend-coverage.md) and [programmability acceptance](benchmarking.md#programmability-acceptance-proposed).
+The prototype application-facing entry is `./fhecc model.mpc --contract bgv-test-65537-logical-v1 --out results/model-NEW`, without mandatory FHE strategy flags. An explicit numeric/ABI choice is required; research CLIs remain controls. Evaluate usability separately from execution speed. See [frontend coverage](frontend-coverage.md) and [programmability acceptance](benchmarking.md#programmability-acceptance-proposed).
 
 ## Boundaries and ownership
 
@@ -127,3 +127,9 @@ The opt-in `--backend-decomp diagonal` selects the native Kerngen wrapper `kerng
 ## Qualified-path integration candidate (ADR-020)
 
 The integration candidate preserves the existing branch heads and #28 -> #30 ancestry. It retains the restricted scopes described above and adds current-tree native regression coverage for stress, HBM structural linking, standalone terminal modulus, lifetime, diagonal decomposition and CPU online. The online timing parser repair rejects missing/invalid/ambiguous measurements and retains independent full coefficient/all-slot checks. This is preparation for v4, not a unified driver implementation or a hardware/runtime qualification. See [integration evidence](integration-2026-12-03.md).
+
+## v4 automatic driver (ADR-021)
+
+The driver captures the native frontend with `-P 65537 -F 15`, verifies the declared prime schedule and native/probe identity, imports the existing bounded source domain and selects qualified linear/global fusion, canonical quadratic, feature-major or P6 paths by whole-program P-ISA. Each path retains its own physical packing; the logical client boundary owns initial encryption and final decode. No encrypted input ABI substitution or free internal conversion is allowed. Existing phase/polynomial/native coefficient/all-slot gates remain mandatory; common ciphertext/key/component-proxy caps are checked without applying a new schedule. Native/lifetime/diagonal research controls remain available through the previous CLIs.
+
+The selected existing CLI must reproduce the qualified plan under the same explicit frontend prime. Source, schedule, bytecode, trace, native cost, hashes and environment are checked around independent verification. Only then publish the fresh output with unified manifest, decision record and certificate; failed candidates preserve diagnostics and never publish success. General numeric/VM coverage, parameter selection, production runtime, composed ABI/terminal-level planning and hardware acceptance remain open. See [contract and regression](unified-driver.md).

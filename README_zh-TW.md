@@ -40,3 +40,13 @@ python benchmarks/run_p0.py --repeats 3 --warmups 1 --out results/p0
 CI：PR 執行 planner 測試及 native smoke；main push 執行 full correctness；Benchmark workflow 手動指定 v2/P0；`v*` tag 執行 release candidate（source-only artifact，需 owner 已確認 LICENSE）。不把測試密文、key、cache 或 native binary 上傳 Git。正確性是 hard gate，速度使用同 runner 配對多次量測，不把 P-ISA ratio 當 runtime。
 
 公開 repo 建議 `spdz-fhe-bridge`。Owner 已於 2026-12-02 確認自行開發且有權授權的 Bridge code 採用 [Apache-2.0](LICENSE)。保留 [NOTICE](NOTICE)、[第三方授權聲明](THIRD_PARTY_NOTICES.md) 與各 upstream 原有條款；不重新授權第三方程式碼。更多開發規則見 [AGENTS.md](AGENTS.md)；完整驗收條件見 [benchmarking.md](docs/benchmarking.md)；第一次上傳前見 [publication checklist](docs/publication-checklist.md)。
+
+## v4 Unified Driver Prototype
+
+完成既有的 pinned setup/native build 後，可用單一入口自動選擇已 qualified 的編譯路徑：
+
+```bash
+./fhecc cases/chain8.mpc --contract bgv-test-65537-logical-v1 --out results/unified-NEW
+```
+
+數值契約明確限定為模 65537、party 0 單一輸入向量與最終 reveal，原生前端及 probe 使用相同 prime；不默默替換一般整數或 fixed-point 語意。Driver 在獨立原生驗證全部係數與 slots 通過後，才發布新輸出、manifest 與 certificate。原有研究 CLI 保留。詳見 [driver/ABI/限制](docs/unified-driver.md) 與 [整合證據](docs/integration-2026-12-03.md)。

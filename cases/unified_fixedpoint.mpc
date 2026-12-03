@@ -1,0 +1,4 @@
+from Compiler.types import sfix
+x = sfix.get_input_from(0, size=4)
+y = x * x
+print_ln('%s', y.reveal())

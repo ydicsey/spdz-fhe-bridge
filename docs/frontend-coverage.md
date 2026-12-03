@@ -22,6 +22,7 @@ Status is bounded to the documented paths on main at the time of writing. “Res
 
 | Source capability | Status | FHE adaptation / constraint |
 |---|---|---|
+| Unified qualified-path driver | Implemented bounded prototype | `fhecc`, explicit test-field/logical ABI, automatic path filtering/selection, mandatory independent native validation; see [contract](unified-driver.md). |
 | Native symbolic execution, dependency graph, DCE | Reused | Preserve native compiler behavior and bytecode identity checks. |
 | `sint` secret input vector | Restricted | One logical input in documented application paths; fixed single test key/context. Not arbitrary party semantics. |
 | Compile-time public constants / square MATMULS | Restricted, validated | Public matrix × secret vector, compatible linear chains; BSGS, HOIST, fusion and packing. |
@@ -50,9 +51,13 @@ See [architecture](architecture.md), [quadratic IR](quadratic-ir.md), [global la
 ## Development order (proposed)
 
 - Maintain correctness and fix existing blockers.
-- Build a unified compiler driver that selects qualified strategies automatically; retain current research CLIs and expert controls. A command such as `fhecc model.mpc` is a desired interface, not an implemented executable.
+- Validate and extend the implemented [v4 driver](unified-driver.md): one explicit modular numeric/logical ABI contract, automatic existing-path selection and fail-closed publication. Retain research CLIs; broader numeric/ABI contracts and shared frontend capture remain future work.
 - Expand common arithmetic, arrays, reductions and static loops; provide actionable source-context diagnostics.
 - Qualify fixed-point semantics, parameter/level/noise planning and client/server runtime contracts.
 - Continue hardware-aware optimizations and measure [developer experience](benchmarking.md#programmability-acceptance-proposed) independently of speed.
 
 The desired default is unchanged application source across legal strategy choices, no mandatory manual packing/rotation/RELIN/kernel decisions, and explicit rejection rather than silent semantic substitution.
+
+## v4 contract boundary
+
+Native MP-SPDZ uses the declared prime 65537 on both sides of each bytecode-identity check (`-P 65537 -F 15`); this does not assert default MP-SPDZ integer/fixed-point or protocol equivalence. One party-0 input vector, final reveal, fixed ternary BGV test context. The driver selects one initial/final encoding from the existing families; pre-encrypted input ABI, arbitrary cross-family composition and terminal-level integration remain unsupported. Linear batches beyond one, cubic/unsupported graphs, another owner, fixed point/multiple blocks, multiple inputs, unqualified phase/resource candidates and disabled assertions fail closed. Regression locations: `tests/test_unified_driver.py`, `scripts/run_unified.py`, `cases/unified_*.mpc`. Hosted status is in current PR checks; no coverage percentage is claimed.

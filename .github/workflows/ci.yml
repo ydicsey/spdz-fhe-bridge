@@ -50,6 +50,7 @@ jobs:
           cache: pip
       - run: python -m pip install -r requirements.txt
       - run: python -m compileall -q tools scripts benchmarks tests
+      - run: python -m py_compile fhecc
       - run: python -m pytest -q tests
       - name: Shell syntax
         run: |
@@ -133,6 +134,10 @@ jobs:
         if: ${{ !cancelled() && steps.native_build.outcome == 'success' }}
         timeout-minutes: 30
         run: python tools/abi_native.py build/release/bin .deps/intel_sdk/p-isa_tools results/abi
+      - name: Unified driver numeric contract and native regression
+        if: ${{ !cancelled() && steps.native_build.outcome == 'success' }}
+        timeout-minutes: 30
+        run: python scripts/run_unified.py --out results/unified
       - name: Quadratic IR correctness
         if: ${{ !cancelled() && steps.native_build.outcome == 'success' }}
         timeout-minutes: 30
@@ -243,6 +248,10 @@ jobs:
             results/**/samples.json
             results/**/environment.json
             results/**/manifest.json
+            results/**/unified_manifest.json
+            results/**/correctness_certificate.json
+            results/**/decision.json
+            results/unified/**/program.sch
             results/**/plan.json
             results/**/certificate.json
             results/**/search.json
@@ -260,3 +269,4 @@ jobs:
             build/release/_deps/snap.stderr
           retention-days: 30
           if-no-files-found: warn
+          include-hidden-files: true

@@ -9,11 +9,17 @@ from semantic_ir import lower as lower_layout
 import quadratic_ir as quadratic
 
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+def frontend_options(prime):
+    """An explicit test-field opt-in; preserve legacy CLI defaults."""
+    if prime is None:return []
+    if type(prime) is not int or prime!=65537:raise ValueError('only the fixed 65537 test frontend prime is qualified')
+    return ['-P','65537','-F','15']
+
 def command(args,cwd,log):
     with log.open('w') as f: subprocess.run(list(map(str,args)),cwd=cwd,stdout=f,stderr=subprocess.STDOUT,check=True,env={**os.environ,'PYTHONHASHSEED':'0'},timeout=180)
 
 def main():
-    a=argparse.ArgumentParser(description=__doc__);a.add_argument('app',type=Path);a.add_argument('--mp-root',type=Path,required=True);a.add_argument('--sdk',type=Path,required=True,help='patched p-isa_tools root');a.add_argument('--mapper',type=Path,required=True);a.add_argument('--out',type=Path,required=True);a.add_argument('--mode',choices=['joint','bsgs','naive','global','quadratic-immediate','quadratic-lazy'],default='joint');a.add_argument('--cap',type=int,choices=range(1,9),default=8);a.add_argument('--layout-profile',type=Path,help='explicit periodic layouts for typed IR; joint mode only');a.add_argument('--allow-absorb-conversions',action='store_true',help='allow internal layout materialization to be eliminated if the explicit plan exceeds the test phase bound');o=a.parse_args()
+    a=argparse.ArgumentParser(description=__doc__);a.add_argument('app',type=Path);a.add_argument('--mp-root',type=Path,required=True);a.add_argument('--sdk',type=Path,required=True,help='patched p-isa_tools root');a.add_argument('--mapper',type=Path,required=True);a.add_argument('--out',type=Path,required=True);a.add_argument('--mode',choices=['joint','bsgs','naive','global','quadratic-immediate','quadratic-lazy'],default='joint');a.add_argument('--cap',type=int,choices=range(1,9),default=8);a.add_argument('--layout-profile',type=Path,help='explicit periodic layouts for typed IR; joint mode only');a.add_argument('--allow-absorb-conversions',action='store_true',help='allow internal layout materialization to be eliminated if the explicit plan exceeds the test phase bound');a.add_argument('--frontend-prime',type=int,choices=[65537],help='explicit test-field frontend; legacy default unchanged');o=a.parse_args();ff=frontend_options(o.frontend_prime)
     if o.layout_profile and o.mode!='joint':raise ValueError('layout profile requires joint mode')
     if o.allow_absorb_conversions and not o.layout_profile:raise ValueError('conversion absorption requires layout profile')
     app,m,s,mapper,out=[x.resolve() for x in (o.app,o.mp_root,o.sdk,o.mapper,o.out)];out.mkdir(parents=True,exist_ok=True)
@@ -23,9 +29,9 @@ def main():
     tag='fhe_v2_'+sha(app)[:16];dst=m/'Programs/Source'/f'{tag}.mpc';data=app.read_bytes()
     if dst.exists() and dst.read_bytes()!=data:raise ValueError('MP-SPDZ source collision')
     dst.write_bytes(data);(out/'source.mpc').write_bytes(data)
-    command([sys.executable,'compile.py','-D','-a',out/'native',tag],m,out/'native.log')
+    command([sys.executable,'compile.py',*ff,'-D','-a',out/'native',tag],m,out/'native.log')
     bc=m/'Programs/Bytecode'/f'{tag}-0.bc';h=sha(bc)
-    command([sys.executable,Path(__file__).with_name('mp_probe.py').resolve(),out/'graph.json','-D','-a',out/'probe',tag],m,out/'probe.log')
+    command([sys.executable,Path(__file__).with_name('mp_probe.py').resolve(),out/'graph.json',*ff,'-D','-a',out/'probe',tag],m,out/'probe.log')
     if sha(bc)!=h:raise RuntimeError('native/probe bytecode mismatch')
     (out/'program.bc').write_bytes(bc.read_bytes());(out/'program.sch').write_bytes((m/'Programs/Schedules'/f'{tag}.sch').read_bytes())
     is_quadratic=o.mode.startswith('quadratic-')
@@ -51,5 +57,6 @@ def main():
     if 'fusion' in p:
         manifest['fusion']={k:v for k,v in p['fusion'].items() if k not in ('blocks','candidates')}
         manifest['fusion']['intervals']=[[b['start'],b['stop']] for b in p['fusion']['blocks']]
+    if o.frontend_prime is not None:manifest['frontend_prime']=o.frontend_prime
     (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n');print(json.dumps(manifest,indent=2))
 if __name__=='__main__':main()

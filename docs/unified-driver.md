@@ -1,0 +1,123 @@
+# v4 Unified Driver prototype
+
+The first driver selects existing qualified paths automatically. It does not
+replace the research CLIs or introduce a new IR, opcode, parameter planner or
+production runtime. Prepare the pinned dependencies/native build once using
+the repository setup instructions, then run:
+
+```bash
+./fhecc cases/chain8.mpc --contract bgv-test-65537-logical-v1 --out results/unified-NEW
+./fhecc cases/quadratic4_unqualified.mpc --contract bgv-test-65537-logical-v1 --batch 128 --out results/dense-NEW
+```
+
+`python fhecc ...` is equivalent. The native SDK/backend path is qualified on
+Linux. `--build debug` selects the prepared Debug tools; default is Release.
+Only trusted `.mpc` generators may be compiled: MP-SPDZ executes Python.
+
+## Numeric and ownership contract
+
+`--contract` is mandatory. The sole initial contract means exact polynomial
+arithmetic in **Z/65537Z**, a single party-0 logical secret input vector, one
+synthetic test key, and the declared final reveal. It does not promise signed
+integer, fixed-point, truncation, comparison or default MP-SPDZ field semantics.
+No implicit reinterpretation of an unspecified numeric domain is accepted.
+
+Both uninstrumented and post-DCE probe compilations explicitly use native
+`-P 65537 -F 15`. The selected research CLI uses the same options through its
+optional `--frontend-prime 65537`; its previous default remains unchanged.
+The actual schedule must declare `p:65537`, and each native/probe bytecode
+pair must be identical. `-F 15` configures the native frontend for this prime;
+it is not a new signed 15-bit application ABI. Source-based references:
+MP-SPDZ pinned `f5f0cd2433c61d464666cbae19da16ac197d7a75`,
+`Compiler/compilerLib.py` (`-P`/`-F` options), `Compiler/program.py`
+(`Program.__init__` prime/bit-length checks and schedule serialization).
+
+The existing BGV test context remains N=16384, t=65537, 3 active and 4 key
+RNS limbs, NTT/Montgomery representation, two-component endpoints and factor 1.
+Validate the exact approved moduli (786432001, 787808257, 788463617, 790364161),
+roots (7, 5, 3, 14), Montgomery radix 2^32 and importer/context agreement;
+an altered local context is rejected before compilation or output publication.
+Noise certificates assume the existing synthetic ternary secret/error model.
+No production security, physical hardware or multi-party protocol claim.
+
+## Logical and physical I/O ABI
+
+The caller declares fresh logical vectors and independent-example count.
+Initial encryption packing and final decoding belong to the client boundary;
+the emitted manifest states the selected physical encoding. The driver does
+not accept pre-encrypted inputs with an unspecified or different packing.
+There is no free host repacking between encrypted graph operations.
+
+| Family | Initial/final physical contract | Qualified domain |
+| --- | --- | --- |
+| Linear | Repeated vector in the pow(5,i) orbit, other orbit zero | Existing public square-matrix chain, widths dividing 8192 in 2..64; batch=1 |
+| Quadratic canonical | Same canonical periodic vector | Existing degree-at-most-two DAG, widths dividing the orbit in 2..16; batch=1 |
+| Feature-major | One ciphertext per feature, independent examples in natural slots, zero padding | Existing qualified quadratic graph, batch 1..16384; bounded RELIN placement family |
+| P6 | Declared shared-orbit P/F endpoints and actual encrypted internal conversions | Existing width/period constraints (n*batch <=128), prefix budget 4096 and original phase/type/key gates |
+
+P6's anchor-separated F encoding is not the natural-slot feature-major ABI.
+The driver chooses one complete path with one explicit initial/final packing;
+it does not compose standalone natural-slot conversion or terminal Mod into
+an arbitrary nonlinear DAG. Exact maps/bindings remain in `plan.json`.
+
+## Automatic decisions and qualification
+
+For a supported linear source, consider global fusion, joint BSGS/HOIST,
+ordinary BSGS and naive controls; qualify the **actual** emitted linear phase
+bound as well as the existing basis certificate. For quadratic sources,
+consider canonical lazy/immediate (one example), feature-major global/immediate,
+and bounded P6 prefix search. Record rejected candidates and their diagnostics.
+Choose minimum whole-program P-ISA among generated qualified candidates, with
+a deterministic tie order. This is not a runtime or unrestricted global optimum.
+P6 search completeness/optimality is reported exactly as by its existing solver.
+
+Every candidate also checks 16 input ciphertexts, 16 output ciphertexts,
+64 evaluation keys and 256 peak live ciphertext components. The component
+metric reuses the HE-row lifetime analysis without rescheduling; it is not
+physical SPAD/HBM allocation. Normal and inverse-target hoist keys are distinct.
+Source-order scheduling and the native decomposition backend remain defaults.
+The research lifetime/diagonal opt-ins are not silently enabled by this driver.
+
+The frontend is captured for preflight planning, then the selected existing CLI
+repeats its native/probe pair. The selected plan must reproduce the preflight
+plan exactly. Sharing this capture in a future implementation can reduce compile
+work; this version makes no compile-time or developer-productivity speed claim.
+
+## Publication and independent verification
+
+Require a fresh output path. Freeze source bytes, validate the bootstrap lock,
+patches and dependency versions, and record bridge source/native binary hashes.
+After mapping, check source/bytecode/plan/field/cost and exact artifact hashes.
+Run the selected existing independent verifier with native Modeler, every output
+coefficient, every slot (including padding), exact sinks and logical coverage.
+Recheck artifacts and provenance afterward. Publish only after all gates pass.
+
+Output includes ordinary backend artifacts and research-compatible `manifest.json`,
+plus `unified_manifest.json`, `decision.json`, `correctness_certificate.json`,
+the frontend capture and verification logs. The certificate binds actual artifact
+hashes, qualification, seed and checked counts; it is a reproducible validation
+record, not a signed attestation or cryptographic security proof.
+
+Rejected programs and backend/verifier failures produce no published output or
+success certificate. Preserve the generated `.fhecc-*` diagnostics directory;
+inspect its `failure.log` and native logs. Existing outputs are never reused.
+Assertions must remain enabled. No key/private input is committed to Git.
+
+## Regression scope
+
+```bash
+python -m pytest -q tests
+python scripts/run_unified.py --out results/unified-regression-NEW
+```
+
+The native harness runs six source/batch combinations with two seeds each:
+matvec8, fused chain8, canonical quadratic4, P6 quadratic4 batch2, dense128 and
+branches64. It checks actual paths, P-ISA, field schedule, bytecode identity,
+artifact binding and independent coefficient/all-slot coverage. Negative cases
+include cubic degree, another owner, fixed point/multiple blocks, multiple inputs,
+missing contract and disabled assertions. Unit tests also reject all-unqualified
+plans, resource excess, bad batch, altered field/bytecode/plan/trace/hash coverage,
+existing output and failed independent verification before publication.
+Hosted status and exact SHAs are recorded in the PR checks; historical evidence
+is not treated as a new PASS. This extends the [coverage map](frontend-coverage.md),
+not general VM coverage or physical end-to-end acceptance.

@@ -1,0 +1,6 @@
+from Compiler.types import sint
+n = 4
+x = sint.get_input_from(0, size=n)
+y = x * x
+z = y * x
+print_ln('%s', z.reveal())

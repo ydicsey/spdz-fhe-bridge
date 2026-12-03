@@ -35,3 +35,22 @@ The Benchmark workflow runs both comparison families on pull requests that chang
 The 16-lane source is unchanged. The other `.mpc` files change only the four input widths. Each comparison compiles the actual MP-SPDZ graph after native DCE and executes the whole scalar or packed P-ISA program in one native Modeler invocation per trial; no scalar lane extrapolation or summed subprocess timings. Expected deterministic counts are `1108 * width` / `1108` / `590`; native counts are asserted, not inferred as runtime. The oracle checks every coefficient, all slots, complete logical output coverage and equality across strategies. The same input seed and boundary lane are used within a comparison. A streaming fixture writer avoids constructing a giant Python JSON object; it preserves the native schema and byte representation, not the measured Modeler arithmetic. Native time still excludes fixture creation and client/physical hardware costs.
 
 The P0 SIMD Scaling workflow runs 64, 128, and 256 separately, one warmup and three measured trials for each strategy. Each width must fit the hosted runner's memory/time budget; a failed or incomplete width is not a passing result. Modeler memory grows with full-width scalar register allocation. Do not extrapolate a failing width or compare wall times across runners. `100x_modeler_execution_observed` is a measured intermediate flag, not end-to-end acceptance.
+
+
+## Programmability acceptance (proposed)
+
+The primary mission is reducing FHE application development complexity. This evaluation complements, and never replaces, the existing correctness and performance protocol. No developer-experience measurements have been collected by this documentation change.
+
+Compare equivalent applications (public matvec, linear chain, dot product, quadratic and branching graphs, then additional qualified workloads) in the MP-SPDZ bridge and a pinned direct Intel SDK or conventional FHE-library implementation. Match input/output semantics, numerical domain, threat/ownership contract and feasible parameter context; document any unavoidable differences. Include build/setup separately from application implementation and identify unsupported cases rather than dropping them.
+
+| Metric | Proposed measurement / direction |
+|---|---|
+| Application source complexity | Report nonblank noncomment application lines and FHE-specific calls; include required configuration separately. |
+| Manual FHE decisions | Count mandatory packing, layout, rotations, key selection, RELIN, levels and kernel decisions; target zero for supported default paths. |
+| Source portability across strategies | Same source hash across valid optimization choices; record any required source changes. |
+| Time to first correct result | Record setup, implementation, debugging and execution separately; use a documented task and comparable experience, repeat where feasible. |
+| Frontend coverage | Report supported/qualified and rejected types, operations and representative workloads against a versioned coverage inventory. |
+| Diagnostics | Check unsupported operations and infeasible plans fail closed with actionable source/operation context; no silent semantic changes. |
+| Correctness and performance | Apply existing independent correctness gates and matched timing protocol; report throughput, latency and scope separately. |
+
+Record tool versions, source/config hashes, task definitions, raw observations and limitations. Do not infer developer time from source lines or P-ISA counts. A simple unified CLI and automated strategy selection are goals, not current acceptance claims. Report partial and failed tasks explicitly; never weaken cryptographic or correctness constraints to improve usability metrics.

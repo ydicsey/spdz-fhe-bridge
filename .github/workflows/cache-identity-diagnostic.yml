@@ -1,0 +1,79 @@
+name: Native cache identity diagnosis
+on:
+  push:
+    branches: [test/native-cache-identity-inputs]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  identity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [1, 2, 3]
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      PYTHONHASHSEED: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13.5'
+          cache: pip
+      - run: bash scripts/ci_native_dependencies.sh
+      - run: python -m pip install -r requirements.txt
+      - run: python scripts/bootstrap.py
+      - name: Record exact original key inputs
+        id: key
+        run: |
+          mkdir -p results
+          python - <<'PY'
+          from pathlib import Path
+          s=Path('scripts/ci_native_key.sh').read_text()
+          tail='} | sha256sum | awk \'{print "native-v1-" $1}\''
+          assert s.count(tail)==1
+          Path('results/collect.sh').write_text(s.replace(tail,'} > results/identity-inputs.txt'))
+          PY
+          bash results/collect.sh
+          expected="native-v1-$(sha256sum results/identity-inputs.txt | cut -d' ' -f1)"
+          actual=$(bash scripts/ci_native_key.sh)
+          [[ "$actual" == "$expected" ]]
+          printf '%s\n' "$actual" > results/key.txt
+          cat results/identity-inputs.txt
+          echo "key=$actual" >> "$GITHUB_OUTPUT"
+      - name: Restore exact main cache without saving
+        id: restore
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: |
+            build/release/bin/program_mapper
+            build/release/bin/functional_modeler
+            build/release/CMakeCache.txt
+            build/release/native-cache.sha256
+          key: ${{ steps.key.outputs.key }}
+      - name: Validate real restore and native correctness
+        if: steps.restore.outputs.cache-hit == 'true'
+        run: |
+          sha256sum -c build/release/native-cache.sha256
+          ldd build/release/bin/program_mapper > results/mapper.ldd
+          ldd build/release/bin/functional_modeler > results/modeler.ldd
+          ! grep -q 'not found' results/mapper.ldd results/modeler.ldd
+          printf '%s\n' 'VERIFIED_EXACT_CACHE_HIT' > results/cache-status.txt
+          python scripts/run_suite.py --suite smoke --out results/warm-smoke
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: cache-identity-${{ matrix.replica }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            results/key.txt
+            results/identity-inputs.txt
+            results/cache-status.txt
+            results/*.ldd
+            results/**/summary.json
+            results/**/*.log
+          retention-days: 30

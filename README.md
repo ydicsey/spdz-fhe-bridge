@@ -1,6 +1,10 @@
 # SPDZ-FHE Bridge
 
-**A research compiler bridge from MP-SPDZ to Intel HERACLES P-ISA.** Reuse existing compiler optimizations, add only FHE-specific transformations, and check correctness before measuring speed.
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/ydicsey/spdz-fhe-bridge)
+
+**Making fully homomorphic encryption easier to program through MP-SPDZ's high-level programming model and an optimizing compiler targeting Intel HERACLES P-ISA.**
+
+Our primary goal is to reduce application development complexity by reusing MP-SPDZ's compilation infrastructure and automating FHE-specific decisions in the Intel backend flow. We investigate the native compilation flow, VM instructions, types and optimization passes for semantically valid reuse or adaptation. Correctness is mandatory; arbitrary MPC protocol translation is not assumed. See the [frontend coverage roadmap](docs/frontend-coverage.md) and [programmability evaluation plan](docs/benchmarking.md#programmability-acceptance-proposed).
 
 [繁體中文說明](README_zh-TW.md) · [Compiler v2 research report](docs/v2-research-report.zh-TW.md) · [Benchmark protocol](docs/benchmarking.md) · [Agent instructions](AGENTS.md)
 

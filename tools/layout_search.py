@@ -120,23 +120,28 @@ class Emitter:
             else:bind[name(f[0])]=self.op(op,bind[name(f[1])],bind[name(f[2])])
         return [bind[p['output']]]
 
+def emit_step(e,o,layouts,bindings,edges,decisions):
+    """Append exactly one original SSA node; shared by both search engines."""
+    f=layouts[o['out']];args=[]
+    for r in o['operands']:
+        a=layouts[r];v=e.convert(bindings[r],a,f);args.append(v)
+        if a!=f:edges.append({'from':r,'to':o['out'],'source':a,'target':f,'values':v})
+    if o['op']=='mul':
+        zs=[e.op('mul',e.relin(a),e.relin(b)) for a,b in zip(*args)]
+    elif o['op']=='add':zs=[e.add(a,b) for a,b in zip(*args)]
+    elif o['op']=='matvec':zs=e.matvec(args[0],f,o['matrix'])
+    else:raise ValueError('unsupported op')
+    if o['out'] in decisions:zs=[e.relin(z) for z in zs]
+    bindings[o['out']]=zs
+
+
 def emit(src,batch,assignment,decisions,output_family):
     n=src['input']['n'];check_shape(n,batch)
     eligible={o['out'] for o in src['ops'] if o['degree']==2};require(set(decisions)<=eligible and len(set(decisions))==len(decisions),'placement decisions');regs=[src['input']['reg'],*(o['out'] for o in src['ops'])]
     require(len(assignment)==len(regs) and set(assignment)<=set(FAMILIES) and output_family in FAMILIES,'layout assignment')
     layouts=dict(zip(regs,assignment));e=Emitter(n,batch,assignment[0]);bindings={regs[0]:e.inputs};edges=[]
     for o in src['ops']:
-        f=layouts[o['out']];args=[]
-        for r in o['operands']:
-            a=layouts[r];v=e.convert(bindings[r],a,f);args.append(v)
-            if a!=f:edges.append({'from':r,'to':o['out'],'source':a,'target':f,'values':v})
-        if o['op']=='mul':
-            zs=[e.op('mul',e.relin(a),e.relin(b)) for a,b in zip(*args)]
-        elif o['op']=='add':zs=[e.add(a,b) for a,b in zip(*args)]
-        elif o['op']=='matvec':zs=e.matvec(args[0],f,o['matrix'])
-        else:raise ValueError('unsupported op')
-        if o['out'] in decisions:zs=[e.relin(z) for z in zs]
-        bindings[o['out']]=zs
+        emit_step(e,o,layouts,bindings,edges,decisions)
     r=src['output'];zs=e.convert(bindings[r],layouts[r],output_family)
     if layouts[r]!=output_family:edges.append({'from':r,'to':'output','source':layouts[r],'target':output_family,'values':zs})
     outputs=[e.relin(z) for z in zs]
@@ -207,7 +212,10 @@ def certify(p):
     relins=sum(r[0]=='relin' for r in p['rows']);keys=len(standard)+len(hoisted)+bool(relins)
     return dict(qualified=first is None,first_unqualified=first,limit=str(LIMIT),modulus=str(Q),max_bound=str(max(bounds.values())),witnesses=len(x),witness_method='full' if period<=32 else 'sample-translation-representatives',boundary_slots=len(x)*period*sum(len(z) for z in p['bindings'].values()),pisa=cost,relins=relins,standard_ge=sorted(standard),hoisted_ge=sorted(hoisted),evaluation_keys=keys,input_ciphertexts=len(p['inputs']),output_ciphertexts=len(p['outputs']),peak_live_components=peak)
 
-def select(src,batch=1,*,input_family='auto',output_family='auto',max_inputs=16,max_outputs=16,max_keys=64,max_live_components=256,uniform=False,placement='full',search_order='cost'):
+def select(src,batch=1,*,input_family='auto',output_family='auto',max_inputs=16,max_outputs=16,max_keys=64,max_live_components=256,uniform=False,placement='full',search_order='cost',node_budget=10000):
+    if search_order=='prefix':
+        from prefix_search import select_prefix
+        return select_prefix(src,batch,input_family=input_family,output_family=output_family,max_inputs=max_inputs,max_outputs=max_outputs,max_keys=max_keys,max_live_components=max_live_components,uniform=uniform,placement=placement,node_budget=node_budget)
     check_shape(src['input']['n'],batch)
     regs=[src['input']['reg'],*(o['out'] for o in src['ops'])];require(len(regs)<=8,'P6 search cap: 8 source SSA values')
     require(input_family in ('auto',*FAMILIES) and output_family in ('auto',*FAMILIES),'endpoint layout')

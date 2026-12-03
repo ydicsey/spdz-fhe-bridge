@@ -66,3 +66,18 @@ modulus is not composed into the compiler. Lifetime is a component proxy;
 diagonal remains opt-in with no runtime speedup claim. CPU online excludes
 compilation, independent verification and physical device/network transport.
 Begin the independent v4 Unified Driver PR only after this integration passes.
+
+## Integration progress ledger
+
+- PR #39 merged with ancestry preserved as `f88a51860ef0f74ed3d20d71527f2202dd2ab42f` after
+  current-merge PR CI and exact-head full manual CI `47087030907` succeeded.
+- Documentation-only hosted probe #41 / `47088860298` behaved as expected
+  (`documentation_only=True`, planner/native skipped), then closed unmerged.
+- Historical #3/#6/#7/#9/#11/#13/#15 closed as already included; no duplicate merge.
+- Initial #40 candidate `e59f2736cefe3310ccf79214aec8affa9164503b`, tree
+  `3ebe67969f1b9269dde0621b81749f745e754330`, passed dedicated HBM
+  `47088374887` and terminal modulus `47088374860` (4 trials, 262144
+  coefficients, 65536 slots). These observations do not qualify a later SHA.
+- Merge current main into the integration candidate to retain the #39 merge
+  itself in ancestry; rerun final-head/merge-tree CI and repeated online checks.
+  Main cache seed and warm-hit verification remain pending at this update.

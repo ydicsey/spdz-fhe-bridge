@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def main():
     if not __debug__ or os.environ.get('PYTHONOPTIMIZE'):raise SystemExit('assertions required')
     a=argparse.ArgumentParser(description=__doc__);a.add_argument('--out',type=Path,required=True)
-    a.add_argument('--suite',choices=('hybrid-small','hybrid-large','core'),required=True)
+    a.add_argument('--suite',choices=('hybrid-small','hybrid-large','core','scalable'),required=True)
     a.add_argument('--build',choices=('debug','release'),default='release');a.add_argument('--warmups',type=int,default=1);a.add_argument('--repeats',type=int,default=3);o=a.parse_args()
     if o.warmups<0 or o.repeats<1:raise ValueError('invalid repetitions')
     out=o.out.resolve();out.mkdir(parents=True,exist_ok=True)
@@ -30,7 +30,8 @@ def main():
         d=out/name
         times[name]=run([sys.executable,tools/'compile_layout_search.py',ROOT/'cases'/app,'--mp-root',mp,'--sdk',sdk,'--mapper',b/'program_mapper','--out',d,'--batch',batch,*opts],out/f'{name}-compile.log')
         m=json.loads((d/'manifest.json').read_text());c=m['certificate'];s=json.loads((d/'search.json').read_text())
-        assert m['native_probe_identical'] and c['qualified'] and m['pisa']==c['pisa']==count
+        assert m['native_probe_identical'] and c['qualified'] and m['pisa']==c['pisa']
+        if count is not None:assert m['pisa']==count
         assert (c['input_ciphertexts'],c['output_ciphertexts'],c['evaluation_keys'])==(ins,outs,keys)
         assert c['witness_method']==('full' if m['period']<=32 else 'sample-translation-representatives')
         assert s['qualified']+s['cost_pruned']+sum(s['rejections'].values())==s['assignments']
@@ -54,6 +55,12 @@ def main():
         for i in range(-o.warmups,o.repeats):
             order=('uniform','global') if (i+o.warmups)%2==0 else ('global','uniform')
             assert len({trial(name,1901,i,i<0) for name in order})==1,'matched outputs disagree'
+    elif o.suite=='scalable':
+        opts=['--input-family','F','--output-family','F','--max-keys','1','--search-order','prefix','--node-budget','4096']
+        compile('scalable','quadratic4_scalable.mpc',2,opts,None,4,4,1)
+        m=manifests['scalable'];s=json.loads((out/'scalable'/'search.json').read_text())
+        assert len(m['layouts'])>8 and s['expanded_prefixes']<=4096
+        for i,seed in enumerate((2101,2201)):trial('scalable',seed,i,False)
     else:
         compile('merge','quadratic4_unqualified.mpc',32,['--input-family','F','--output-family','P'],4808,4,1,4)
         compile('auto','quadratic4_unqualified.mpc',32,[],2912,4,4,1)
@@ -63,12 +70,12 @@ def main():
             trial('branch-key-budget',seed,i,False)
     modes={}
     for name,m in manifests.items():
-        rows=[r for r in samples if r['mode']==name and not r['warmup']];assert len(rows)==(2 if o.suite=='core' else o.repeats)
+        rows=[r for r in samples if r['mode']==name and not r['warmup']];assert len(rows)==(2 if o.suite in ('core','scalable') else o.repeats)
         s=dict(pisa=m['pisa'],batch=m['batch'],compile_seconds=times[name],certificate=m['certificate'],conversions=m['conversions'],samples=len(rows))
         for metric in ('execution_ms','wall_seconds','verification_pipeline_seconds'):
             x=[r[metric] for r in rows];s.update({metric+'_median':statistics.median(x),metric+'_min':min(x),metric+'_max':max(x)})
         modes[name]=s
-    report=dict(status='PASS',suite=o.suite,verified_trials=len(samples),coefficients_checked=sum(r['coefficients_checked'] for r in samples),slots_checked=sum(r['slots_checked'] for r in samples),modes=modes,scope='matched fixed endpoint CPU Modeler only for hybrid suites; core is correctness only; not scalar P0 or end-to-end')
+    report=dict(status='PASS',suite=o.suite,verified_trials=len(samples),coefficients_checked=sum(r['coefficients_checked'] for r in samples),slots_checked=sum(r['slots_checked'] for r in samples),modes=modes,scope='matched fixed endpoint CPU Modeler only for hybrid suites; core/scalable are correctness only; not scalar P0 or end-to-end')
     if o.suite.startswith('hybrid'):
         x,y=modes['uniform'],modes['global'];report.update(pisa_ratio=x['pisa']/y['pisa'],modeler_execution_speedup=x['execution_ms_median']/y['execution_ms_median'],modeler_wall_speedup=x['wall_seconds_median']/y['wall_seconds_median'])
     (out/'summary.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))

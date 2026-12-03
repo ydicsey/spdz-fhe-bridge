@@ -1,0 +1,17 @@
+from Compiler.types import sint
+n=4
+A=sint([((i*3+j*2+1)%7)-3 for i in range(n) for j in range(n)])
+B=sint([((i*2+j*3+2)%7)-3 for i in range(n) for j in range(n)])
+C=sint([((i*2+j+3)%5)-2 for i in range(n) for j in range(n)])
+D=sint([((i+j*3+1)%5)-2 for i in range(n) for j in range(n)])
+E=sint([((i*3+j+2)%5)-2 for i in range(n) for j in range(n)])
+F=sint([((i+j*2+4)%5)-2 for i in range(n) for j in range(n)])
+x=sint.get_input_from(0,size=n)
+a=sint.matrix_mul(A,x,n)
+b=sint.matrix_mul(C,x,n)
+c=sint.matrix_mul(E,x,n)
+u=sint.matrix_mul(B,a*a,n)
+v=sint.matrix_mul(D,b*b,n)
+w=sint.matrix_mul(F,c*c,n)
+y=(u+v)+w
+print_ln('%s',y.reveal())

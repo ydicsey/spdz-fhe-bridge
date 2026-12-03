@@ -3,63 +3,172 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    # 02:23 Asia/Taipei (18:23 UTC).
+    - cron: '23 18 * * *'
   workflow_dispatch:
+    inputs:
+      full_performance:
+        description: 'Run the full nightly performance matrix'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   planner:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13.5'
           cache: pip
       - run: python -m pip install -r requirements.txt
       - run: python -m compileall -q tools scripts benchmarks tests
       - run: python -m pytest -q tests
-      - run: bash -n scripts/build.sh reproduce.sh
+      - name: Shell syntax
+        run: |
+          for script in scripts/build.sh scripts/ci_native_dependencies.sh reproduce.sh; do
+            bash -n "$script"
+          done
   native-correctness:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    # Keep the native build and all tests on one runner: no cross-runner binary
+    # portability assumptions, no shared writable dependency cache.
+    timeout-minutes: 180
     needs: planner
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      PYTHONHASHSEED: '0'
+      PERF_WARMUPS: ${{ (github.event_name == 'schedule' || inputs.full_performance == true) && '1' || '0' }}
+      PERF_REPEATS: ${{ (github.event_name == 'schedule' || inputs.full_performance == true) && '3' || '1' }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.13.5'
           cache: pip
-      - run: sudo apt-get update && sudo apt-get install -y build-essential cmake patch git
+      - name: Ensure native build dependencies
+        timeout-minutes: 5
+        run: bash scripts/ci_native_dependencies.sh
       - run: python -m pip install -r requirements.txt
-      - run: python scripts/bootstrap.py
-      - run: scripts/build.sh release
+      - name: Bootstrap pinned upstreams
+        timeout-minutes: 10
+        run: python scripts/bootstrap.py
+      - name: Native build (once per run)
+        id: native_build
+        timeout-minutes: 20
+        run: |
+          scripts/build.sh release
+          mkdir -p results/ci-build
+          sha256sum build/release/bin/program_mapper build/release/bin/functional_modeler > results/ci-build/binaries.sha256
+          df -h .
       - name: Native correctness and deterministic instruction regression
+        if: ${{ !cancelled() && steps.native_build.outcome == 'success' }}
+        timeout-minutes: 30
         env:
           SUITE: ${{ github.event_name == 'pull_request' && 'smoke' || 'full' }}
         run: python scripts/run_suite.py --suite "$SUITE" --out results/ci
+      - name: Native encrypted ABI regression
+        if: ${{ !cancelled() && steps.native_build.outcome == 'success' }}
+        timeout-minutes: 30
+        run: python tools/abi_native.py build/release/bin .deps/intel_sdk/p-isa_tools results/abi
+      - name: Quadratic IR correctness
+        if: ${{ !cancelled() && steps.native_build.outcome == 'success' }}
+        timeout-minutes: 30
+        run: python scripts/run_quadratic.py --out results/quadratic --warmups "$PERF_WARMUPS" --repeats "$PERF_REPEATS"
+      - name: Semantic layout core correctness
+        if: ${{ !cancelled() && steps.native_build.outcome == 'success' }}
+        timeout-minutes: 30
+        run: python scripts/run_layout.py --suite core --out results/layout-core --seeds 2
+      - name: Semantic layout stress correctness
+        if: ${{ !cancelled() && steps.native_build.outcome == 'success' && github.event_name != 'pull_request' }}
+        timeout-minutes: 30
+        run: python scripts/run_layout.py --suite stress --out results/layout-stress --seeds 2
+      - name: Global fusion correctness
+        if: ${{ !cancelled() && steps.native_build.outcome == 'success' }}
+        timeout-minutes: 30
+        run: python benchmarks/run_fusion.py --out results/fusion --warmups "$PERF_WARMUPS" --repeats "$PERF_REPEATS"
+      - name: Feature batch dense correctness
+        if: ${{ !cancelled() && steps.native_build.outcome == 'success' }}
+        timeout-minutes: 45
+        run: python scripts/run_batch.py --case dense --out results/feature-batch-dense --warmups "$PERF_WARMUPS" --repeats "$PERF_REPEATS"
+      - name: Feature batch branches correctness
+        if: ${{ !cancelled() && steps.native_build.outcome == 'success' }}
+        timeout-minutes: 45
+        run: python scripts/run_batch.py --case branches --out results/feature-batch-branches --warmups "$PERF_WARMUPS" --repeats "$PERF_REPEATS"
+      - name: P6 hybrid-small correctness
+        if: ${{ !cancelled() && steps.native_build.outcome == 'success' }}
+        timeout-minutes: 30
+        run: python scripts/run_layout_search.py --suite hybrid-small --out results/global-layout-hybrid-small --warmups "$PERF_WARMUPS" --repeats "$PERF_REPEATS"
+      - name: P6 hybrid-large correctness
+        if: ${{ !cancelled() && steps.native_build.outcome == 'success' && github.event_name != 'pull_request' }}
+        timeout-minutes: 30
+        run: python scripts/run_layout_search.py --suite hybrid-large --out results/global-layout-hybrid-large --warmups "$PERF_WARMUPS" --repeats "$PERF_REPEATS"
+      - name: P6 core correctness
+        if: ${{ !cancelled() && steps.native_build.outcome == 'success' }}
+        timeout-minutes: 30
+        run: python scripts/run_layout_search.py --suite core --out results/global-layout-core --warmups "$PERF_WARMUPS" --repeats "$PERF_REPEATS"
+      - name: P6 scalable correctness
+        if: ${{ !cancelled() && steps.native_build.outcome == 'success' }}
+        timeout-minutes: 30
+        run: python scripts/run_layout_search.py --suite scalable --out results/global-layout-scalable --warmups "$PERF_WARMUPS" --repeats "$PERF_REPEATS"
+      - name: P0 width 16 correctness
+        if: ${{ !cancelled() && steps.native_build.outcome == 'success' }}
+        timeout-minutes: 30
+        run: python benchmarks/run_p0.py --width 16 --out results/p0-16 --warmups "$PERF_WARMUPS" --repeats "$PERF_REPEATS"
+      - name: Full V2 matched benchmark
+        if: ${{ !cancelled() && steps.native_build.outcome == 'success' && (github.event_name == 'schedule' || inputs.full_performance == true) }}
+        timeout-minutes: 45
+        run: python scripts/run_suite.py --suite benchmark --out results/bench-v2 --warmups 1 --repeats 3
+      - name: P0 full scaling width 64
+        if: ${{ !cancelled() && steps.native_build.outcome == 'success' && (github.event_name == 'schedule' || inputs.full_performance == true) }}
+        timeout-minutes: 60
+        run: python benchmarks/run_p0.py --width 64 --out results/p0-64 --warmups 1 --repeats 3
+      - name: P0 full scaling width 128
+        if: ${{ !cancelled() && steps.native_build.outcome == 'success' && (github.event_name == 'schedule' || inputs.full_performance == true) }}
+        timeout-minutes: 60
+        run: python benchmarks/run_p0.py --width 128 --out results/p0-128 --warmups 1 --repeats 3
+      - name: P0 full scaling width 256
+        if: ${{ !cancelled() && steps.native_build.outcome == 'success' && (github.event_name == 'schedule' || inputs.full_performance == true) }}
+        timeout-minutes: 60
+        run: python benchmarks/run_p0.py --width 256 --out results/p0-256 --warmups 1 --repeats 3
+      - name: Confirm identical native binaries
+        if: ${{ !cancelled() && steps.native_build.outcome == 'success' }}
+        timeout-minutes: 30
+        run: sha256sum -c results/ci-build/binaries.sha256
       - name: Upload validation evidence, including on failure
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: correctness-${{ github.sha }}
           path: |
-            results/ci/**/manifest.json
-            results/ci/**/*.log
-            results/ci/**/verified-*.json
-            results/ci/summary.json
-            results/ci/samples.json
-            results/ci/environment.json
-            results/ci/*verification.json
-            results/ci/negative_tests.json
+            results/**/summary.json
+            results/**/samples.json
+            results/**/environment.json
+            results/**/manifest.json
+            results/**/plan.json
+            results/**/certificate.json
+            results/**/search.json
+            results/**/quadratic_ir.json
+            results/**/semantic_ir.json
+            results/**/original-noise-diagnosis.json
+            results/**/verified.json
+            results/**/verified-*.json
+            results/**/*verification.json
+            results/**/negative_tests.json
+            results/**/*.log
+            results/ci-build/binaries.sha256
             build/release/*.log
             build/release/_deps/snap.stderr
-          retention-days: 14
+          retention-days: 30
           if-no-files-found: warn

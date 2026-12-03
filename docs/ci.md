@@ -1,9 +1,7 @@
 # CI policy
 
 The required pull-request entry point is **CI** (jobs `planner` and `native-correctness`).
-A PR runs the full Python unit test suite once, bootstraps and builds the pinned native
-tools once, and runs the native correctness checks sequentially in isolated result
-directories on the same runner. This avoids reusing compiled binaries across machines.
+A lightweight `changes` job classifies the actual Git diff. Only a nonempty diff limited to approved Markdown documentation skips planner and native validation; unknown paths, executable documentation, mixed changes, missing bases and manual/nightly runs validate normally. A code PR runs the full Python suite once and uses an exact native cache hit or builds once, then runs the existing correctness checks on one runner.
 Native binary SHA-256 checks and per-suite evidence are uploaded even on failures
 where files are available. The job is not successful if any validation step fails.
 
@@ -24,4 +22,4 @@ for repeated measurements. The P6 core/scalable harnesses retain their fixed two
 All Actions are SHA pinned and use Node 24. Dependabot groups GitHub Actions updates.
 Native tool setup checks the preinstalled tools first and bounds APT fallback.
 The individual manual workflows intentionally retain their own build so they remain
-independently reproducible. CI's shared build is scoped to one run, not a cross-commit cache.
+independently reproducible. CI also restores an exact native executable cache keyed by the upstream lock, all patches and third-party files, build/bootstrap/setup scripts, CI definition, requirements, compiler/linker/CMake versions, installed package versions, runner image, OS and architecture. The cached manifest verifies both executables and CMake metadata; dynamic dependencies are checked before reuse. Invalid/missing entries fall back to a clean build. Only successful main push validation saves cache entries; PRs never save them. No prefix fallback. Nightly and full-performance manual runs always build clean. Pinned upstream bootstrap still runs on code changes. Cache hits across runner images are deliberately conservative. Correctness coverage is unchanged.

@@ -18,7 +18,26 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      documentation_only: ${{ steps.detect.outputs.documentation_only }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Classify changed paths
+        id: detect
+        env:
+          CI_EVENT: ${{ github.event_name }}
+          CI_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          CI_HEAD: ${{ github.sha }}
+        run: python3 scripts/ci_changes.py
   planner:
+    needs: changes
+    if: needs.changes.outputs.documentation_only != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -42,7 +61,8 @@ jobs:
     # Keep the native build and all tests on one runner: no cross-runner binary
     # portability assumptions, no shared writable dependency cache.
     timeout-minutes: 180
-    needs: planner
+    needs: [changes, planner]
+    if: needs.changes.outputs.documentation_only != 'true'
     env:
       OMP_NUM_THREADS: '2'
       OPENBLAS_NUM_THREADS: '1'
@@ -64,12 +84,43 @@ jobs:
       - name: Bootstrap pinned upstreams
         timeout-minutes: 10
         run: python scripts/bootstrap.py
-      - name: Native build (once per run)
+      - name: Compute native cache identity
+        id: native_key
+        run: echo "key=$(bash scripts/ci_native_key.sh)" >> "$GITHUB_OUTPUT"
+      - name: Restore exact native binary cache
+        id: native_cache
+        if: github.event_name != 'schedule' && inputs.full_performance != true
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: |
+            build/release/bin/program_mapper
+            build/release/bin/functional_modeler
+            build/release/CMakeCache.txt
+            build/release/native-cache.sha256
+          key: ${{ steps.native_key.outputs.key }}
+      - name: Native build or validate cached binaries
         id: native_build
         timeout-minutes: 20
+        env:
+          CACHE_HIT: ${{ steps.native_cache.outputs.cache-hit }}
         run: |
-          scripts/build.sh release
+          if [[ "$CACHE_HIT" == true ]] &&
+             [[ -x build/release/bin/program_mapper && -x build/release/bin/functional_modeler && -s build/release/CMakeCache.txt ]] &&
+             sha256sum -c build/release/native-cache.sha256 &&
+             ldd build/release/bin/program_mapper > /tmp/mapper.ldd &&
+             ldd build/release/bin/functional_modeler > /tmp/modeler.ldd &&
+             ! grep -q 'not found' /tmp/mapper.ldd /tmp/modeler.ldd; then
+            echo "Validated exact native cache hit; no C++ compilation"
+            cache_status=hit
+          else
+            echo "Native cache miss, invalid, or clean-build policy; compiling"
+            rm -rf build/release
+            scripts/build.sh release
+            sha256sum build/release/bin/program_mapper build/release/bin/functional_modeler build/release/CMakeCache.txt > build/release/native-cache.sha256
+            cache_status=build
+          fi
           mkdir -p results/ci-build
+          printf '%s\n' "$cache_status" > results/ci-build/cache-status.txt
           sha256sum build/release/bin/program_mapper build/release/bin/functional_modeler > results/ci-build/binaries.sha256
           df -h .
       - name: Native correctness and deterministic instruction regression
@@ -146,6 +197,16 @@ jobs:
         if: ${{ !cancelled() && steps.native_build.outcome == 'success' }}
         timeout-minutes: 30
         run: sha256sum -c results/ci-build/binaries.sha256
+      - name: Save validated native cache from main only
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.native_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: |
+            build/release/bin/program_mapper
+            build/release/bin/functional_modeler
+            build/release/CMakeCache.txt
+            build/release/native-cache.sha256
+          key: ${{ steps.native_key.outputs.key }}
       - name: Upload validation evidence, including on failure
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -168,6 +229,7 @@ jobs:
             results/**/negative_tests.json
             results/**/*.log
             results/ci-build/binaries.sha256
+            results/ci-build/cache-status.txt
             build/release/*.log
             build/release/_deps/snap.stderr
           retention-days: 30

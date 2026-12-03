@@ -31,6 +31,8 @@ CONTRACT = 'bgv-test-65537-logical-v1'
 PREFIX_BUDGET = 4096
 RESOURCE_LIMITS = dict(input_ciphertexts=16, output_ciphertexts=16,
                        evaluation_keys=64, peak_live_components=256)
+TEST_MODULI = (786432001, 787808257, 788463617, 790364161)
+TEST_ROOTS = (7, 5, 3, 14)
 
 
 def require(condition, message):
@@ -186,7 +188,17 @@ def select_path(graph, batch=1):
     return selected, report
 
 
+def validate_context():
+    require((linear.N, linear.T, linear.ORBIT) == (16384, 65537, 8192)
+            and linear.PREFIX == ['BGV', '16384', '4']
+            and (bgv.N, bgv.U, bgv.T, bgv.R) == (16384, 8192, 65537, 2**32)
+            and tuple(bgv.QS) == TEST_MODULI and tuple(bgv.Q) == TEST_MODULI[:3]
+            and tuple(bgv.GS) == TEST_ROOTS and tuple(bgv.G) == TEST_ROOTS[:3]
+            and bgv.special == TEST_MODULI[-1], 'unqualified fixed BGV context')
+
+
 def provenance(build):
+    validate_context()
     require(build in ('release', 'debug'), 'unsupported native build')
     lock = json.loads((ROOT / 'upstreams.lock.json').read_text())
     ready_path = ROOT / '.deps/ready.json'
@@ -326,6 +338,7 @@ def compile_application(app, out, contract, batch=1, build='release', seed=3101)
                    frontend_options=frontend_options(65537), batch=batch, width=decision['width'],
                    context=dict(scheme='BGV', N=16384, t=65537, active_rns=3, key_rns=4,
                                 moduli=bgv.QS, endpoint_components=2, plaintext_factor=1,
+                                roots=bgv.GS, montgomery_radix=bgv.R,
                                 representation='NTT/Montgomery', errors='synthetic ternary only'),
                    input_owner_party=0, key='single synthetic test key', output_policy='declared final reveal',
                    boundary='fresh logical plaintext vectors packed before evaluation; logical residues after decode',

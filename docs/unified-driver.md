@@ -34,6 +34,9 @@ MP-SPDZ pinned `f5f0cd2433c61d464666cbae19da16ac197d7a75`,
 
 The existing BGV test context remains N=16384, t=65537, 3 active and 4 key
 RNS limbs, NTT/Montgomery representation, two-component endpoints and factor 1.
+Validate the exact approved moduli (786432001, 787808257, 788463617, 790364161),
+roots (7, 5, 3, 14), Montgomery radix 2^32 and importer/context agreement;
+an altered local context is rejected before compilation or output publication.
 Noise certificates assume the existing synthetic ternary secret/error model.
 No production security, physical hardware or multi-party protocol claim.
 

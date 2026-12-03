@@ -98,6 +98,18 @@ def test_resource_proxy_limit_is_a_hard_gate(monkeypatch):
         driver.select_path(FIX / 'matvec8_graph.json')
 
 
+@pytest.mark.parametrize('name,value', [
+    ('N', 8192), ('T', 17), ('R', 2**64),
+    ('QS', [786432001, 787808257, 788463617, 790364163]),
+    ('GS', [7, 5, 3, 15]),
+])
+def test_contract_rejects_an_altered_context(monkeypatch, name, value):
+    driver.validate_context()
+    monkeypatch.setattr(driver.bgv, name, value)
+    with pytest.raises(ValueError, match='unqualified fixed BGV context'):
+        driver.provenance('release')
+
+
 def test_existing_output_is_preserved(tmp_path):
     app = tmp_path / 'app.mpc'
     app.write_text('pass\n')

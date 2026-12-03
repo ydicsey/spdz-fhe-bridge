@@ -2,6 +2,21 @@
 
 Living architecture document. Update this file and the [decision log](decisions.md) in the same PR whenever a pass contract, supported graph domain, cost model, backend interface or verification strategy changes. Distinguish proposed, implemented, locally tested, hosted-tested and merged status. The experimental branch is ahead of main; see PRs for integration status.
 
+## Research motivation and application-facing direction
+
+The primary goal is to lower the difficulty of developing FHE applications using MP-SPDZ's high-level language. Investigate whether the compilation flow, VM instruction set or selected execution abstractions can be adapted to the Intel FHE Software Model. The current post-DCE import is the implemented bounded route, not a conclusion that every bytecode or VM abstraction is portable. Compare alternatives using pinned source and explicit numeric, ownership, I/O and execution contracts.
+
+The existing eight passes remain the core architecture. Proposed extensions (not implemented by this document change):
+
+| Area | Responsibility |
+|---|---|
+| Unified compiler driver | Inspect the source graph, select a qualified lowering path and expose expert overrides; report why unsupported or infeasible programs fail. |
+| Frontend legalization | Extend supported types, operations, arrays and static control flow with explicit arithmetic and ownership semantics; track source-to-backend coverage. |
+| Parameter planning | Coordinate P1–P7 with noise, level, precision, key and security constraints; reject unqualified configurations. |
+| Application runtime | Define client key ownership, input/output ABI, encryption, evaluation and authorized decryption; preserve existing independent verification. |
+
+The proposed application-facing interface is a simple compile command (e.g. `fhecc model.mpc`, not an existing executable), without mandatory FHE strategy flags. Retain research CLIs as controls. Evaluate usability separately from execution speed. See [frontend coverage](frontend-coverage.md) and [programmability acceptance](benchmarking.md#programmability-acceptance-proposed).
+
 ## Boundaries and ownership
 
 | Component | Role | What is actually used |

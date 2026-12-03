@@ -97,3 +97,27 @@ CI success is necessary, not sufficient for merging. Owner requested repair befo
 ## Natural-slot / shared-orbit ABI conversion (ADR-014)
 
 `abi_conversion.py` uses full odd Galois elements and full-slot destination masks, not periodic-only rotation indices. Natural layout prefix may span both orbits. The anchor layout repeats each sample at its own residue in <5>; replicate by disjoint doubling. Prove all sample basis vectors/all slots, propagate actual input phase bounds and verify native counts/coefficients/slots. `python tools/abi_native.py build/release/bin .deps/intel_sdk/p-isa_tools results/abi-NEW` uses fresh synthetic input CTs. Do not insert this converter into a nonlinear graph until composition is independently certified and phase-qualified. No free host repacking, no reset of incoming phase bounds. Keep GPL source independent and upstream terms intact.
+
+## Experimental HBM structural linker repair (ADR-017)
+
+Run `python tools/hbm_link_regression.py --out results/hbm-NEW` in a fresh result directory. Use isolated SDK assembler with explicit iterator/boundary patches; do not apply to default SDK build or change device streams to pass a test. Preserve C/X tokens, sync/SPAD operands, declared HBM addresses. The known nonidentity Galois parameter is not consumed by the upstream hardware parser, so linked streams are diagnostic, NOT hardware-qualified. General optimized trace-mode linking remains open. Keep exact structural and device-correctness scopes separate.
+
+## BGV terminal level planning (ADR-018)
+
+Keep explicit active-limb and plaintext-factor state, conservative rounding correction and centered modulus checks. Current qualified scope is standalone native Kerngen 3->2 terminal two-component drop; do not claim Mapper/general level scheduling or lower-level key switching. Run `python tools/level_native.py build/release/bin .deps/intel_sdk/p-isa_tools results/level-NEW` with fresh output. Compare all coefficients, decode with factor inverse, check every slot and preserve input phase bound. Output coefficient payload is not a measured transport speedup.
+
+## Scalable P6 prefix search (ADR-013)
+
+Use opt-in `--search-order prefix --node-budget N` for larger quadratic DAGs (64 source values max). Keep legacy exact modes and full certificate. Prune only sound monotone prefix costs/phase/key bounds; do not treat a budget-limited incumbent as a proven optimum or a failed bounded search as infeasibility. Seed attempts are separate from expansion count. Verify search replay with the recorded budget and original graph; use `scripts/run_layout_search.py --suite scalable --out results/p6-scalable-NEW` for native three-branch regression. Preserve all existing tests. Update architecture and ADR with actual observed results.
+
+## HE lifetime scheduling (ADR-015)
+
+Use `--schedule lifetime` only as a dependency-preserving exact row permutation. HOIST outputs are atomic; don't introduce free recomputation or reorder a use before its producer. Compare with source-order fallback; recompute liveness in the full certificate, replay exact schedule in verification, and enforce all previous phase/key/sink constraints. The proxy excludes plaintext/key/SPAD/HBM allocation, so report it as live ciphertext components and area, not hardware memory. Run `python scripts/run_layout_search.py --suite scalable-lifetime --out results/lifetime-NEW`; preserve matched endpoints and full native checks. Do not claim runtime or physical-memory improvement from proxy alone.
+
+## Diagonal base-extension lowering (ADR-016)
+
+`--backend-decomp diagonal` is opt-in, fixed N=16384 BGV Q3/P1 and identity automorphism, one source component. Copy the original NTT/Montgomery matching limb, preserve every cross-modulus conversion, fall back for g!=1 or other contexts. Native wrapper hash in manifest, fresh Mapper cache mandatory, exact cost delta 48 per RELIN/HOIST decomposition; compare actual emitted counts and independent coefficients/all slots. No new ISA or upstream patch. `python scripts/run_layout_search.py --suite diagonal --out results/diagonal-NEW`. Keep baseline native policy and don't call this general NTT/INTT elimination or hardware speedup.
+
+## CPU online transaction benchmark (ADR-019)
+
+Use `scripts/run_batch.py --online --case dense|branches --out results/online-NEW` only with exact source/phase/artifact gates. Timed fixture has zero expected outputs; never treat native empty comparison as proof. Regenerate identical fixture, compare all ciphertext coefficients and all slots after timing. Report contiguous CPU key-setup-to-decode transaction, compile separately; no physical E2E claim or selective reporting below 100x. Preserve normal validation baseline.

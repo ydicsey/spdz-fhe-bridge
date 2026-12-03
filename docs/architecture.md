@@ -1,6 +1,6 @@
 # Compiler architecture and pass inventory
 
-Living architecture document. Update this file and the [decision log](decisions.md) in the same PR whenever a pass contract, supported graph domain, cost model, backend interface or verification strategy changes. Distinguish proposed, implemented, locally tested, hosted-tested and merged status. The experimental branch is ahead of main; see PRs for integration status.
+Living architecture document. Update this file and the [decision log](decisions.md) in the same PR whenever a pass contract, supported graph domain, cost model, backend interface or verification strategy changes. Distinguish proposed, implemented, locally tested, hosted-tested and merged status. See PRs and the [integration record](integration-2026-12-03.md) for current integration status.
 
 ## Research motivation and application-facing direction
 
@@ -99,3 +99,31 @@ All pass additions require source references, algebra/legality preconditions, fa
 ## Standalone natural-slot / anchor ABI conversion (ADR-014)
 
 `tools/abi_conversion.py` lowers per-feature natural-slot ↔ repeated anchor layouts with actual odd Galois elements, destination masks and logarithmic replication. Shared key/mask metadata, disjoint feature ciphertexts; full basis over sample coordinates checks all N slots, with fixed-context phase propagation through every emitted row. `tools/abi_native.py` maps and verifies both directions on fresh ciphertexts. New bounded standalone conversion, not integrated into P6 or a composed quadratic graph yet. Validation submitted to CI; no local/native pass claimed. Natural-slot ↔ P through F requires composing bounds and real encrypted conversions, not free host repacking. See `docs/abi-conversion.md`.
+
+## Preserved-boundary HBM linker (ADR-017)
+
+The experimental isolated assembler path now repairs the reproduced SPAD-only CStore/HBM association failure under both preserved boundaries. `tools/hbm_link_regression.py` checks unmodified C/X operations and consistent HBM address remapping against native assembly. This is not a hardware code export contract: Galois routing remains unqualified, and general trace-mode pruning is unchanged. See `docs/hbm-link.md`.
+
+## BGV terminal output-level planning (ADR-018)
+
+`tools/level_modulus.py` qualifies explicit level and plaintext-factor states, enumerates keep/drop terminal output choices under operation and byte budgets, and carries conservative rounding-correction phase bounds. `tools/level_native.py` verifies native Mod with explicit typed Polys, independent ring oracle and all-slot factor-corrected decoding. This is a standalone 3-to-2 test-context primitive; no general in-DAG levels or Mapper CSV integration yet. See `docs/level-modulus.md`.
+
+## Scalable P6 prefix search (ADR-013)
+
+`tools/prefix_search.py` shares `emit_step` with the original P6 emitter. It seeds certified uniform/input-transition plans, extends actual SSA prefixes and prunes only for monotone emitted cost (plus a conservative suffix bound), fixed-context phase violations, or excessive distinct rotation/RELIN keys. It checks all remaining complete candidates using the unchanged full certificate and budgets, including liveness. A deterministic node cap may return a qualified incumbent, explicitly not an optimum. Existing exact modes remain unchanged. CLI `--search-order prefix --node-budget 10000`; cap 64 source values, maximum 50000 expansions. PR #24 is merged; subsequent integration checks remain required. Cross-ABI, general levels, physical backend and end-to-end work remain open.
+
+## HE ciphertext lifetime scheduling (ADR-015)
+
+Opt-in `--schedule lifetime` reorders independent HE rows after emission of each candidate but before its complete certificate and resource filter. The deterministic scheduler compares source order, output-driven DFS in both directions, and a release/critical-path ready list (bounded scan for <=2048 rows). Choose minimum peak live ciphertext components, then summed live-component area. Atomic HOIST, all dependencies, exact emitted row multiset, source semantics and phase bounds remain mandatory. `certify` independently rebuilds the original plan and deterministic permutation; native Mapper still performs its own hardware-oriented lowering. This can change feasibility under the HE live-component limit but is not actual SPAD/HBM allocation or runtime scheduling. The historical PR #28 head passed the [paired hosted tests](https://github.com/ydicsey/spdz-fhe-bridge/actions/runs/46909769849); retargeted integration requires fresh CI.
+
+## Native diagonal decomposition NTT elimination (ADR-016)
+
+The opt-in `--backend-decomp diagonal` selects the native Kerngen wrapper `kerngen_diagonal.py` for fixed identity-automorphism BGV decomposition. For matching digit/target modulus, copy the original NTT/Montgomery limb; retain full base extension elsewhere. Native parser, arithmetic, KeyMul, Mod and scheduling remain unchanged; nonidentity ROTATE falls back byte-identically. Cost model subtracts 48 P-ISA per RELIN or HOIST decomposition, including 42 NTT butterfly instructions removed; the existing BSGS/group candidate family remains fixed. Source default unchanged, fresh caches required. Native standalone Debug RELIN and three-output HOIST passed exact coefficients/all slots on both variants; integrated P6 hosted acceptance pending. See `docs/diagonal-decomp.md`.
+
+## CPU online transaction measurement (ADR-019)
+
+`verify_batch_online.py` adds input-only native execution and contiguous key-setup-to-decode CPU timing, with independent complete coefficient/slot verification after the timer. Existing matched batch cases and normal validation path are preserved; `run_batch.py --online` reports the new scope independently. Compilation, physical transport, hardware execution and security remain separate. See `docs/cpu-online.md`.
+
+## Qualified-path integration candidate (ADR-020)
+
+The integration candidate preserves the existing branch heads and #28 -> #30 ancestry. It retains the restricted scopes described above and adds current-tree native regression coverage for stress, HBM structural linking, standalone terminal modulus, lifetime, diagonal decomposition and CPU online. The online timing parser repair rejects missing/invalid/ambiguous measurements and retains independent full coefficient/all-slot checks. This is preparation for v4, not a unified driver implementation or a hardware/runtime qualification. See [integration evidence](integration-2026-12-03.md).

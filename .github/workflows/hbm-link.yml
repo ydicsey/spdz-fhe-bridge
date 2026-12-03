@@ -1,0 +1,36 @@
+name: HBM structural linker
+on:
+  pull_request:
+    paths: ['patches/**','tools/hbm_link_regression.py','.github/workflows/hbm-link.yml','upstreams.lock.json','scripts/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preserved-boundary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13.5'
+      - name: Ensure native build dependencies
+        timeout-minutes: 5
+        run: bash scripts/ci_native_dependencies.sh
+      - run: python -m pip install -r requirements.txt networkx==3.5 PyYAML==6.0.2
+      - run: python scripts/bootstrap.py
+      - run: scripts/build.sh release
+      - run: python tools/hbm_link_regression.py --out results/hbm
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: hbm-structural-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            results/hbm/summary.json
+            results/hbm/*.log
+            results/hbm/dense8/*.log
+            results/hbm/mul-relin/*.log
+          retention-days: 14
+          if-no-files-found: warn

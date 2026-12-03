@@ -19,7 +19,13 @@ def trial(path,seed):
     search=json.loads((path/'search.json').read_text());manifest=json.loads((path/'manifest.json').read_text())
     assert set(manifest['artifact_hashes'])=={'plan.json','search.json','trace.csv','trace_pisa.csv','trace_pisa.tw.mem'}
     assert all(hashlib.sha256((path/f).read_bytes()).hexdigest()==h for f,h in manifest['artifact_hashes'].items())
-    expected,c,s=p6.select(src,p['batch'],input_family=search['input_family'],output_family=search['output_family'],uniform=search['uniform'],placement=search['placement'],search_order=search['search_order'],**({'node_budget':search['node_budget']} if search['search_order']=='prefix' else {}),**search['limits']);assert p==expected and search==s and c==manifest['certificate']
+    expected,c,s=p6.select(src,p['batch'],input_family=search['input_family'],output_family=search['output_family'],uniform=search['uniform'],placement=search['placement'],search_order=search['search_order'],schedule=search.get('schedule','source'),backend_decomp=search.get('backend_decomp','native'),**({'node_budget':search['node_budget']} if search['search_order']=='prefix' else {}),**search['limits']);assert p==expected and search==s and c==manifest['certificate']
+    assert manifest.get('backend_decomp')==p.get('backend_decomp')
+    if 'backend_decomp' in p:
+        wrapper=Path(__file__).with_name('kerngen_diagonal.py')
+        assert hashlib.sha256(wrapper.read_bytes()).hexdigest()==manifest['kerngen_wrapper_sha256']
+        assert manifest['native_unoptimized_pisa']==c['pisa']+p6.DECOMP_SAVINGS*sum(row[0] in ('relin','hoist') for row in p['rows'])
+    assert manifest.get('schedule')==p.get('schedule')
     assert all(manifest[k]==p[k] for k in ('batch','period','layouts','output_family','decisions','conversions'))
     assert manifest['native_probe_identical'] and hashlib.sha256((path/'source.mpc').read_bytes()).hexdigest()==manifest['source_sha256'] and hashlib.sha256((path/'program.bc').read_bytes()).hexdigest()==manifest['bytecode_sha256']
     assert c['qualified'] and c['pisa']==manifest['pisa']==sum(1 for _ in (path/'trace_pisa.csv').open())

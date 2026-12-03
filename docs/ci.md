@@ -7,8 +7,8 @@ where files are available. The job is not successful if any validation step fail
 
 | Trigger | Coverage |
 | --- | --- |
-| Pull request | Native smoke/deterministic instruction, encrypted ABI, quadratic IR, semantic layout core, global fusion, both nonlinear batch cases at original batch sizes, P6 hybrid-small/core/scalable, P0 width 16 |
-| Push to main / standard manual CI | Same, with full native suite, semantic layout stress and P6 hybrid-large |
+| Pull request | Native smoke/deterministic instruction, encrypted ABI, quadratic IR, semantic layout core/stress, global fusion, both nonlinear batch cases at original batch sizes, P6 hybrid-small/hybrid-large/core/scalable/lifetime/diagonal, terminal modulus, HBM structural regression, CPU online dense128/branches64, P0 width 16 |
+| Push to main / standard manual CI | Same, with full native suite |
 | Nightly (18:23 UTC) / manual CI with full_performance | All main checks, one warmup and three measured repetitions, full V2 benchmark and P0 scaling at widths 64/128/256 |
 | Individual manual workflows | Original specialized regression and benchmark suites, with their full sample counts and separate artifacts |
 | Release tag | Existing release candidate verification and packaging |
@@ -18,6 +18,9 @@ supports those switches. Assertions, independent verification, fixed instruction
 negative cases and the extra correctness seeds in the harnesses are unchanged.
 Single samples are not performance acceptance evidence; use nightly or manual benchmarks
 for repeated measurements. The P6 core/scalable harnesses retain their fixed two seeds.
+The dedicated CPU online workflow retains one warmup and three measured repetitions.
+HBM tests remain structural and diagnostic; terminal modulus remains standalone.
+Integration evidence and ancestry are tracked in [the integration record](integration-2026-12-03.md).
 
 All Actions are SHA pinned and use Node 24. Dependabot groups GitHub Actions updates.
 Native tool setup checks the preinstalled tools first and bounds APT fallback.

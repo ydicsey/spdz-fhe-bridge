@@ -1,0 +1,44 @@
+{
+  "scope": "single preserved-boundary HBM structural linking, not hardware execution",
+  "original_failure": "Could not find MStore with SPAD address 65 in kernel MInsts.",
+  "upstream_linker_tests": 40,
+  "dense8": {
+    "structural_validation": "PASS",
+    "hardware_execution": "NOT_RUN",
+    "galois_routing": "UNQUALIFIED",
+    "nonidentity_galois": [
+      5,
+      25,
+      125,
+      625
+    ],
+    "streams": {
+      "minst": 360,
+      "cinst": 1880,
+      "xinst": 9408
+    },
+    "hbm_symbols": 347,
+    "stream_sha256": {
+      "minst": "61800e2681cdaa4cc28ad5ea4882dd6d4ced944fe917a015b301735436f27868",
+      "cinst": "ed54d1c18b455dabc7a3f8658685ba1bf2cd9e6ae0f9138ca1961844a2298d91",
+      "xinst": "7e9515174a0d3c5850f8d358d266f771149e4e3313de99ca1598cbae75842ec2"
+    }
+  },
+  "mul-relin": {
+    "structural_validation": "PASS",
+    "hardware_execution": "NOT_RUN",
+    "galois_routing": "NOT_TESTED",
+    "nonidentity_galois": [],
+    "streams": {
+      "minst": 135,
+      "cinst": 442,
+      "xinst": 2112
+    },
+    "hbm_symbols": 122,
+    "stream_sha256": {
+      "minst": "63d7bed2e445aba0e46505ee828e43792ec0acf8fed2987db7475dc0ef3bcc20",
+      "cinst": "7a552041d806c24686140908157fc447e3ef5097ad68c0a06722a828dfc7b010",
+      "xinst": "17e1d2568a29d19f53233d53085537b5b74f904d5b630a14f960754a454e4c00"
+    }
+  }
+}

@@ -13,8 +13,8 @@ from noise import INPUT_BOUND,SWITCH_BOUND,LIMIT,plaintext_norm
 
 
 class PrefixEmitter(p6.Emitter):
-    def __init__(self,n,batch,family):
-        super().__init__(n,batch,family)
+    def __init__(self,n,batch,family,backend_decomp):
+        super().__init__(n,batch,family,backend_decomp)
         self.bounds={z:INPUT_BOUND for z in self.inputs}
         self.over_limit=False
         self.standard=set();self.hoisted=set();self.has_relin=False
@@ -67,7 +67,7 @@ class PrefixEmitter(p6.Emitter):
 
 
 def select_prefix(src,batch,*,input_family,output_family,max_inputs,max_outputs,
-                  max_keys,max_live_components,uniform,placement,node_budget):
+                  max_keys,max_live_components,uniform,placement,node_budget,schedule,backend_decomp):
     n=src['input']['n'];p6.check_shape(n,batch)
     ops=src['ops'];regs=[src['input']['reg'],*(o['out'] for o in ops)]
     require(len(regs)<=64,'prefix search cap: 64 source SSA values')
@@ -93,13 +93,17 @@ def select_prefix(src,batch,*,input_family,output_family,max_inputs,max_outputs,
         decisions=tuple(sorted(decisions));identity=(assignment,out,decisions)
         if identity in seen:return
         seen.add(identity)
-        p=p6.emit(src,batch,assignment,decisions,out)
+        p=p6.emit(src,batch,assignment,decisions,out,backend_decomp)
         cost=p['estimated_pisa']
         entry=dict(layouts=''.join(assignment),output=out,decisions=list(decisions),pisa=cost)
         if best is not None and cost>best[0][0]:
             entry['status']='cost-pruned'
         else:
-            try:c=p6.certify(p)
+            try:
+                if schedule=='lifetime':
+                    from lifetime import schedule_plan
+                    p=schedule_plan(p)
+                c=p6.certify(p)
             except ValueError as exc:
                 if str(exc)!='exact sink/input coverage':raise
                 entry['status']='invalid-sinks'
@@ -161,13 +165,15 @@ def select_prefix(src,batch,*,input_family,output_family,max_inputs,max_outputs,
     for f in inputs:
         for policy in ((False,True) if placement=='policies' else (False,)):
             if halted:break
-            e=PrefixEmitter(n,batch,f)
+            e=PrefixEmitter(n,batch,f,backend_decomp)
             visit(e,{regs[0]:f},{regs[0]:e.inputs},[],(f,),(),0,policy)
         if halted:break
     if best is None:
         raise ValueError('prefix search budget exhausted without qualified incumbent' if halted else 'no qualified P6 assignment within budgets')
     _,p,c=best
     return p,c,dict(search='prefix-branch-and-bound',search_order='prefix',node_budget=node_budget,
+        **({'backend_decomp':backend_decomp} if backend_decomp!='native' else {}),
+        **({'schedule':schedule} if schedule!='source' else {}),
         expanded_prefixes=expanded,pruned_prefixes=dict(pruned),complete=not halted,
         optimality='finite-model-optimal' if not halted else 'budget-limited-incumbent',
         limits=dict(zip(('max_inputs','max_outputs','max_keys','max_live_components'),limits)),

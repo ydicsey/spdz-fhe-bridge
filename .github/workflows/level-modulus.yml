@@ -1,0 +1,39 @@
+name: BGV terminal modulus
+on:
+  pull_request:
+    paths: ['tools/**','tests/**','patches/**','upstreams.lock.json','scripts/**','.github/workflows/level-modulus.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-terminal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13.5'
+      - name: Ensure native build dependencies
+        timeout-minutes: 5
+        run: bash scripts/ci_native_dependencies.sh
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pytest -q tests
+      - run: python scripts/bootstrap.py
+      - run: scripts/build.sh release
+      - run: python tools/level_native.py build/release/bin .deps/intel_sdk/p-isa_tools results/level
+        env:
+          OMP_NUM_THREADS: '2'
+          OPENBLAS_NUM_THREADS: '1'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: level-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            results/level/summary.json
+            results/level/**/verified.json
+            results/level/**/*.log
+          retention-days: 14
+          if-no-files-found: warn

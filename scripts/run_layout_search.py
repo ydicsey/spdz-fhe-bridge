@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def main():
     if not __debug__ or os.environ.get('PYTHONOPTIMIZE'):raise SystemExit('assertions required')
     a=argparse.ArgumentParser(description=__doc__);a.add_argument('--out',type=Path,required=True)
-    a.add_argument('--suite',choices=('hybrid-small','hybrid-large','core','scalable'),required=True)
+    a.add_argument('--suite',choices=('hybrid-small','hybrid-large','core','scalable','scalable-lifetime','diagonal'),required=True)
     a.add_argument('--build',choices=('debug','release'),default='release');a.add_argument('--warmups',type=int,default=1);a.add_argument('--repeats',type=int,default=3);o=a.parse_args()
     if o.warmups<0 or o.repeats<1:raise ValueError('invalid repetitions')
     out=o.out.resolve();out.mkdir(parents=True,exist_ok=True)
@@ -55,6 +55,32 @@ def main():
         for i in range(-o.warmups,o.repeats):
             order=('uniform','global') if (i+o.warmups)%2==0 else ('global','uniform')
             assert len({trial(name,1901,i,i<0) for name in order})==1,'matched outputs disagree'
+    elif o.suite=='diagonal':
+        # Nonidentity automorphism must not be bypassed by the diagonal rule.
+        source='CONTEXT BGV 16384 4 3\nDATA a 2\nDATA z 2\nROTATE z a 5\n'
+        base=subprocess.check_output([sys.executable,str(sdk/'kerngen/kerngen.py'),'-q','-l'],input=source,text=True,env=env)
+        opt=subprocess.check_output([sys.executable,str(tools/'kerngen_diagonal.py'),'-q','-l'],input=source,text=True,env={**env,'FHE_BRIDGE_SDK':str(sdk)})
+        assert base==opt,'nonidentity rotation changed'
+        opts=['--input-family','P','--output-family','F']
+        compile('native','quadratic4.mpc',2,opts,2636,1,4,4)
+        compile('diagonal','quadratic4.mpc',2,[*opts,'--backend-decomp','diagonal'],2540,1,4,4)
+        x,y=(json.loads((out/name/'plan.json').read_text()) for name in ('native','diagonal'))
+        assert x['rows']==y['rows'] and len({m['bytecode_sha256'] for m in manifests.values()})==1
+        assert manifests['diagonal']['native_unoptimized_pisa']==manifests['native']['pisa']
+        for i in range(-o.warmups,o.repeats):
+            order=('native','diagonal') if (i+o.warmups)%2==0 else ('diagonal','native')
+            assert len({trial(name,2403,i,i<0) for name in order})==1,'matched outputs disagree'
+    elif o.suite=='scalable-lifetime':
+        opts=['--input-family','F','--output-family','F','--max-keys','1','--search-order','prefix','--node-budget','4096']
+        compile('source','quadratic4_scalable.mpc',2,opts,5192,4,4,1)
+        compile('lifetime','quadratic4_scalable.mpc',2,[*opts,'--schedule','lifetime'],5192,4,4,1)
+        assert len({m['bytecode_sha256'] for m in manifests.values()})==1
+        x,y=manifests['source'],manifests['lifetime']
+        assert y['certificate']['peak_live_components']<=x['certificate']['peak_live_components']
+        assert y['schedule']['after']['peak_live_components']==y['certificate']['peak_live_components']
+        for i in range(-o.warmups,o.repeats):
+            order=('source','lifetime') if (i+o.warmups)%2==0 else ('lifetime','source')
+            assert len({trial(name,2303,i,i<0) for name in order})==1,'matched outputs disagree'
     elif o.suite=='scalable':
         opts=['--input-family','F','--output-family','F','--max-keys','1','--search-order','prefix','--node-budget','4096']
         compile('scalable','quadratic4_scalable.mpc',2,opts,None,4,4,1)
@@ -72,11 +98,16 @@ def main():
     for name,m in manifests.items():
         rows=[r for r in samples if r['mode']==name and not r['warmup']];assert len(rows)==(2 if o.suite in ('core','scalable') else o.repeats)
         s=dict(pisa=m['pisa'],batch=m['batch'],compile_seconds=times[name],certificate=m['certificate'],conversions=m['conversions'],samples=len(rows))
+        if 'schedule' in m:s['schedule']=m['schedule']
         for metric in ('execution_ms','wall_seconds','verification_pipeline_seconds'):
             x=[r[metric] for r in rows];s.update({metric+'_median':statistics.median(x),metric+'_min':min(x),metric+'_max':max(x)})
         modes[name]=s
-    report=dict(status='PASS',suite=o.suite,verified_trials=len(samples),coefficients_checked=sum(r['coefficients_checked'] for r in samples),slots_checked=sum(r['slots_checked'] for r in samples),modes=modes,scope='matched fixed endpoint CPU Modeler only for hybrid suites; core/scalable are correctness only; not scalar P0 or end-to-end')
+    report=dict(status='PASS',suite=o.suite,verified_trials=len(samples),coefficients_checked=sum(r['coefficients_checked'] for r in samples),slots_checked=sum(r['slots_checked'] for r in samples),modes=modes,scope='matched fixed endpoint CPU Modeler for hybrid, diagonal and scalable-lifetime suites; core/scalable are correctness only; not scalar P0 or end-to-end')
     if o.suite.startswith('hybrid'):
         x,y=modes['uniform'],modes['global'];report.update(pisa_ratio=x['pisa']/y['pisa'],modeler_execution_speedup=x['execution_ms_median']/y['execution_ms_median'],modeler_wall_speedup=x['wall_seconds_median']/y['wall_seconds_median'])
+    if o.suite=='diagonal':
+        x,y=modes['native'],modes['diagonal'];report.update(pisa_ratio=x['pisa']/y['pisa'],modeler_execution_speedup=x['execution_ms_median']/y['execution_ms_median'],modeler_wall_speedup=x['wall_seconds_median']/y['wall_seconds_median'],nonidentity_rotation_byte_identical=True)
+    if o.suite=='scalable-lifetime':
+        x,y=modes['source'],modes['lifetime'];report.update(peak_components_before=x['certificate']['peak_live_components'],peak_components_after=y['certificate']['peak_live_components'],modeler_execution_speedup=x['execution_ms_median']/y['execution_ms_median'],modeler_wall_speedup=x['wall_seconds_median']/y['wall_seconds_median'])
     (out/'summary.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))
 if __name__=='__main__':main()

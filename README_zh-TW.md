@@ -1,5 +1,9 @@
 # SPDZ-FHE Bridge（繁體中文）
 
+**首要目標：透過 MP-SPDZ 高階程式設計模型與面向 Intel FHE 架構的最佳化編譯器，降低全同態加密應用程式的開發難度。**
+
+以實際 pinned upstream source 為基礎，研究 MP-SPDZ 的 compilation flow、VM instruction set、IR、型別與最佳化 Pass，在語意相容的前提下重用或改造。逐步讓使用者不必手動處理 packing、rotation、RELIN、level 與 P-ISA；正確性是必要條件，不假設任意 MPC protocol 都可直接轉換。詳見[前端支援與研究規劃](docs/frontend-coverage.md)及[易用性驗收規劃](docs/benchmarking.md#programmability-acceptance-proposed)。
+
 研究型 FHE compiler bridge：重用 MP-SPDZ 的 frontend / DAG / DCE，加入 FHE-specific optimization，再交給 Intel HERACLES 原生 Program Mapper、Kerngen、Functional Modeler。目標相對最初 Scalar Immediate Prototype 的**相同 workload 實測時間 ≥100×**，已於匹配的 CPU Modeler 批次吞吐量測突破 100×；完整端到端與實體硬體尚未驗收。
 
 目前 v2 支援固定 BGV 測試 context 的公開常數方陣 × secret vector，及相容的多層線性運算。自動選擇 BSGS baby-step size、稀疏 diagonal、同源 rotation hoisting；精確基底等價性檢查後才進入 Intel backend。不是通用 MP-SPDZ VM 或 production FHE，HBM Linker 尚未通過。詳細範圍與歷史測試請看 [English README](README.md) 與 [研究報告](docs/v2-research-report.zh-TW.md)。

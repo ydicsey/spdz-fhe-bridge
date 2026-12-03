@@ -1,5 +1,7 @@
 # SPDZ-FHE Bridge
 
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/ydicsey/spdz-fhe-bridge)
+
 **A research compiler bridge from MP-SPDZ to Intel HERACLES P-ISA.** Reuse existing compiler optimizations, add only FHE-specific transformations, and check correctness before measuring speed.
 
 [繁體中文說明](README_zh-TW.md) · [Compiler v2 research report](docs/v2-research-report.zh-TW.md) · [Benchmark protocol](docs/benchmarking.md) · [Agent instructions](AGENTS.md)

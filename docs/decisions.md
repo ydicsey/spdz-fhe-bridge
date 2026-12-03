@@ -66,6 +66,29 @@ Local five extended native Debug trials pass: 32-sample fixed endpoint P->F unif
 
 The three jobs in [P6 run 46896726172](https://github.com/ydicsey/spdz-fhe-bridge/actions/runs/46896726172) succeeded at `4b55bca35fc743c7adb1f24637f3430d767034c2`: 22 native trials, 8060928 coefficient checks and 1343488 slots. Matched uniform/global Release execution speedups are 1.51x for 2 examples and 1.75x for 32, with 4292/2636 P-ISA. See `evidence/release-p6/`. Local Debug timing is not substituted for Release. Core cases with different output layouts are correctness checks, not matched speedups. This is historical branch evidence, not validation of the newly integrated head.
 
+## ADR-014: standalone natural-slot / shared-orbit ABI conversion
+
+**Status:** Submitted for hosted testing; based on merged v3. Fhelipe's `TranslationMaskGenerator::RegisterTranslation` and `GetMask`, blob `6f44c082e2b471423e10b39c75233deb866754b1`, and `TLayoutConversionC::AmendCtProgram`, blob `b13e100691eba0b0e1ac411ead11276bee1c3c30` at commit `891b3086bf6a144deebac79290801253b9cc510c`, inspire grouping by translation. Independently implement actual BGV Galois element groups, not copied GPL code. Natural slots include both orbits; do not interpret the natural index as a power-of-five shift. A repeated anchor sample admits multiple representatives, choose the smallest Galois element in its period-subgroup coset to share rotations. Use destination masks after rotation, so same-source hoisting can reuse decomposition. Natural-to-anchor doubles support by rotations at period, 2*period, etc.; no overlap between sample residue classes. Anchor-to-natural masks each natural destination, with all other slots zero. Compare direct vs hoisted groups, count real keys/instructions.
+
+The conversion is linear on the declared ABI subspace. Verify the actual trace on all sample basis vectors and all 16384 slots, independent of feature via identical replicated templates. Enforce exact trace/sink/metadata and coefficient-phase bounds using full-slot mask polynomial norms. Native tests compare all coefficients and decrypt all outputs for both directions. This is two-component conversion with fresh input phase bound; analysis may accept a conservative incoming bound, but composed nonlinear ABI conversion can be unqualified and must not reset that bound. No integrated P6 layout family, multi-tile search, general parameter choice, performance or native correctness claim until observed. No local native checkout/build was available; hosted test required. See `docs/abi-conversion.md`.
+
+
+<a id="adr-programmability"></a>
+## ADR-PROG-001: programmability as the primary mission
+
+**Status:** Maintainer-approved mission direction, 2026-12-03; implementation and usability evaluation are future work. A separate identifier avoids colliding with numbered ADRs on active branches.
+
+**Context:** The original research question is whether MP-SPDZ compilation flow, VM or instruction set can be adapted to Intel's FHE Software Model. The motivating application goal is reducing the difficulty of writing FHE programs, not merely translating instructions or reducing P-ISA counts.
+
+**Decision:** Retain MP-SPDZ as the high-level frontend and Intel native SDK as backend. Systematically assess source, post-DCE graph, instruction and VM-level reuse using pinned upstream source. Keep the existing eight-pass architecture and correctness gates. Make FHE-specific decisions automatic wherever qualified; prioritize frontend coverage, a unified driver, clear diagnostics and a defined runtime contract. Retain the matched ≥100× P0 performance target and evaluate programmability independently.
+
+**Alternatives:** Direct Intel SDK programming puts FHE-specific decisions on application developers. A new DSL duplicates mature frontend infrastructure. Direct MPC VM translation remains a research alternative for compatible abstractions, not an assumed equivalence of protocols or secret shares and ciphertexts.
+
+**Consequences:** Maintain [frontend coverage](frontend-coverage.md), source-based compatibility evidence and [developer-experience metrics](benchmarking.md#programmability-acceptance-proposed). Existing specialized modes and fixed test context remain bounded; no general VM, production runtime or cryptographic security claim is added. Correctness remains a hard gate and all existing review and integration policies remain in force.
+
 ## ADR-018: explicit BGV terminal level and plaintext factor
 
 **Status:** Local native Debug and planner tests passed; hosted pending. Source: Intel SDK pinned 717e845d4b910f9feea94c37f1a19069228ecb67, `p-isa_tools/kerngen/pisa_generators/mod.py::Mod.to_pisa` and `basic.py::split_last_rns_polys`, native qLast correction. Derive c'=(c+t*delta)/q with canonical delta=-c/t mod q; factor f'=f/q mod t. For two components and fixed ternary secret, bound ceil((B+t*(q-1)*(1+N))/q); require centered Q' and no bound reset. Choose qualified terminal 3->2 drop under added-instruction/output-byte limits, or keep three. Native 140 PISA/drop; dense output bytes reduce one third. Standalone native Mod generator API tested because Mapper CSV `mod` is not registered. Four native trials on fresh and oracle-relinearized inputs (262144 coeff / 65536 slots), four planner tests PASS locally. No general level scheduling, security estimator, or lower-level key switch. See docs/level-modulus.md.
+
+
+**Integration follow-up (2026-12-03):** Original PR #34 head `a89358c643f43877d7847c4e01d74680e4f43074` passed all five hosted workflows, including [BGV terminal modulus](https://github.com/ydicsey/spdz-fhe-bridge/actions/runs/46912714926). Retain standalone two-component test-context scope. Disable persisted checkout credentials to match repository CI policy. Fresh checks required on the updated integration head.

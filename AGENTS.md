@@ -2,7 +2,21 @@
 
 ## Mission
 
-Build a correctness-first, research-grade compiler bridge reusing MP-SPDZ and Intel SDK optimizations. Target ≥100× measured runtime versus the first scalar-immediate P0 prototype on matched workloads; keep packed and BSGS controls. Do not manufacture results or multiply speedups from different workloads. Prioritize correct transformations, reproducible evidence, minimal upstream patches, then performance.
+Build a high-level, correctness-first FHE optimizing compiler by adapting MP-SPDZ compilation infrastructure to the Intel Fully Homomorphic Encryption Software Model.
+
+The primary goal is to reduce FHE application development complexity: developers should express secure computations using MP-SPDZ's high-level programming model without needing extensive knowledge of ciphertext representation, packing, rotation, key switching, relinearization, modulus management or low-level P-ISA programming.
+
+Systematically investigate the pinned MP-SPDZ compilation flow, VM instruction set, intermediate representations, type system and optimization passes against the pinned Intel SDK source. Reuse or adapt existing infrastructure wherever semantically appropriate; do not assume MPC instructions or protocols have direct FHE equivalents. Preserve declared source semantics, ownership and execution boundaries; reject unsupported or unqualified programs.
+
+Automatically legalize, optimize, verify and lower supported applications through the native Intel backend. Progressively expand frontend coverage and automate FHE-specific decisions. Target ≥100× measured runtime versus the first scalar-immediate P0 prototype on matched workloads; keep packed and BSGS controls. Evaluate programmability, correctness, performance, frontend coverage and reproducibility. Do not manufacture results or multiply speedups from different workloads. Correctness is a hard gate; preserve minimal upstream patches and reproducible evidence.
+
+## Programmability priorities
+
+- Make the ordinary application source independent of packing, layout, rotation, RELIN and kernel-selection strategy wherever possible. Keep expert controls for reproducible research, not mandatory application knowledge.
+- Maintain the [frontend coverage map](docs/frontend-coverage.md) from actual pinned source, including VM/instruction-set adaptation alternatives and negative cases.
+- Prioritize a unified compiler driver, general supported arithmetic/arrays/static loops, explicit numeric and I/O contracts, and actionable diagnostics; then progressively qualify fixed-point, level/noise/security planning and runtime integration.
+- Measure [developer experience](docs/benchmarking.md#programmability-acceptance-proposed) alongside execution performance. Do not claim usability improvement from instruction counts alone.
+- Preserve all existing correctness and merge gates. See [architecture](docs/architecture.md) and [programmability decision](docs/decisions.md#adr-programmability).
 
 ## Ownership / source boundaries
 
@@ -79,6 +93,10 @@ CI success is necessary, not sufficient for merging. Owner requested repair befo
 ## P6 bounded global layout search (ADR-011)
 
 `layout_search.py` / `compile_layout_search.py` / `verify_layout_search.py` use the verified quadratic graph and shared periodic orbit P/F families (period n*batch <=128, 8 source SSA values, 13 full joint layout/placement bits). F anchor-separated layout is not the natural-slot ABI. Every cross-family conversion must lower to ciphertext operations; require 2-component conversions, exact endpoint/sink and phase/resource gates. Preserve original graph, complete degree-two witness checks across all independent sample variables; at period >32 prove each periodic mask repeats by feature width before using block-translation representatives. Cost-order pruning skips only strictly larger emitted model cost after a qualified incumbent; evaluate ties and label skipped feasibility unknown; retain exhaustive comparison. Never present HE live-component proxy as actual hardware memory. Run `python scripts/run_layout_search.py --suite hybrid-small --out results/p6-small-NEW`, `hybrid-large` and `core` separately, with fresh artifact directories. Do not reuse interrupted mapper caches. Natural-slot ABI conversion, larger general graph/tiling search, security/level qualification remain open. Update architecture and ADR-011 with actual evidence.
+
+## Natural-slot / shared-orbit ABI conversion (ADR-014)
+
+`abi_conversion.py` uses full odd Galois elements and full-slot destination masks, not periodic-only rotation indices. Natural layout prefix may span both orbits. The anchor layout repeats each sample at its own residue in <5>; replicate by disjoint doubling. Prove all sample basis vectors/all slots, propagate actual input phase bounds and verify native counts/coefficients/slots. `python tools/abi_native.py build/release/bin .deps/intel_sdk/p-isa_tools results/abi-NEW` uses fresh synthetic input CTs. Do not insert this converter into a nonlinear graph until composition is independently certified and phase-qualified. No free host repacking, no reset of incoming phase bounds. Keep GPL source independent and upstream terms intact.
 
 ## BGV terminal level planning (ADR-018)
 

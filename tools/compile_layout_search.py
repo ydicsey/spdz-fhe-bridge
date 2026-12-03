@@ -12,7 +12,7 @@ def main():
     a=argparse.ArgumentParser(description=__doc__);a.add_argument('app',type=Path)
     for name in ('mp-root','sdk','mapper','out'):a.add_argument('--'+name,type=Path,required=True)
     a.add_argument('--batch',type=int,default=1);a.add_argument('--input-family',choices=('auto','P','F'),default='auto');a.add_argument('--output-family',choices=('auto','P','F'),default='auto')
-    a.add_argument('--max-inputs',type=int,default=16);a.add_argument('--max-outputs',type=int,default=16);a.add_argument('--max-keys',type=int,default=64);a.add_argument('--max-live-components',type=int,default=256);a.add_argument('--uniform',action='store_true');a.add_argument('--placement',choices=('full','policies'),default='full');a.add_argument('--search-order',choices=('cost','exhaustive'),default='cost');o=a.parse_args()
+    a.add_argument('--max-inputs',type=int,default=16);a.add_argument('--max-outputs',type=int,default=16);a.add_argument('--max-keys',type=int,default=64);a.add_argument('--max-live-components',type=int,default=256);a.add_argument('--uniform',action='store_true');a.add_argument('--placement',choices=('full','policies'),default='full');a.add_argument('--search-order',choices=('cost','exhaustive','prefix'),default='cost');a.add_argument('--node-budget',type=int,default=10000);o=a.parse_args()
     app,mp,sdk,mapper,out=[x.resolve() for x in (o.app,o.mp_root,o.sdk,o.mapper,o.out)]
     out.mkdir(parents=True,exist_ok=True)
     if any(out.iterdir()):raise ValueError('output directory must be empty')
@@ -25,7 +25,7 @@ def main():
     command([sys.executable,Path(__file__).with_name('mp_probe.py').resolve(),out/'graph.json','-D','-a',out/'probe',tag],mp,out/'probe.log')
     if sha(bc)!=h:raise RuntimeError('native/probe bytecode mismatch')
     (out/'program.bc').write_bytes(bc.read_bytes());(out/'program.sch').write_bytes((mp/'Programs/Schedules'/f'{tag}.sch').read_bytes())
-    p,c,search=p6.select(q.source(out/'graph.json'),o.batch,input_family=o.input_family,output_family=o.output_family,max_inputs=o.max_inputs,max_outputs=o.max_outputs,max_keys=o.max_keys,max_live_components=o.max_live_components,uniform=o.uniform,placement=o.placement,search_order=o.search_order)
+    p,c,search=p6.select(q.source(out/'graph.json'),o.batch,input_family=o.input_family,output_family=o.output_family,max_inputs=o.max_inputs,max_outputs=o.max_outputs,max_keys=o.max_keys,max_live_components=o.max_live_components,uniform=o.uniform,placement=o.placement,search_order=o.search_order,node_budget=o.node_budget)
     (out/'plan.json').write_text(json.dumps(p,indent=2)+'\n');(out/'search.json').write_text(json.dumps(search,indent=2)+'\n')
     with (out/'trace.csv').open('w') as f:
         w=csv.writer(f,lineterminator='\n');w.writerow(['op','scheme','n','key_rns','output','input0','input1']);w.writerows(p['rows'])

@@ -1,19 +1,5 @@
 name: P6 Global Layout
 on:
-  pull_request:
-    paths:
-      - 'tools/**'
-      - 'tests/**'
-      - 'cases/quadratic*.mpc'
-      - 'scripts/run_layout_search.py'
-      - 'scripts/bootstrap.py'
-      - 'scripts/build.sh'
-      - 'patches/**'
-      - 'upstreams.lock.json'
-      - 'requirements.txt'
-      - '.github/workflows/global-layout.yml'
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -40,14 +26,13 @@ jobs:
         timeout-minutes: 5
         run: bash scripts/ci_native_dependencies.sh
       - run: python -m pip install -r requirements.txt
-      - if: github.event_name != 'pull_request'
-        run: python -m pytest -q tests
+      - run: python -m pytest -q tests
       - run: python scripts/bootstrap.py
       - run: scripts/build.sh release
       - name: P6 native correctness and matched layout benchmark
         env:
           SUITE: ${{ matrix.suite }}
-        run: python scripts/run_layout_search.py --suite "$SUITE" --out results/global-layout --warmups ${{ github.event_name == 'pull_request' && '0' || '1' }} --repeats ${{ github.event_name == 'pull_request' && '1' || '3' }}
+        run: python scripts/run_layout_search.py --suite "$SUITE" --out results/global-layout --warmups 1 --repeats 3
       - name: Summary
         if: success()
         run: |

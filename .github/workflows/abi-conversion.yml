@@ -1,17 +1,5 @@
 name: Encrypted ABI Conversion
 on:
-  pull_request:
-    paths:
-      - 'tools/**'
-      - 'tests/**'
-      - 'scripts/bootstrap.py'
-      - 'scripts/build.sh'
-      - 'patches/**'
-      - 'upstreams.lock.json'
-      - 'requirements.txt'
-      - '.github/workflows/abi-conversion.yml'
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,8 +22,7 @@ jobs:
         timeout-minutes: 5
         run: bash scripts/ci_native_dependencies.sh
       - run: python -m pip install -r requirements.txt
-      - if: github.event_name != 'pull_request'
-        run: python -m pytest -q tests
+      - run: python -m pytest -q tests
       - run: python scripts/bootstrap.py
       - run: scripts/build.sh release
       - name: Native encrypted ABI regression

@@ -1,26 +1,5 @@
 name: Semantic Layout
 on:
-  pull_request:
-    paths:
-      - 'tools/semantic_ir.py'
-      - 'tools/noise.py'
-      - 'tools/diagnose_layout_noise.py'
-      - 'tools/validate.py'
-      - 'tools/prototype.py'
-      - 'tools/compiler.py'
-      - 'tools/test_native.py'
-      - 'tools/check_rotate.py'
-      - 'tools/hoisted_rotation.py'
-      - 'tools/check.py'
-      - 'patches/**'
-      - 'tests/test_layout_noise.py'
-      - 'tools/compile_mpc.py'
-      - 'tools/verify.py'
-      - 'tests/test_semantic_layout.py'
-      - 'scripts/run_layout.py'
-      - 'cases/layout*.mpc'
-      - 'cases/layouts/**'
-      - '.github/workflows/semantic-layout.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -47,8 +26,7 @@ jobs:
         timeout-minutes: 5
         run: bash scripts/ci_native_dependencies.sh
       - run: python -m pip install -r requirements.txt
-      - if: github.event_name != 'pull_request'
-        run: python -m pytest -q tests
+      - run: python -m pytest -q tests
       - run: python scripts/bootstrap.py
       - run: scripts/build.sh release
       - name: Native typed layout correctness

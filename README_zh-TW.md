@@ -47,6 +47,9 @@ CI：PR 執行 planner 測試及 native smoke；main push 執行 full correctnes
 
 ```bash
 ./fhecc cases/chain8.mpc --contract bgv-test-65537-logical-v1 --out results/unified-NEW
+./fhecc cases/public_dot4.mpc --contract bgv-test-65537-public-dot-v1 --out results/dot-NEW
 ```
 
 數值契約明確限定為模 65537、party 0 單一輸入向量與最終 reveal，原生前端及 probe 使用相同 prime；不默默替換一般整數或 fixed-point 語意。Driver 在獨立原生驗證全部係數與 slots 通過後，才發布新輸出、manifest 與 certificate。原有研究 CLI 保留。詳見 [driver/ABI/限制](docs/unified-driver.md) 與 [整合證據](docs/integration-2026-12-03.md)。
+
+公開權重內積支援編譯時已知的權重向量和一個純量結果。Manifest 記錄純量的輸出 lane 與週期。

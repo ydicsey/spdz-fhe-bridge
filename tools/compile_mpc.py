@@ -1,10 +1,12 @@
 """Compile a supported .mpc application with the native tools and a verified FHE bridge.
 Usage: python compile_mpc.py app.mpc --mp-root ... --sdk ... --mapper ... --out ...
-Only the documented fixed-context, compile-time-public square matrix/vector chain is accepted.
+Compile a documented fixed-context square matrix/vector chain, quadratic
+graph or explicit-field public dot product.
 """
 import argparse,csv,hashlib,json,os,re,subprocess,sys
 from pathlib import Path
-from compiler import source,build,choices
+from compiler import PUBLIC_DOT_MODES, T, source, build, choices, periodic_matrix
+from noise import phase_bound
 from semantic_ir import lower as lower_layout
 import quadratic_ir as quadratic
 
@@ -19,7 +21,26 @@ def command(args,cwd,log):
     with log.open('w') as f: subprocess.run(list(map(str,args)),cwd=cwd,stdout=f,stderr=subprocess.STDOUT,check=True,env={**os.environ,'PYTHONHASHSEED':'0'},timeout=180)
 
 def main():
-    a=argparse.ArgumentParser(description=__doc__);a.add_argument('app',type=Path);a.add_argument('--mp-root',type=Path,required=True);a.add_argument('--sdk',type=Path,required=True,help='patched p-isa_tools root');a.add_argument('--mapper',type=Path,required=True);a.add_argument('--out',type=Path,required=True);a.add_argument('--mode',choices=['joint','bsgs','naive','global','quadratic-immediate','quadratic-lazy'],default='joint');a.add_argument('--cap',type=int,choices=range(1,9),default=8);a.add_argument('--layout-profile',type=Path,help='explicit periodic layouts for typed IR; joint mode only');a.add_argument('--allow-absorb-conversions',action='store_true',help='allow internal layout materialization to be eliminated if the explicit plan exceeds the test phase bound');a.add_argument('--frontend-prime',type=int,choices=[65537],help='explicit test-field frontend; legacy default unchanged');o=a.parse_args();ff=frontend_options(o.frontend_prime)
+    a=argparse.ArgumentParser(description=__doc__)
+    a.add_argument('app',type=Path)
+    a.add_argument('--mp-root',type=Path,required=True)
+    a.add_argument('--sdk',type=Path,required=True,help='patched p-isa_tools root')
+    a.add_argument('--mapper',type=Path,required=True)
+    a.add_argument('--out',type=Path,required=True)
+    a.add_argument('--mode',choices=(*PUBLIC_DOT_MODES,'global','quadratic-immediate','quadratic-lazy'),default='joint')
+    a.add_argument('--cap',type=int,choices=range(1,9),default=8)
+    a.add_argument('--layout-profile',type=Path,help='explicit periodic layouts for typed IR; joint mode only')
+    a.add_argument('--allow-absorb-conversions',action='store_true',
+                   help='eliminate internal layout materialization if the explicit plan exceeds the test phase bound')
+    a.add_argument('--frontend-prime',type=int,choices=[65537],help='explicit test-field frontend; legacy default unchanged')
+    a.add_argument('--public-dot',action='store_true',help='use the explicit-field public dot scalar ABI')
+    o=a.parse_args()
+    ff=frontend_options(o.frontend_prime)
+    if o.public_dot:
+        if o.frontend_prime != T or o.mode not in PUBLIC_DOT_MODES or o.layout_profile:
+            a.error('--public-dot requires --frontend-prime 65537, a linear mode and no layout profile')
+        if not __debug__ or os.environ.get('PYTHONOPTIMIZE'):
+            a.error('assertions must remain enabled')
     if o.layout_profile and o.mode!='joint':raise ValueError('layout profile requires joint mode')
     if o.allow_absorb_conversions and not o.layout_profile:raise ValueError('conversion absorption requires layout profile')
     app,m,s,mapper,out=[x.resolve() for x in (o.app,o.mp_root,o.sdk,o.mapper,o.out)];out.mkdir(parents=True,exist_ok=True)
@@ -35,12 +56,21 @@ def main():
     if sha(bc)!=h:raise RuntimeError('native/probe bytecode mismatch')
     (out/'program.bc').write_bytes(bc.read_bytes());(out/'program.sch').write_bytes((m/'Programs/Schedules'/f'{tag}.sch').read_bytes())
     is_quadratic=o.mode.startswith('quadratic-')
-    src=quadratic.source(out/'graph.json') if is_quadratic else source(out/'graph.json')
+    src=quadratic.source(out/'graph.json') if is_quadratic else source(out/'graph.json',public_dot=o.public_dot)
     p=quadratic.lower(src,o.mode,o.cap) if is_quadratic else lower_layout(src,json.loads(o.layout_profile.read_text()),o.cap,allow_absorb=o.allow_absorb_conversions) if o.layout_profile else build(src,o.mode,o.cap)
+    if o.public_dot:
+        if 'p:65537' not in (out/'program.sch').read_text().splitlines():
+            raise ValueError('public dot schedule field mismatch')
+        dot_phase = phase_bound(p)
+        if not dot_phase['qualified']:
+            raise ValueError('public dot phase bound exceeds centered modulus')
     if o.layout_profile:(out/'semantic_ir.json').write_text(json.dumps(p['semantic_ir'],indent=2)+'\n')
     (out/'plan.json').write_text(json.dumps(p,indent=2)+'\n')
     if is_quadratic:(out/'quadratic_ir.json').write_text(json.dumps(p['typed_nodes'],indent=2)+'\n')
-    else:(out/'candidates.json').write_text(json.dumps([choices(x['matrix'],o.cap) for x in src['stages']],indent=2)+'\n')
+    else:
+        candidates = [choices(periodic_matrix(stage['matrix'], src['input']['n']), o.cap)
+                      for stage in src['stages']]
+        (out/'candidates.json').write_text(json.dumps(candidates,indent=2)+'\n')
     with (out/'trace.csv').open('w') as f:
         w=csv.writer(f,lineterminator='\n');w.writerow(['op','scheme','n','key_rns','output','input0','input1']);w.writerows(p['rows'])
     command([mapper,'--kernlib','CSV','trace.csv',kg],out,out/'mapper.log')
@@ -57,6 +87,9 @@ def main():
     if 'fusion' in p:
         manifest['fusion']={k:v for k,v in p['fusion'].items() if k not in ('blocks','candidates')}
         manifest['fusion']['intervals']=[[b['start'],b['stop']] for b in p['fusion']['blocks']]
+    if o.public_dot:
+        manifest.update(version='v4-public-dot-experimental', logical_output_width=1,
+                        output_period_lanes=[0], noise=dot_phase)
     if o.frontend_prime is not None:manifest['frontend_prime']=o.frontend_prime
     (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n');print(json.dumps(manifest,indent=2))
 if __name__=='__main__':main()

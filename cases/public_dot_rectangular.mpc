@@ -1,0 +1,5 @@
+from Compiler.types import sint
+
+x = sint.get_input_from(0, size=4)
+weights = sint([1, -2, 3, 4, 1, 1, 1, 1])
+print_ln('%s', sint.matrix_mul(weights, x, 4).reveal())

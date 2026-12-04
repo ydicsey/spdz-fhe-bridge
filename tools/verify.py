@@ -9,7 +9,7 @@ from hoisted_rotation import inverse_keys
 from check import run
 from compiler import D,ORBIT,T,certify,interpret,source
 from semantic_ir import certify_layout,endpoints
-from noise import encode_period
+from noise import encode_period, phase_bound
 import quadratic_ir as quadratic
 B=Path(sys.argv[1]); S=Path(sys.argv[2]); orbit=np.array([(pow(5,i,2*v.N)-1)//2 for i in range(ORBIT)])
 
@@ -25,6 +25,9 @@ def compile_native(path,disable=False):
 
 def trial(name,seed,cache_check=False):
     path=D/name; p=json.loads((path/'plan.json').read_text()); typed='semantic_ir' in p; nonlinear='typed_nodes' in p
+    public_dot = p['src'].get('output_width') == 1
+    if public_dot and (not __debug__ or os.environ.get('PYTHONOPTIMIZE')):
+        raise ValueError('public dot verification requires assertions')
     if typed:
         assert p['src']==source(path/'graph.json'), 'typed source graph mismatch'
         assert p['semantic_ir']==json.loads((path/'semantic_ir.json').read_text()), 'typed IR artifact mismatch'
@@ -32,7 +35,13 @@ def trial(name,seed,cache_check=False):
     elif nonlinear:
         assert p['src']==quadratic.source(path/'graph.json') and p['typed_nodes']==json.loads((path/'quadratic_ir.json').read_text())
         certificate=quadratic.certify(p);basis_count=0
-    else:basis_count=certify(p)
+    else:
+        if public_dot:
+            assert p['src'] == source(path/'graph.json', public_dot=True), 'public dot source graph mismatch'
+            assert 'p:65537' in (path/'program.sch').read_text().splitlines(), 'public dot schedule field mismatch'
+        basis_count=certify(p)
+        if public_dot:
+            assert phase_bound(p)['qualified'], 'public dot phase bound exceeds centered modulus'
     # Check that the artifact is exactly the trace independently interpreted by certificate.
     with (path/'trace.csv').open() as f: assert list(csv.reader(f))[1:]==p['rows']
     t=compile_native(path); pisa=path/'trace_pisa.csv'; memfile=path/'trace_pisa.tw.mem'
@@ -70,11 +79,18 @@ def trial(name,seed,cache_check=False):
     else:
         for stage in p['src']['stages']:want=(np.asarray(stage['matrix'])@want)%T
     physical_output=out_layout.embed(want) if typed else want
+    if public_dot:
+        assert want.shape == (1,), 'public dot must have exactly one logical output'
+        physical_output = np.zeros(p['n'], dtype=np.int64)
+        physical_output[0] = want[0]
     if not nonlinear:np.testing.assert_array_equal(interpret(p,physical_input),physical_output)
     got,stats=run(path,m,tw,itw,ref,f'modeler-seed{seed}');np.testing.assert_array_equal(v.decrypt(got,p['output'],secret),pack(physical_output))
     if typed or nonlinear:stats['noise']=p['noise']
     if nonlinear:stats['quadratic_certificate']=certificate
     stats.update(case=name,seed=seed,mapper_seconds=t,slots_checked=v.N,logical_basis_coefficients=basis_count,opcodes=dict(count),output=want.tolist(),selected=p.get('selected',[]),standard_ge=sorted(standard),hoist_ge=sorted(hoisted),hashes=hashes,cache_on_off_identical=cache_check,validation='PASS')
+    if public_dot:
+        stats.update(logical_outputs_checked=1, logical_basis_coefficients=p['n'],
+                     padding_basis_coefficients=basis_count-p['n'])
     out=path/f'verified-seed{seed}.json';out.write_text(json.dumps(stats,indent=2)+'\n'); print(name,seed,'PASS',stats['pisa'],stats['execution_ms'],flush=True)
     return stats
 

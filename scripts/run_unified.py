@@ -9,17 +9,36 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
-from unified_driver import CONTRACT
+from unified_driver import CONTRACT, PUBLIC_DOT_CONTRACT
 from compile_mpc import sha
 
 CASES = [
-    ('matvec8', 1, 'linear-global', 2414),
-    ('chain8', 1, 'linear-global', 2414),
-    ('quadratic4', 1, 'quadratic-lazy', 1962),
-    ('quadratic4', 2, 'p6-prefix', 2630),
-    ('quadratic4_unqualified', 128, 'feature-global', 2912),
-    ('quadratic4_branches', 64, 'feature-global', 4136),
+    ('matvec8', 1, 'linear-global', 2414, CONTRACT),
+    ('chain8', 1, 'linear-global', 2414, CONTRACT),
+    ('quadratic4', 1, 'quadratic-lazy', 1962, CONTRACT),
+    ('quadratic4', 2, 'p6-prefix', 2630, CONTRACT),
+    ('quadratic4_unqualified', 128, 'feature-global', 2912, CONTRACT),
+    ('quadratic4_branches', 64, 'feature-global', 4136, CONTRACT),
+    ('public_dot4', 1, 'public-dot-joint', 1324, PUBLIC_DOT_CONTRACT),
+    ('public_dot8_sparse', 1, 'public-dot-joint', 1228, PUBLIC_DOT_CONTRACT),
 ]
+
+
+def reject_source(out, label, name, contract, *, batch=1, reason=None):
+    target = out / ('rejected-' + label)
+    before = set(out.glob('.fhecc-*'))
+    result = subprocess.run([sys.executable, str(ROOT / 'fhecc'),
+                             str(ROOT / 'cases' / (name + '.mpc')), '--out', str(target),
+                             '--contract', contract, '--batch', str(batch)], cwd=ROOT,
+                            capture_output=True, text=True, timeout=180)
+    (out / (label + '.log')).write_text(result.stdout + result.stderr)
+    assert result.returncode != 0 and not target.exists()
+    if reason:
+        assert reason in result.stderr, result.stderr
+    for diagnostic in set(out.glob('.fhecc-*')) - before:
+        assert not list(diagnostic.rglob('trace.csv'))
+        assert not list(diagnostic.rglob('correctness_certificate.json'))
+    return label
 
 
 def main():
@@ -31,12 +50,12 @@ def main():
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     samples = []
-    for name, batch, path, count in CASES:
+    for name, batch, path, count, contract in CASES:
         hashes = []
         for seed in (3101, 3102):
             target = out / (name + '-' + str(batch) + '-' + str(seed))
             command = [sys.executable, ROOT / 'fhecc', ROOT / 'cases' / (name + '.mpc'),
-                       '--out', target, '--contract', CONTRACT, '--batch', str(batch),
+                       '--out', target, '--contract', contract, '--batch', str(batch),
                        '--seed', str(seed)]
             with (out / (target.name + '.log')).open('w') as log:
                 subprocess.run(list(map(str, command)), cwd=ROOT, stdout=log,
@@ -46,29 +65,40 @@ def main():
             assert manifest['status'] == cert['status'] == 'PASS'
             assert manifest['selected_path'] == path and manifest['pisa'] == count
             assert manifest['abi']['frontend_options'] == ['-P', '65537', '-F', '15']
+            assert manifest['abi']['contract'] == contract
             assert manifest['abi']['batch'] == batch
             assert manifest['certificate_sha256'] == sha(target / 'correctness_certificate.json')
             assert all(sha(target / f) == h for f, h in cert['files'].items())
-            assert cert['logical_outputs_checked'] == batch * manifest['abi']['width']
+            width = manifest['abi']['width']
+            output_width = 1 if contract == PUBLIC_DOT_CONTRACT else width
+            assert manifest['abi']['output_width'] == output_width
+            assert cert['logical_outputs_checked'] == batch * output_width
+            if contract == PUBLIC_DOT_CONTRACT:
+                abi = manifest['abi']['physical']
+                assert abi['period'] == width and abi['output_period_lanes'] == [0]
+                assert abi['input_ciphertexts'] == abi['output_ciphertexts'] == 1
+                verified = json.loads((target / ('verified-seed' + str(seed) + '.json')).read_text())
+                assert len(verified['output']) == verified['logical_outputs_checked'] == 1
+                assert 0 <= verified['output'][0] < 65537
+                assert verified['logical_basis_coefficients'] == width
+                assert verified['padding_basis_coefficients'] == width * (width - 1)
+                assert cert['coefficients_checked'] == 98304 and cert['slots_checked'] == 16384
             hashes.append(manifest['source_sha256'])
             samples.append(dict(case=name, batch=batch, seed=seed, path=path, pisa=count,
+                                contract=contract, logical_outputs_checked=cert['logical_outputs_checked'],
                                 coefficients_checked=cert['coefficients_checked'],
                                 slots_checked=cert['slots_checked']))
         assert len(set(hashes)) == 1
     negatives = []
     for name in ('unified_cubic', 'unified_owner1', 'unified_fixedpoint', 'unified_multiple_inputs'):
-        target = out / ('rejected-' + name)
-        before = set(out.glob('.fhecc-*'))
-        result = subprocess.run([sys.executable, str(ROOT / 'fhecc'),
-                                 str(ROOT / 'cases' / (name + '.mpc')), '--out', str(target),
-                                 '--contract', CONTRACT], cwd=ROOT, capture_output=True,
-                                text=True, timeout=180)
-        (out / (name + '.log')).write_text(result.stdout + result.stderr)
-        assert result.returncode != 0 and not target.exists()
-        for diagnostic in set(out.glob('.fhecc-*')) - before:
-            assert not list(diagnostic.rglob('trace.csv'))
-            assert not list(diagnostic.rglob('correctness_certificate.json'))
-        negatives.append(name)
+        negatives.append(reject_source(out, name, name, CONTRACT))
+    for name, reason in (('public_dot_secret_weights', 'not proven public constants'),
+                         ('public_dot_rectangular', 'one 1-by-n public row')):
+        negatives.append(reject_source(out, name, name, PUBLIC_DOT_CONTRACT, reason=reason))
+    negatives.append(reject_source(out, 'public-dot-batch2', 'public_dot4', PUBLIC_DOT_CONTRACT,
+                                   batch=2, reason='public dot requires batch=1'))
+    negatives.append(reject_source(out, 'public-dot-vector-contract', 'public_dot4', CONTRACT,
+                                   reason='square public matrix times vector only'))
     for label, extra in (('implicit-domain', []), ('assertions-disabled', ['-O'])):
         target = out / label
         command = [sys.executable, *extra, str(ROOT / 'fhecc'),

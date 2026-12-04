@@ -12,6 +12,7 @@ import os
 D=Path(os.environ.get('FHE_RESULTS_DIR', Path(__file__).resolve().parents[1]/'results')).resolve()
 N,T,ORBIT=16384,65537,8192
 PREFIX=['BGV','16384','4']
+PUBLIC_DOT_MODES = ('joint', 'bsgs', 'naive')
 
 def require(ok, msg):
     if not ok: raise ValueError(msg)
@@ -21,7 +22,7 @@ def reg(r):
     require(m is not None,'register syntax')
     p,b,w=m.groups(); return [p+str(int(b)+i) for i in range(int(w or 1))]
 
-def source(path):
+def source(path, *, public_dot=False):
     events=json.loads(Path(path).read_text()); graphs=[e for e in events if e['event']=='graph']
     require(len(graphs)==1,'only one basic block supported')
     graph=graphs[0]; ds=[e for e in events if e['event']=='dce' and e['id']==graph['id']]
@@ -33,6 +34,8 @@ def source(path):
         k=x['class']; a=x['asm']; defs=x['defs']; uses=x['uses']; ident=x['node']
         require(not ended,'instruction after output')
         if k=='ldsi':
+            if public_dot:
+                require(not stages, 'public weights must be defined before the dot product')
             m=re.fullmatch(r'ldsi (s\d+), (-?\d+)',a)
             require(m and defs==[m[1]] and not uses and m[1] not in cst,'invalid public constant')
             cst[m[1]]=int(m[2])%T; defnodes[m[1]]=ident
@@ -41,26 +44,59 @@ def source(path):
             require(m and inp is None and defs==[m[2]] and not uses,'only one secret vector input')
             n=int(m[1]); require(n==len(reg(m[2])) and n>=2 and n<=64 and ORBIT%n==0,'unsupported orbit layout')
             inp=dict(reg=m[2],n=n,party=int(m[3]));secret[m[2]]=ident
+            if public_dot:
+                require(inp['party']==0, 'public dot requires an input owned by party 0')
         elif k=='matmuls':
             a=a.split(', ')
             require(len(a)==7 and a[0]=='matmuls 6' and a[1:4]==defs+uses and len(defs)==1 and len(uses)==2,'MATMULS syntax')
-            m,kdim,ncol=map(int,a[4:]); require(inp is not None and m==kdim==inp['n'] and ncol==1,'square public matrix times vector only')
+            m,kdim,ncol=map(int,a[4:])
+            if public_dot:
+                require(inp is not None and not stages and (m,kdim,ncol)==(1,inp['n'],1),
+                        'public dot requires one 1-by-n public row times the original input')
+            else:
+                require(inp is not None and m==kdim==inp['n'] and ncol==1,
+                        'square public matrix times vector only')
             expected=inp['reg'] if not stages else stages[-1]['out']
             require(uses[1]==expected and expected in secret and (secret[expected],ident) in edge,'nonlinear or disconnected graph')
-            ars=reg(uses[0]); require(len(ars)==m*m and all(r in cst and (defnodes[r],ident) in edge for r in ars),'matrix not proven public constants')
+            ars=reg(uses[0]); require(len(ars)==m*kdim and all(r in cst and (defnodes[r],ident) in edge for r in ars),'matrix not proven public constants')
             require(len(reg(defs[0]))==m and defs[0] not in secret,'shape or SSA violation')
-            stages.append(dict(matrix=np.array([cst[r] for r in ars],dtype=np.int64).reshape(m,m).tolist(),src=expected,out=defs[0],node=ident)); secret[defs[0]]=ident
-        elif k=='vasm_open':
+            if public_dot:
+                input_lanes = set(reg(expected))
+                require(not input_lanes.intersection(cst) and re.fullmatch(r's\d+', defs[0])
+                        and defs[0] not in input_lanes and defs[0] not in cst,
+                        'public dot requires distinct weights, input lanes and scalar result')
+            stages.append(dict(matrix=np.array([cst[r] for r in ars],dtype=np.int64).reshape(m,kdim).tolist(),src=expected,out=defs[0],node=ident)); secret[defs[0]]=ident
+        elif k==('asm_open' if public_dot else 'vasm_open'):
             require(stages and opened is None and uses==[stages[-1]['out']] and len(defs)==1 and (secret[uses[0]],ident) in edge,'only final reveal allowed')
-            require(len(reg(defs[0]))==inp['n'] and a==f"vasm_open {inp['n']}, 3, True, {defs[0]}, {uses[0]}",'unsupported reveal')
+            if public_dot:
+                require(re.fullmatch(r'c\d+', defs[0]) and a==f'asm_open 3, True, {defs[0]}, {uses[0]}',
+                        'public dot requires a checked scalar reveal')
+            else:
+                require(len(reg(defs[0]))==inp['n'] and a==f"vasm_open {inp['n']}, 3, True, {defs[0]}, {uses[0]}",'unsupported reveal')
             opened=defs[0]; opnode=ident
-        elif k=='vprint_reg_plain':
+        elif k==('print_reg_plain' if public_dot else 'vprint_reg_plain'):
             require(opened and not printed and uses==[opened] and not defs and (opnode,ident) in edge,'print contract'); printed=True; prnode=ident
+            if public_dot:
+                require(a==f'print_reg_plain {opened}', 'public dot requires printing the revealed scalar')
         elif k=='print_char':
             require(printed and a=='print_char 10' and not defs and not uses and (prnode,ident) in edge,'newline contract'); ended=True
         else: raise ValueError('unsupported opcode: '+str(k))
     require(inp and stages and ended,'incomplete graph')
-    return dict(input=inp,stages=stages,nodes_before=len(graph['nodes']),nodes_after=len(nodes),removed=d['removed'])
+    src = dict(input=inp,stages=stages,nodes_before=len(graph['nodes']),nodes_after=len(nodes),removed=d['removed'])
+    if public_dot:
+        src['output_width'] = 1
+    return src
+
+
+def periodic_matrix(matrix, width):
+    """Embed a public row in lane zero of the existing square periodic layout."""
+    a = np.asarray(matrix)
+    if a.shape == (width, width):
+        return a
+    require(a.shape == (1, width), 'linear matrix must be square or one public row')
+    padded = np.zeros((width, width), dtype=a.dtype)
+    padded[0] = a[0]
+    return padded
 
 def diagonals(A):
     n=len(A); A=np.asarray(A,dtype=np.int64)%T
@@ -130,6 +166,9 @@ def fusion_partition(src, cap=8):
 
 def build(src,mode,cap=8):
     require(1<=cap<=8,'batch capacity')
+    if src.get('output_width') == 1:
+        require(mode in PUBLIC_DOT_MODES and len(src['stages']) == 1,
+                'public dot requires a single row and a supported linear mode')
     n=src['input']['n']; rows=[]; pts={}; shapes={'ctin':2}; counter=0; cur='ctin'; selected=[]; cnt=Counter()
     def fresh(parts):
         nonlocal counter
@@ -152,7 +191,7 @@ def build(src,mode,cap=8):
     fusion=fusion_partition(src,cap) if mode=='global' else None
     stages=fusion['blocks'] if fusion else src['stages']
     for stage in stages:
-        A=np.array(stage['matrix']);diags=diagonals(A);s=select(A,'joint' if fusion else mode,cap);selected.append(s);b=s['b'];babies={0:cur};offset=0
+        A=periodic_matrix(stage['matrix'],n);diags=diagonals(A);s=select(A,'joint' if fusion else mode,cap);selected.append(s);b=s['b'];babies={0:cur};offset=0
         for batch in s['batches']:
             shifts=s['baby'][offset:offset+batch];offset+=batch
             outs=[emit('rotate',cur,shift=shifts[0])] if batch==1 else hoist(cur,shifts)
@@ -196,7 +235,11 @@ def certify(p):
     # Every implemented map is linear in the single encrypted input; complete basis check.
     n=p['n'];eye=np.eye(n,dtype=np.int64);want=eye
     for s in p['src']['stages']:want=(want@np.asarray(s['matrix']).T)%T
-    require(np.array_equal(interpret(p,eye),want),'symbolic linear-map mismatch')
+    width = p['src'].get('output_width', n)
+    require(want.shape == (n, width), 'logical linear-map output width mismatch')
+    got = interpret(p, eye)
+    require(got.shape == (n, n) and np.array_equal(got[:, :width], want)
+            and not np.any(got[:, width:]), 'symbolic linear-map mismatch or nonzero padding')
     return n*n
 
 if __name__=='__main__':

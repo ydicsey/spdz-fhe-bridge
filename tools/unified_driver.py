@@ -1,6 +1,6 @@
 """Bounded automatic driver over existing independently verified compiler paths.
 
-Only the explicit synthetic BGV field/logical-vector contract is qualified.
+Only the explicit synthetic BGV field and documented I/O contracts qualify.
 Application source is trusted Python executed by the native MP-SPDZ compiler.
 """
 import argparse
@@ -28,6 +28,8 @@ from noise import phase_bound
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / 'tools'
 CONTRACT = 'bgv-test-65537-logical-v1'
+PUBLIC_DOT_CONTRACT = 'bgv-test-65537-public-dot-v1'
+CONTRACTS = (CONTRACT, PUBLIC_DOT_CONTRACT)
 PREFIX_BUDGET = 4096
 RESOURCE_LIMITS = dict(input_ciphertexts=16, output_ciphertexts=16,
                        evaluation_keys=64, peak_live_components=256)
@@ -78,9 +80,13 @@ def capture(app, mp, out):
 
 def physical_abi(kind, plan, proof):
     if kind in ('linear', 'quadratic'):
-        return dict(encoding='periodic-pow5-orbit', period=plan['n'],
-                    input_ciphertexts=1, output_ciphertexts=1,
-                    unused_slots='other orbit zero')
+        abi = dict(encoding='periodic-pow5-orbit', period=plan['n'],
+                   input_ciphertexts=1, output_ciphertexts=1,
+                   unused_slots='other orbit zero')
+        if plan['src'].get('output_width') == 1:
+            abi.update(output_encoding='periodic-pow5-scalar', output_period_lanes=[0],
+                       unused_slots='other input orbit and all unassigned output slots zero')
+        return abi
     if kind == 'feature':
         return dict(encoding='feature-major-natural-slots', tile=plan['tile'],
                     input_ciphertexts=plan['input_ciphertexts'],
@@ -117,20 +123,27 @@ def resources(kind, plan):
     return result
 
 
-def select_path(graph, batch=1):
+def select_path(graph, batch=1, *, contract=CONTRACT):
     require(type(batch) is int and 1 <= batch <= feature.N, 'batch must be 1..16384')
+    require(contract in CONTRACTS, 'explicit qualified numeric/ABI contract required')
+    public_dot = contract == PUBLIC_DOT_CONTRACT
     rejected = []
-    try:
-        src = linear.source(graph)
+    if public_dot:
+        require(batch == 1, 'public dot requires batch=1')
+        src = linear.source(graph, public_dot=True)
         kind = 'linear'
-    except ValueError as exc:
-        rejected.append(dict(path='linear-import', reason=str(exc)))
+    else:
         try:
-            src = quadratic.source(graph)
-            kind = 'quadratic'
+            src = linear.source(graph)
+            kind = 'linear'
         except ValueError as exc:
-            raise ValueError('unsupported source graph: ' + rejected[0]['reason']
-                             + '; quadratic import: ' + str(exc)) from exc
+            rejected.append(dict(path='linear-import', reason=str(exc)))
+            try:
+                src = quadratic.source(graph)
+                kind = 'quadratic'
+            except ValueError as exc:
+                raise ValueError('unsupported source graph: ' + rejected[0]['reason']
+                                 + '; quadratic import: ' + str(exc)) from exc
     require(src['input']['party'] == 0, 'contract requires one input owned by party 0')
     if kind == 'linear':
         require(batch == 1, 'linear independent-example batching is not qualified')
@@ -153,13 +166,15 @@ def select_path(graph, batch=1):
                                physical_abi=physical_abi(family, plan, proof)))
 
     if kind == 'linear':
-        for mode in ('global', 'joint', 'bsgs', 'naive'):
+        modes = linear.PUBLIC_DOT_MODES if public_dot else ('global', *linear.PUBLIC_DOT_MODES)
+        prefix = 'public-dot-' if public_dot else 'linear-'
+        for mode in modes:
             def generate(mode=mode):
                 plan = linear.build(src, mode)
                 proof = phase_bound(plan)
                 require(proof['qualified'], 'linear phase bound exceeds centered modulus')
                 return plan, proof, None
-            consider('linear-' + mode, 'linear', mode, generate)
+            consider(prefix + mode, 'linear', mode, generate)
     else:
         if batch == 1:
             for mode in ('quadratic-lazy', 'quadratic-immediate'):
@@ -181,7 +196,9 @@ def select_path(graph, batch=1):
     # Physical I/O may differ because this ABI owns initial packing and decode.
     selected = min(enumerate(candidates), key=lambda x: (x[1]['estimated_pisa'], x[0]))[1]
     report = dict(policy='qualified-whole-program-pisa-v1',
-                  source_kind=kind, batch=batch, width=src['input']['n'],
+                  source_kind='public-dot' if public_dot else kind,
+                  batch=batch, width=src['input']['n'],
+                  output_width=src.get('output_width', src['input']['n']),
                   selected=selected['id'], rejected=rejected,
                   candidates=[{k: v for k, v in x.items() if k != 'plan'} for x in candidates],
                   optimality='minimum among generated qualified paths; not a global/runtime optimum')
@@ -250,6 +267,8 @@ def compile_selected(app, out, selected, binary, mp, sdk):
         args += ['--batch', plan['batch'], '--mode', selected['mode']]
     else:
         args += ['--mode', selected['mode']]
+        if plan['src'].get('output_width') == 1:
+            args += ['--public-dot']
     run(args, ROOT, out.parent / 'compile-selected.log')
 
 
@@ -260,8 +279,15 @@ def check_compiled(out, frozen, selected):
     require(sha(out / 'source.mpc') == sha(frozen) == manifest['source_sha256'], 'source identity mismatch')
     require(sha(out / 'program.bc') == manifest['bytecode_sha256'], 'bytecode identity mismatch')
     require('p:65537' in (out / 'program.sch').read_text().splitlines(), 'schedule field mismatch')
-    source = linear.source(out / 'graph.json') if selected['kind'] == 'linear' else quadratic.source(out / 'graph.json')
-    require(source == selected['plan']['src'], 'selected source graph mismatch')
+    plan = selected['plan']
+    public_dot = plan['src'].get('output_width') == 1
+    source = (linear.source(out / 'graph.json', public_dot=public_dot)
+              if selected['kind'] == 'linear' else quadratic.source(out / 'graph.json'))
+    require(source == plan['src'], 'selected source graph mismatch')
+    if public_dot:
+        require(manifest.get('logical_width') == plan['n'] and manifest.get('logical_output_width') == 1
+                and manifest.get('output_period_lanes') == [0] and manifest.get('noise') == selected['proof'],
+                'public dot scalar ABI or phase mismatch')
     require(json.loads((out / 'plan.json').read_text()) == selected['plan'],
             'selected path did not reproduce the qualified plan')
     require(manifest['pisa'] == selected['estimated_pisa'], 'native cost mismatch')
@@ -293,19 +319,23 @@ def verify_selected(out, selected, binary, sdk, seed):
             'independent native verification failed')
     require(stats['coefficients_checked'] == outputs * 2 * 3 * 16384
             and stats['slots_checked'] == outputs * 16384, 'incomplete native output coverage')
+    src = selected['plan']['src']
+    output_width = src.get('output_width', src['input']['n'])
     if selected['kind'] in ('linear', 'quadratic'):
         logical = np.asarray(stats['output'], dtype='<i8')
-        require(logical.size == selected['plan']['n'], 'logical output coverage')
+        require(logical.shape == (output_width,), 'logical output coverage')
+        if output_width == 1:
+            require(stats.get('logical_outputs_checked') == 1, 'public dot scalar output coverage')
         stats['logical_output_sha256'] = hashlib.sha256(logical.tobytes()).hexdigest()
     else:
-        require(stats['logical_outputs_checked'] == selected['plan']['batch'] * selected['plan']['src']['input']['n'],
+        require(stats['logical_outputs_checked'] == selected['plan']['batch'] * output_width,
                 'logical example coverage')
     return stats
 
 
 def compile_application(app, out, contract, batch=1, build='release', seed=3101):
     require(__debug__ and not os.environ.get('PYTHONOPTIMIZE'), 'assertions must remain enabled')
-    require(contract == CONTRACT, 'explicit qualified numeric/ABI contract required: ' + CONTRACT)
+    require(contract in CONTRACTS, 'explicit qualified numeric/ABI contract required: ' + ', '.join(CONTRACTS))
     require(type(batch) is int and 1 <= batch <= feature.N, 'batch must be 1..16384')
     require(type(seed) is int and 0 <= seed < 2**63, 'synthetic seed must be 0..2^63-1')
     app, out = Path(app).resolve(), Path(out).resolve()
@@ -323,7 +353,7 @@ def compile_application(app, out, contract, batch=1, build='release', seed=3101)
         binary = ROOT / 'build' / build / 'bin'
         front = stage / 'frontend'
         capture(frozen, mp, front)
-        selected, decision = select_path(front / 'graph.json', batch)
+        selected, decision = select_path(front / 'graph.json', batch, contract=contract)
         write_json(stage / 'decision.json', decision)
         program = stage / 'program'
         compile_selected(frozen, program, selected, binary, mp, sdk)
@@ -334,8 +364,9 @@ def compile_application(app, out, contract, batch=1, build='release', seed=3101)
         shutil.copytree(front, program / 'frontend')
         for name in ('decision.json', 'compile-selected.log', 'verify-selected.log'):
             shutil.copyfile(stage / name, program / name)
-        abi = dict(contract=CONTRACT, numeric_domain='Z/65537Z residues; no signed/fixed-point promise',
+        abi = dict(contract=contract, numeric_domain='Z/65537Z residues; no signed/fixed-point promise',
                    frontend_options=frontend_options(65537), batch=batch, width=decision['width'],
+                   output_width=decision['output_width'],
                    context=dict(scheme='BGV', N=16384, t=65537, active_rns=3, key_rns=4,
                                 moduli=bgv.QS, endpoint_components=2, plaintext_factor=1,
                                 roots=bgv.GS, montgomery_radix=bgv.R,
@@ -349,7 +380,7 @@ def compile_application(app, out, contract, batch=1, build='release', seed=3101)
                            phase=selected['proof'], seed=seed,
                            resources=selected['resources'],
                            coefficients_checked=stats['coefficients_checked'], slots_checked=stats['slots_checked'],
-                           logical_outputs_checked=batch * decision['width'],
+                           logical_outputs_checked=batch * decision['output_width'],
                            logical_output_sha256=stats['logical_output_sha256'],
                            files={f: sha(program / f) for f in ('source.mpc', 'program.bc', 'program.sch',
                                   'graph.json', 'plan.json', 'trace.csv', 'trace_pisa.csv',
@@ -384,7 +415,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('app', type=Path)
     parser.add_argument('--out', type=Path, required=True)
-    parser.add_argument('--contract', required=True, choices=[CONTRACT],
+    parser.add_argument('--contract', required=True, choices=CONTRACTS,
                         help='explicit modular numeric and logical I/O contract (test only)')
     parser.add_argument('--batch', type=int, default=1, help='independent logical examples')
     parser.add_argument('--build', choices=['release', 'debug'], default='release')

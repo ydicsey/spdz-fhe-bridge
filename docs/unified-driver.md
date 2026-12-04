@@ -8,6 +8,7 @@ the repository setup instructions, then run:
 ```bash
 ./fhecc cases/chain8.mpc --contract bgv-test-65537-logical-v1 --out results/unified-NEW
 ./fhecc cases/quadratic4_unqualified.mpc --contract bgv-test-65537-logical-v1 --batch 128 --out results/dense-NEW
+./fhecc cases/public_dot4.mpc --contract bgv-test-65537-public-dot-v1 --out results/dot-NEW
 ```
 
 `python fhecc ...` is equivalent. The native SDK/backend path is qualified on
@@ -16,9 +17,9 @@ Only trusted `.mpc` generators may be compiled: MP-SPDZ executes Python.
 
 ## Numeric and ownership contract
 
-`--contract` is mandatory. The sole initial contract means exact polynomial
-arithmetic in **Z/65537Z**, a single party-0 logical secret input vector, one
-synthetic test key, and the declared final reveal. It does not promise signed
+`--contract` is mandatory. Both contracts use exact polynomial arithmetic in
+**Z/65537Z**, a single party-0 logical secret input vector, one synthetic test
+key, and the declared final reveal. They do not promise signed
 integer, fixed-point, truncation, comparison or default MP-SPDZ field semantics.
 No implicit reinterpretation of an unspecified numeric domain is accepted.
 
@@ -51,6 +52,7 @@ There is no free host repacking between encrypted graph operations.
 | Family | Initial/final physical contract | Qualified domain |
 | --- | --- | --- |
 | Linear | Repeated vector in the pow(5,i) orbit, other orbit zero | Existing public square-matrix chain, widths dividing 8192 in 2..64; batch=1 |
+| Public dot | Same input packing, one scalar repeated at lane 0 in each output period, all other output slots zero | Single fixed-width public-row dot product and final scalar reveal, widths dividing 8192 in 2..64; batch=1 |
 | Quadratic canonical | Same canonical periodic vector | Existing degree-at-most-two DAG, widths dividing the orbit in 2..16; batch=1 |
 | Feature-major | One ciphertext per feature, independent examples in natural slots, zero padding | Existing qualified quadratic graph, batch 1..16384; bounded RELIN placement family |
 | P6 | Declared shared-orbit P/F endpoints and actual encrypted internal conversions | Existing width/period constraints (n*batch <=128), prefix budget 4096 and original phase/type/key gates |
@@ -59,6 +61,24 @@ P6's anchor-separated F encoding is not the natural-slot feature-major ABI.
 The driver chooses one complete path with one explicit initial/final packing;
 it does not compose standalone natural-slot conversion or terminal Mod into
 an arbitrary nonlinear DAG. Exact maps/bindings remain in `plan.json`.
+
+### Public dot product (v4.1)
+
+Use `bgv-test-65537-public-dot-v1` for a single `sint.dot_product(weights, x)`
+where `weights` is a compile-time constant `sint` vector and `x` is the single
+party-0 input vector. Reveal and print the resulting scalar. Pinned MP-SPDZ
+`Compiler/types.py::_secret.dot_product` emits `MATMULS` with dimensions
+`(1, n, 1)` for these vector operands. The importer checks one post-DCE
+block, the input and public constant dependencies, a fresh scalar register,
+and the dependent checked `asm_open` / `print_reg_plain` sink.
+
+The logical result is one residue `sum(weights[i] * x[i]) mod 65537`.
+`abi.width` and the physical period remain the input width `n`.
+`abi.output_width` is 1, with `output_period_lanes: [0]`. In the physical
+output, the scalar occupies indices `(5^j mod (2*N) - 1) / 2` for orbit
+positions `j` divisible by `n`. The rest of both output orbits are zero.
+This contract requires batch 1, public weights, and a direct reduction of the
+original input to one output. Use `bgv-test-65537-logical-v1` for vector paths.
 
 ## Automatic decisions and qualification
 
@@ -70,6 +90,14 @@ and bounded P6 prefix search. Record rejected candidates and their diagnostics.
 Choose minimum whole-program P-ISA among generated qualified candidates, with
 a deterministic tie order. This is not a runtime or unrestricted global optimum.
 P6 search completeness/optimality is reported exactly as by its existing solver.
+
+The scalar path keeps the original unpadded public row in the logical plan.
+For emission only, place it in the first row of a square matrix with other
+rows zero and compare joint BSGS/HOIST, BSGS and naive. The basis certificate
+evaluates the original row and checks every padding lane. Independent native
+verification reimports the scalar source, verifies every coefficient and
+decrypts all slots against the one logical value and its zero padding.
+The research compiler exposes this as `--public-dot --frontend-prime 65537`.
 
 Every candidate also checks 16 input ciphertexts, 16 output ciphertexts,
 64 evaluation keys and 256 peak live ciphertext components. The component
@@ -110,14 +138,19 @@ python -m pytest -q tests
 python scripts/run_unified.py --out results/unified-regression-NEW
 ```
 
-The native harness runs six source/batch combinations with two seeds each:
+The native harness runs eight source/batch variants with two seeds each:
 matvec8, fused chain8, canonical quadratic4, P6 quadratic4 batch2, dense128 and
-branches64. It checks actual paths, P-ISA, field schedule, bytecode identity,
+branches64, plus dense dot4 and sparse dot8 with modular boundary weights.
+It checks actual paths, P-ISA, field schedule, bytecode identity,
 artifact binding and independent coefficient/all-slot coverage. Negative cases
 include cubic degree, another owner, fixed point/multiple blocks, multiple inputs,
 missing contract and disabled assertions. Unit tests also reject all-unqualified
 plans, resource excess, bad batch, altered field/bytecode/plan/trace/hash coverage,
 existing output and failed independent verification before publication.
+The scalar cases check one logical output and every physical slot. Negative
+cases cover secret weights, a multi-row result, batch 2 and the vector
+contract. Unit tests corrupt an otherwise unused output lane and check that
+the basis certificate rejects it.
 Hosted status and exact SHAs are recorded in the PR checks; historical evidence
 is not treated as a new PASS. This extends the [coverage map](frontend-coverage.md),
 not general VM coverage or physical end-to-end acceptance.

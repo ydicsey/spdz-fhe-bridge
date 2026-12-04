@@ -1,0 +1,18 @@
+[
+  {
+    "event": "graph", "id": 1,
+    "nodes": [
+      {"node": 0, "class": "vinputmixed", "asm": "vinputmixed 4, 3, 0, s0(4), 0", "defs": ["s0(4)"], "uses": []},
+      {"node": 1, "class": "ldsi", "asm": "ldsi s4, 1", "defs": ["s4"], "uses": []},
+      {"node": 2, "class": "ldsi", "asm": "ldsi s5, -2", "defs": ["s5"], "uses": []},
+      {"node": 3, "class": "ldsi", "asm": "ldsi s6, 3", "defs": ["s6"], "uses": []},
+      {"node": 4, "class": "ldsi", "asm": "ldsi s7, 4", "defs": ["s7"], "uses": []},
+      {"node": 5, "class": "matmuls", "asm": "matmuls 6, s12, s4(4), s0(4), 1, 4, 1", "defs": ["s12"], "uses": ["s4(4)", "s0(4)"]},
+      {"node": 6, "class": "asm_open", "asm": "asm_open 3, True, c0, s12", "defs": ["c0"], "uses": ["s12"]},
+      {"node": 7, "class": "print_reg_plain", "asm": "print_reg_plain c0", "defs": [], "uses": ["c0"]},
+      {"node": 8, "class": "print_char", "asm": "print_char 10", "defs": [], "uses": []}
+    ]
+  },
+  {"event": "dce", "id": 1, "removed": [], "remaining": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+   "edges": [[0, 5], [1, 5], [2, 5], [3, 5], [4, 5], [5, 6], [6, 7], [7, 8]], "only_ldint": false}
+]

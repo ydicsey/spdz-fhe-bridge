@@ -1,0 +1,5 @@
+from Compiler.types import sint
+
+x = sint.get_input_from(0, size=8)
+weights = sint([32768, 0, 0, 0, -32768, 0, 17, 0])
+print_ln('%s', sint.dot_product(weights, x).reveal())

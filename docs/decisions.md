@@ -137,3 +137,19 @@ Try bounded seed policies (uniform or one switch immediately after input, immedi
 **Alternatives:** A silent default modular reinterpretation hides numeric changes. Rewriting all IR/lowerings at once risks existing correctness evidence. Requiring manual layout/RELIN modes defeats the application-facing goal. Keep existing paths and expert CLIs, add an optional explicit frontend prime without changing their defaults, and make qualification/selection automatic.
 
 **Consequences:** Compare whole-program P-ISA within generated qualified linear/fusion, canonical quadratic, feature-major and bounded P6 families. Record rejections and P6 completeness; never claim unrestricted/runtime optimality. Apply common input/output/key/HE-component proxy limits; retain source/native defaults and standalone HBM/Mod/ABI scopes. Reuse native Mapper/Kerngen and existing independent verifiers. Freeze source; bind actual plan/prime/bytecode/cost/artifacts/environment; publish only after all-coefficient/all-slot/sink verification. Failure retains diagnostics, not a success output. First version repeats capture through the selected CLI; a shared capture API and general frontend/numeric/runtime contracts remain follow-ups. No ISA, license, upstream source or production security/hardware change. See [driver](unified-driver.md) for exact contract, bounds, artifacts and regression commands.
+
+### Scalar output extension
+
+ADR-022 adds an explicit public-dot contract to the same driver. Scalar and input widths are recorded separately and all ADR-021 qualification gates apply.
+
+## ADR-022: public-weight dot product with an explicit scalar result
+
+**Status:** Implemented for review. Hosted validation for the current commit is recorded in its PR.
+
+**Source:** MP-SPDZ pinned at `f5f0cd2433c61d464666cbae19da16ac197d7a75`, `Compiler/types.py::_secret.dot_product`, `Compiler/instructions.py::matmuls`, `asm_open` and `print_reg_plain`. The vector overload emits `MATMULS(1,n,1)`; the importer requires each left-operand lane to have a dependent `ldsi` definition, the right operand to be the sole party-0 input and the result to feed one checked scalar reveal and print.
+
+**Decision:** Require `bgv-test-65537-public-dot-v1`, one direct dot product and batch 1. Preserve the input period, embed the public row in a zero-padded square matrix for the existing emitter and retain the unpadded row as the semantic reference. Compare joint BSGS/HOIST, BSGS and naive under the same field, endpoints and phase/resource checks. The revealed residue occupies lane zero in each period of the power-of-five orbit. Every other output slot is zero.
+
+**Alternatives:** Padding in the application would require manual FHE layout decisions. A new reduction emitter would require its own cost, phase and native checks. General rectangular chains need explicit intermediate dimensions and independent qualification. Keeping a scalar ABI separate from the vector contract avoids interpreting output width as input width.
+
+**Verification:** Compare the emitted period against the original row on a complete input basis, including all padding lanes. The native verifier reimports the graph, checks the scalar sink and phase, compares all coefficients and decrypts the entire output. Test dense and sparse modular weights, secret weights, unsupported shape/batch, mismatched contract and a corrupted padding lane. Record deterministic instruction counts and observed correctness. A runtime comparison requires a matched scalar implementation and timing per the benchmark protocol.

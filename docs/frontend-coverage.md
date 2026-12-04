@@ -30,6 +30,7 @@ Status is bounded to the documented paths on main at the time of writing. “Res
 | Final reveal / print | Restricted | Declared output sink only; synthetic verification, not production authorization or runtime. |
 | SIMD / feature-major / P/F layout | Restricted, validated | Bounded layout and RELIN search; standalone natural-slot ABI conversion is distinct from integrated arbitrary-DAG conversion. |
 | Public-weight dot product | Restricted, v4.1 | Pinned `_secret.dot_product` vector overload emits `MATMULS(1,n,1)`. One direct input, static public weights, one scalar reveal, widths dividing 8192 in 2..64, batch 1. See ADR-022 and the [scalar ABI](unified-driver.md#public-dot-product-v41). |
+| Public bias on a scalar dot | Restricted, v4.2 | One scalar `addsi` or `addm` with a direct scalar `ldi`. Same public-dot ABI. Qualify mixed CT-PT ADD, an origin witness and zero padding. See ADR-023 and [affine score](unified-driver.md#one-public-bias-v42). |
 | General dot products / reductions | Research | Secret weights, nonlinear or composed reductions and general rectangular results require independent legalization and qualification. |
 | Arrays, tensors, memory instructions | Research | Static shape/indexing, aliasing, lifetime and encrypted memory semantics. |
 | Fixed-bound loops / tapes | Research | Investigate static expansion and graph lowering; reject unsupported control flow. |

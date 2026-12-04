@@ -19,11 +19,12 @@ After the pinned setup/native build, compile a trusted supported application wit
 ```bash
 ./fhecc cases/chain8.mpc --contract bgv-test-65537-logical-v1 --out results/unified-NEW
 ./fhecc cases/public_dot4.mpc --contract bgv-test-65537-public-dot-v1 --out results/dot-NEW
+./fhecc cases/public_score4.mpc --contract bgv-test-65537-public-dot-v1 --out results/score-NEW
 ```
 
 The explicit contract binds native/frontend arithmetic to Z/65537Z and one party-0 logical input vector; it does not assume general integer/fixed-point or production runtime semantics. The driver selects qualified linear/fusion, quadratic, feature-major or P6 paths, verifies them natively and publishes a manifest/certificate only on success. Existing research CLIs remain. See [contract, ABI, limits and regression](docs/unified-driver.md) and the [completed integration evidence](docs/integration-2026-12-03.md).
 
-The public dot contract accepts a compile-time weight row and reveals one residue. The manifest gives the scalar's output lane and period.
+The public dot contract accepts a compile-time weight row, an optional public scalar bias and one final residue. The manifest gives the scalar's output lane and period.
 
 ## Architecture (original v2 path)
 

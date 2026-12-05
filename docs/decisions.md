@@ -165,3 +165,11 @@ ADR-022 adds an explicit public-dot contract to the same driver. Scalar and inpu
 **Alternatives:** A bias applied after decode would change the encrypted result contract. Extending the importer to arbitrary clear expressions, secret biases or repeated additions requires additional source legalization. The direct literal form covers a standard linear score using the existing Intel kernel and scalar packing.
 
 **Verification:** An affine map requires the origin as well as the complete basis. Check every period lane, reimport the source and compare native coefficients and all decrypted slots. Exercise both literal forms, a zero weight row with nonzero output, corrupted origin and padding, unsupported inputs and the final reveal dependency. Apply ADR-021 provenance and fail-closed publication to the expanded scalar contract.
+
+## ADR-004 follow-up: bind the HOIST ciphertext operand
+
+The 64-feature score selected a seven-output HOIST. With 17 input roots, the SDK's sort moved the inverse NTT root `ipsig125` ahead of `input0`. Positional mapping bound `ctin` to that twiddle root and left twelve ciphertext loads unbound. The driver failed before Modeler execution. A single seven-output HOIST reproduced the defect with the kernel cache enabled or disabled. [Score source](../cases/public_score64.mpc) · [Original hosted run](https://github.com/ydicsey/spdz-fhe-bridge/actions/runs/47478787136)
+
+In the existing HOIST patch for Intel SDK `717e845d4b910f9feea94c37f1a19069228ecb67`, `program_mapper/p_isa/pisakernel.cpp::determineVariableNamingViaGraph` requires the `input0` root and exposes it as the single positional operand. Auxiliary roots retain their original kernel names. Missing `input0` is a Mapper error.
+
+The source-to-native driver regression requires the original score to emit one seven-output HOIST and 9,274 P-ISA. It compares every output coefficient and decrypted slot, including padding, for two seeds. The native negative test supplies a malformed kernel with no `input0` and requires rejection before P-ISA publication. Existing mixed-key and cache tests cover the smaller HOIST path.

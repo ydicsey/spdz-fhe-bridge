@@ -72,6 +72,8 @@ These are architectural pass boundaries, not eight already implemented standalon
 
 Original graph/DCE and public-constant proof precede fusion. `--mode global` chooses contiguous public matrix blocks via DP with `BA mod t`; it is separate from `--layout-profile` (joint mode only). BSGS and hoist grouping are selected together from actual Intel instruction-count constants (620 ordinary rotation, 276 shared decomposition, 446 per hoisted branch, 12 CT-PT multiply/add). Sparse diagonals omitted. Native program mapping reuses upstream cache/namespace and arithmetic. The typed path first certifies explicit layout lowering and its phase bound; only if unqualified and opt-in is given, try absorption, re-certify and re-check bound. Do not claim a fully global solver or a runtime/noise optimum.
 
+The Mapper binds the HOIST trace's single ciphertext operand to the generated kernel's explicit `input0` root. Evaluation-key and twiddle roots keep their kernel names. The native regression uses one seven-output HOIST in the original 64-feature affine score. See [ADR-004 follow-up](decisions.md#adr-004-follow-up-bind-the-hoist-ciphertext-operand).
+
 ## Correctness and resources
 
 - Semantic contracts: one input, public square matrices, fixed width/layout period, final-only reveal; unsupported source fails closed. Quadratic mode adds one-input degree-two DAG at fixed width 2..16, without variable layouts; no secret matrices, higher-degree DAG, multikey or cross-period conversion. P6 supports bounded shared-orbit P/F multi-ciphertext split/merge only. At explicit layout boundaries, logical-to-physical mapping and zero padding are certified.

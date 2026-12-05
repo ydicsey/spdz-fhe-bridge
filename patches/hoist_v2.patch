@@ -68,7 +68,7 @@
      kernel_file_name << ".csv";
  
      return std::filesystem::path(kernel_cache.getDirname()) / kernel_file_name.str();
-@@ -524,7 +530,18 @@
+@@ -524,8 +530,19 @@
          else
              return false;
      };
@@ -89,6 +89,7 @@
 +
      for (auto &output : non_repeat_outputs)
      {
+         output_names.push_back(output);
 --- a/kerngen/pisa_generators/manifest.json
 +++ b/kerngen/pisa_generators/manifest.json
 @@ -11,7 +11,8 @@

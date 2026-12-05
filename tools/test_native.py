@@ -17,11 +17,12 @@ def compile(name,rows):
  r=subprocess.run([str(B/'program_mapper'),'--kernlib','CSV','trace.csv',str(S/'kerngen/kerngen.py')],cwd=p,capture_output=True,text=True,timeout=60);(p/'mapper.log').write_text(r.stdout+r.stderr);assert r.returncode==0,r.stdout+r.stderr
  return p
 
-def setup(seed,ge):
+def setup(seed,ge,*,normal_ge=None):
  rng=np.random.default_rng(seed);sk=rng.integers(-1,2,v.N);secret=[v.ntt(sk,q,g) for q,g in zip(v.QS,v.GS)];m,tw,itw=v.metadata();tables={'1':itw};keys={}
  for g in ge:
-  km={};keygen(km,secret,g,rng);keys[g]=km
-  m.update({k.replace('gk_',f'gkg{g}_',1) if g!=1 else k:a for k,a in km.items()})
+  if normal_ge is None or g in normal_ge:
+   km={};keygen(km,secret,g,rng);keys[g]=km
+   m.update({k.replace('gk_',f'gkg{g}_',1) if g!=1 else k:a for k,a in km.items()})
   if g==1:continue
   inv=pow(g,-1,2*v.N);tables[str(g)]=[]
   for j,(q,root) in enumerate(zip(v.QS,v.GS)):

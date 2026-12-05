@@ -23,6 +23,67 @@ def compile_native(path,disable=False):
     if r.returncode:raise RuntimeError(r.stdout[-2000:]+r.stderr[-2000:])
     return elapsed
 
+
+def rotation_sets(plan):
+    standard = {int(row[6]) for row in plan['rows'] if row[0] == 'rotate'}
+    hoisted = {int(g) for row in plan['rows'] if row[0] == 'hoist' for g in row[-1].split(';')}
+    return standard, hoisted
+
+
+def rotation_fixture(seed, standard, hoisted, *, required_only=False):
+    """Build synthetic rotation material in the two key conventions."""
+    rng, secret, m, tw, itw, keys = setup(
+        seed, standard | hoisted, normal_ge=standard if required_only else None)
+    hkeys = {g: inverse_keys(m, secret, g, rng) for g in sorted(hoisted)}
+    for g in hoisted - standard:
+        for key in list(m):
+            if key.startswith(f'gkg{g}_'):
+                del m[key]
+    return rng, secret, m, tw, itw, keys, hkeys
+
+
+def store_periodic_plaintexts(plan, memory):
+    for name, period in plan['pts'].items():
+        coef = encode_period(period)
+        store(memory, name, [[v.ntt(coef, q, g) for q, g in zip(v.Q, v.G)]])
+
+
+def periodic_ring_reference(plan, memory, keys, hkeys):
+    """Independent whole-polynomial replay of a certified HE trace."""
+    val = {'ctin': v.extract(memory, 'ctin', 2)}
+    val.update({name: v.extract(memory, name, 1) for name in plan['pts']})
+
+    def symbol(field):
+        return field.split('-')[0]
+
+    for row in plan['rows']:
+        op = row[0]
+        z, a = map(symbol, row[4:6])
+        if op == 'hoist':
+            source = val[symbol(row[-2])]
+            for target, g in zip(row[4:-2], map(int, row[-1].split(';'))):
+                switched = ref_switch(hkeys[g], source)
+                val[symbol(target)] = [[r[perm(g)] for r in c] for c in switched]
+        elif op == 'rotate':
+            val[z] = rot(val[a], int(row[6]), keys)
+        elif op == 'relin':
+            val[z] = v.relin_reference(memory, val[a])
+        elif op == 'add':
+            right = val[symbol(row[6])]
+            if len(right) == 1:
+                # The public lift acts on c0 under each active modulus.
+                c0 = [(left + plain) % q for left, plain, q in zip(val[a][0], right[0], v.Q)]
+                val[z] = [c0, val[a][1]]
+            else:
+                val[z] = v.add(val[a], right)
+        elif op == 'mul':
+            val[z] = v.mult(val[a], val[symbol(row[6])])
+        else:
+            raise ValueError(op)
+    ref = {}
+    store(ref, plan['output'], val[plan['output']])
+    return ref
+
 def trial(name,seed,cache_check=False):
     path=D/name; p=json.loads((path/'plan.json').read_text()); typed='semantic_ir' in p; nonlinear='typed_nodes' in p
     public_dot = p['src'].get('output_width') == 1
@@ -49,40 +110,12 @@ def trial(name,seed,cache_check=False):
     hashes={x.name:hashlib.sha256(x.read_bytes()).hexdigest() for x in (pisa,memfile)}
     if cache_check:
         compile_native(path,True); assert hashes=={x.name:hashlib.sha256(x.read_bytes()).hexdigest() for x in (pisa,memfile)}
-    standard={int(row[6]) for row in p['rows'] if row[0]=='rotate'}; hoisted={int(g) for row in p['rows'] if row[0]=='hoist' for g in row[-1].split(';')}
-    rng,secret,m,tw,itw,keys=setup(seed,standard|hoisted)
-    hkeys={g:inverse_keys(m,secret,g,rng) for g in sorted(hoisted)}
-    # Keep only required normal key material. Inverse and standard keys are distinct even at same g.
-    for g in hoisted-standard:
-        for x in list(m):
-            if x.startswith(f'gkg{g}_'):del m[x]
+    standard,hoisted=rotation_sets(p)
+    rng,secret,m,tw,itw,keys,hkeys=rotation_fixture(seed,standard,hoisted)
     if nonlinear:v.keygen(m,secret,rng)
     x=np.random.default_rng(seed+9900).integers(-20,21,p['src']['input']['n'] if typed else p['n']);physical_input=in_layout.embed(x) if typed else x;v.encrypt(m,'ctin',pack(physical_input),secret,rng)
-    val={'ctin':v.extract(m,'ctin',2)}
-    for z,pt in p['pts'].items():
-        coef=encode_period(pt)
-        ct=[[v.ntt(coef,q,g) for q,g in zip(v.Q,v.G)]];store(m,z,ct);val[z]=ct
-    name0=lambda f:f.split('-')[0]
-    for row in p['rows']:
-        op=row[0];z=name0(row[4]); a=name0(row[5]);
-        if op=='hoist':
-            a=name0(row[-2]); gs=list(map(int,row[-1].split(';')))
-            for zz,g in zip(row[4:-2],gs):
-                switched=ref_switch(hkeys[g],val[a]);val[name0(zz)]=[[r[perm(g)] for r in c] for c in switched]
-        elif op=='rotate':val[z]=rot(val[a],int(row[6]),keys)
-        elif op=='relin':val[z]=v.relin_reference(m,val[a])
-        elif op=='add':
-            right = val[name0(row[6])]
-            if len(right) == 1:
-                # Add the public lift to c0 under each active modulus. c1
-                # is copied and the ciphertext keeps the existing test key.
-                c0 = [(left + plain) % q for left, plain, q in zip(val[a][0], right[0], v.Q)]
-                val[z] = [c0, val[a][1]]
-            else:
-                val[z] = v.add(val[a], right)
-        elif op=='mul':val[z]=v.mult(val[a],val[name0(row[6])])
-        else:raise ValueError(op)
-    ref={};store(ref,p['output'],val[p['output']]);want=x
+    store_periodic_plaintexts(p,m)
+    ref=periodic_ring_reference(p,m,keys,hkeys);want=x
     if nonlinear:want=quadratic.reference(p['src'],x)[p['src']['output']]
     else:
         for stage in p['src']['stages']:want=(np.asarray(stage['matrix'])@want)%T

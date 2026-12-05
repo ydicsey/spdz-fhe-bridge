@@ -153,3 +153,15 @@ ADR-022 adds an explicit public-dot contract to the same driver. Scalar and inpu
 **Alternatives:** Padding in the application would require manual FHE layout decisions. A new reduction emitter would require its own cost, phase and native checks. General rectangular chains need explicit intermediate dimensions and independent qualification. Keeping a scalar ABI separate from the vector contract avoids interpreting output width as input width.
 
 **Verification:** Compare the emitted period against the original row on a complete input basis, including all padding lanes. The native verifier reimports the graph, checks the scalar sink and phase, compares all coefficients and decrypts the entire output. Test dense and sparse modular weights, secret weights, unsupported shape/batch, mismatched contract and a corrupted padding lane. Record deterministic instruction counts and observed correctness. A runtime comparison requires a matched scalar implementation and timing per the benchmark protocol.
+
+## ADR-023: one public literal bias on the scalar dot path
+
+**Status:** Implemented for review. Record current hosted evidence in the PR.
+
+**Source:** Pinned MP-SPDZ `f5f0cd2433c61d464666cbae19da16ac197d7a75`, `Compiler/instructions.py::addsi`, `addm` and `ldi`. Accept the observed scalar `addsi` literal or `addm` with a direct scalar `ldi` dependency, after one public-row dot and before the final reveal. The result must be fresh and feed the checked scalar sink.
+
+**Decision:** Retain `bgv-test-65537-public-dot-v1`. Bind the one optional bias in the original source plan and embed it only at lane zero of the existing output period. Pinned Intel SDK `717e845d4b910f9feea94c37f1a19069228ecb67`, `p-isa_tools/kerngen/pisa_generators/basic.py::CartesianOp.to_pisa` handles mixed parts by adding the single plaintext part to `c0` and copying `c1`. Use the existing Mapper `add` operation with two-component output and CT/PT inputs. The exact standalone Kerngen expansion has six ADD and six COPY instructions in the fixed Q3 context. For factor 1 the coefficient-phase bound increases by the maximum absolute coefficient of the centered encoded public bias.
+
+**Alternatives:** A bias applied after decode would change the encrypted result contract. Extending the importer to arbitrary clear expressions, secret biases or repeated additions requires additional source legalization. The direct literal form covers a standard linear score using the existing Intel kernel and scalar packing.
+
+**Verification:** An affine map requires the origin as well as the complete basis. Check every period lane, reimport the source and compare native coefficients and all decrypted slots. Exercise both literal forms, a zero weight row with nonzero output, corrupted origin and padding, unsupported inputs and the final reveal dependency. Apply ADR-021 provenance and fail-closed publication to the expanded scalar contract.

@@ -29,6 +29,8 @@ def source(path, *, public_dot=False):
     require(len(ds)==1 and not ds[0]['only_ldint'],'full native DCE required')
     d=ds[0]; nodes=[x for x in graph['nodes'] if x['node'] in d['remaining']]
     cst={}; secret={}; defnodes={}; stages=[]; inp=None; opened=None; printed=False; ended=False
+    clear_literal = None
+    bias = None
     edge=set(map(tuple,d['edges']))
     for x in nodes:
         k=x['class']; a=x['asm']; defs=x['defs']; uses=x['uses']; ident=x['node']
@@ -39,6 +41,11 @@ def source(path, *, public_dot=False):
             m=re.fullmatch(r'ldsi (s\d+), (-?\d+)',a)
             require(m and defs==[m[1]] and not uses and m[1] not in cst,'invalid public constant')
             cst[m[1]]=int(m[2])%T; defnodes[m[1]]=ident
+        elif public_dot and k=='ldi':
+            m = re.fullmatch(r'ldi (c\d+), (-?\d+)', a)
+            require(clear_literal is None and bias is None and opened is None
+                    and m and defs == [m[1]] and not uses, 'public bias requires one direct scalar ldi')
+            clear_literal = (m[1], int(m[2]), ident)
         elif k=='vinputmixed':
             m=re.fullmatch(r'vinputmixed (\d+), 3, 0, (s\d+\(\d+\)), (\d+)',a)
             require(m and inp is None and defs==[m[2]] and not uses,'only one secret vector input')
@@ -66,10 +73,35 @@ def source(path, *, public_dot=False):
                         and defs[0] not in input_lanes and defs[0] not in cst,
                         'public dot requires distinct weights, input lanes and scalar result')
             stages.append(dict(matrix=np.array([cst[r] for r in ars],dtype=np.int64).reshape(m,kdim).tolist(),src=expected,out=defs[0],node=ident)); secret[defs[0]]=ident
+        elif public_dot and k in ('addsi', 'addm'):
+            require(stages and bias is None and opened is None and len(defs) == 1,
+                    'public bias requires one addition after the dot product')
+            dot = stages[0]['out']
+            result = defs[0]
+            require(re.fullmatch(r's\d+', result) and result not in secret and result not in cst
+                    and result not in reg(inp['reg']) and (secret[dot], ident) in edge,
+                    'public bias requires a fresh scalar result and the dot dependency')
+            if k == 'addsi':
+                m = re.fullmatch(r'addsi (s\d+), (s\d+), (-?\d+)', a)
+                require(clear_literal is None and m and m[1] == result and m[2] == dot and uses == [dot],
+                        'public bias requires a scalar immediate on the dot result')
+                value = int(m[3])
+            else:
+                require(clear_literal is not None, 'public bias clear register must be defined by ldi')
+                clear, value, literal_node = clear_literal
+                require(uses == [dot, clear] and a == f'addm {result}, {dot}, {clear}'
+                        and (literal_node, ident) in edge, 'public bias requires the direct ldi dependency')
+            bias = dict(value=value % T, src=dot, out=result, node=ident, op=k)
+            if clear_literal is not None:
+                bias['literal_node'] = clear_literal[2]
+            secret[result] = ident
         elif k==('asm_open' if public_dot else 'vasm_open'):
-            require(stages and opened is None and uses==[stages[-1]['out']] and len(defs)==1 and (secret[uses[0]],ident) in edge,'only final reveal allowed')
+            require(stages and opened is None and len(defs)==1,'only final reveal allowed')
+            sink = bias['out'] if bias is not None else stages[-1]['out']
+            require(uses == [sink] and (secret[sink], ident) in edge, 'only final reveal allowed')
             if public_dot:
-                require(re.fullmatch(r'c\d+', defs[0]) and a==f'asm_open 3, True, {defs[0]}, {uses[0]}',
+                require(re.fullmatch(r'c\d+', defs[0]) and a==f'asm_open 3, True, {defs[0]}, {uses[0]}'
+                        and (clear_literal is None or defs[0] != clear_literal[0]),
                         'public dot requires a checked scalar reveal')
             else:
                 require(len(reg(defs[0]))==inp['n'] and a==f"vasm_open {inp['n']}, 3, True, {defs[0]}, {uses[0]}",'unsupported reveal')
@@ -85,6 +117,9 @@ def source(path, *, public_dot=False):
     src = dict(input=inp,stages=stages,nodes_before=len(graph['nodes']),nodes_after=len(nodes),removed=d['removed'])
     if public_dot:
         src['output_width'] = 1
+        require(clear_literal is None or bias is not None, 'public bias literal must feed the result')
+        if bias is not None:
+            src['bias'] = bias
     return src
 
 
@@ -202,7 +237,17 @@ def build(src,mode,cap=8):
             terms=[emit('mul',babies[k%b],pt(np.roll(diags[k],j*b))) for k in sorted(diags) if k//b==j]
             g=addall(terms);groups.append(emit('rotate',g,shift=j*b) if j else g)
         cur=addall(groups)
-    plan=dict(n=n,mode=mode,src=src,pts=pts,output=cur,rows=rows,selected=selected,estimated_pisa=sum(x['estimated_pisa'] for x in selected),counts=dict(cnt))
+    cost = sum(x['estimated_pisa'] for x in selected)
+    if 'bias' in src:
+        bias = src['bias']['value']
+        require(src.get('output_width') == 1 and type(bias) is int and 0 <= bias < T,
+                'public bias requires a scalar field residue')
+        stripe = np.zeros(n, dtype=np.int64)
+        stripe[0] = bias
+        cur = emit('add', cur, pt(stripe))
+        # Per active limb and native unit, ADD on c0 and COPY of c1.
+        cost += 12
+    plan=dict(n=n,mode=mode,src=src,pts=pts,output=cur,rows=rows,selected=selected,estimated_pisa=cost,counts=dict(cnt))
     if fusion:
         require(plan['estimated_pisa']==fusion['estimated_pisa'],'fusion emission cost mismatch')
         plan['fusion']=fusion
@@ -226,21 +271,35 @@ def interpret(plan,x):
         elif op=='rotate':
             require(len(f)==6 and f[3:]==['1','3','3'],'rotate shape');a=sym(f[1]);g=int(f[2]);require(shape[a]==2 and g in gs and g!=1,'rotation type');store(f[0],np.roll(val[a],-gs[g],axis=-1))
         elif op in ('add','mul'):
-            require(len(f)==3,'binary arity');a,b=map(sym,f[1:]);require((shape[a],shape[b])==((2,2) if op=='add' else (2,1)),'binary type')
+            require(len(f)==3,'binary arity');a,b=map(sym,f[1:])
+            right_parts = 2 if op == 'add' else 1
+            if op == 'add' and shape[b] == 1:
+                require('bias' in plan['src'] and plan['src'].get('output_width') == 1
+                        and f[0].split('-')[0] == plan['output'], 'mixed ADD requires the final scalar bias')
+                right_parts = 1
+            require((shape[a],shape[b])==(2,right_parts),'binary type')
             store(f[0],val[a]+val[b] if op=='add' else val[a]*val[b])
         else:raise ValueError('unsupported HE operation')
     return val[plan['output']]
 
 def certify(p):
-    # Every implemented map is linear in the single encrypted input; complete basis check.
-    n=p['n'];eye=np.eye(n,dtype=np.int64);want=eye
+    # Full basis for the linear map. An affine map also needs its origin.
+    n = p['n']
+    witnesses = np.eye(n, dtype=np.int64)
+    bias = p['src'].get('bias')
+    if bias is not None:
+        witnesses = np.vstack((np.zeros((1, n), dtype=np.int64), witnesses))
+    want = witnesses
     for s in p['src']['stages']:want=(want@np.asarray(s['matrix']).T)%T
     width = p['src'].get('output_width', n)
-    require(want.shape == (n, width), 'logical linear-map output width mismatch')
-    got = interpret(p, eye)
-    require(got.shape == (n, n) and np.array_equal(got[:, :width], want)
+    require(want.shape == (len(witnesses), width), 'logical linear-map output width mismatch')
+    if bias is not None:
+        require(width == 1, 'public bias requires a scalar result')
+        want = (want + bias['value']) % T
+    got = interpret(p, witnesses)
+    require(got.shape == (len(witnesses), n) and np.array_equal(got[:, :width], want)
             and not np.any(got[:, width:]), 'symbolic linear-map mismatch or nonzero padding')
-    return n*n
+    return len(witnesses) * n
 
 if __name__=='__main__':
     for name in sys.argv[1:]:

@@ -1,0 +1,6 @@
+from Compiler.types import sint
+
+x = sint.get_input_from(0, size=4)
+weights = sint([1, -2, 3, 4])
+score = sint.dot_product(weights, x) + (-17)
+print_ln('%s', score.reveal())

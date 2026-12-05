@@ -326,6 +326,10 @@ def verify_selected(out, selected, binary, sdk, seed):
         require(logical.shape == (output_width,), 'logical output coverage')
         if output_width == 1:
             require(stats.get('logical_outputs_checked') == 1, 'public dot scalar output coverage')
+            if 'bias' in src:
+                require(stats.get('affine_origin_checked') is True
+                        and stats.get('logical_basis_coefficients') == src['input']['n'] + 1,
+                        'public bias requires the affine origin and basis witnesses')
         stats['logical_output_sha256'] = hashlib.sha256(logical.tobytes()).hexdigest()
     else:
         require(stats['logical_outputs_checked'] == selected['plan']['batch'] * output_width,
@@ -389,6 +393,8 @@ def compile_application(app, out, contract, batch=1, build='release', seed=3101)
                                   'frontend/program.sch', 'frontend/source.mpc',
                                   'verified-seed' + str(seed) + '.json')},
                            hardware_execution='NOT_RUN', security_parameters='NOT_QUALIFIED')
+        if 'bias' in selected['plan']['src']:
+            certificate['affine_origin_checked'] = stats['affine_origin_checked']
         write_json(program / 'correctness_certificate.json', certificate)
         manifest = dict(version='v4-unified-prototype-1', status='PASS', selected_path=selected['id'],
                         source_sha256=sha(frozen), pisa=selected['estimated_pisa'], abi=abi,

@@ -46,7 +46,14 @@ def phase_bound(plan):
             outputs=[name(x) for x in f[:-2]]; value=b[name(f[-2])]+SWITCH_BOUND
         elif op=='rotate':outputs=[name(f[0])];value=b[name(f[1])]+SWITCH_BOUND
         elif op=='mul':outputs=[name(f[0])];value=b[name(f[1])]*norms[name(f[2])]
-        elif op=='add':outputs=[name(f[0])];value=b[name(f[1])]+b[name(f[2])]
+        elif op=='add':
+            outputs = [name(f[0])]
+            right = name(f[2])
+            # The two-component BGV factor is 1. A public add changes only
+            # c0 by the centered plaintext lift; bound its max coefficient.
+            added_bound = (int(np.abs(encode_period(plan['pts'][right])).max())
+                           if right in plan['pts'] else b[right])
+            value = b[name(f[1])] + added_bound
         else:raise ValueError('unsupported phase-bound operation '+op)
         for z in outputs:
             b[z]=value

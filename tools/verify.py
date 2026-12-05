@@ -71,13 +71,23 @@ def trial(name,seed,cache_check=False):
                 switched=ref_switch(hkeys[g],val[a]);val[name0(zz)]=[[r[perm(g)] for r in c] for c in switched]
         elif op=='rotate':val[z]=rot(val[a],int(row[6]),keys)
         elif op=='relin':val[z]=v.relin_reference(m,val[a])
-        elif op=='add':val[z]=v.add(val[a],val[name0(row[6])])
+        elif op=='add':
+            right = val[name0(row[6])]
+            if len(right) == 1:
+                # Add the public lift to c0 under each active modulus. c1
+                # is copied and the ciphertext keeps the existing test key.
+                c0 = [(left + plain) % q for left, plain, q in zip(val[a][0], right[0], v.Q)]
+                val[z] = [c0, val[a][1]]
+            else:
+                val[z] = v.add(val[a], right)
         elif op=='mul':val[z]=v.mult(val[a],val[name0(row[6])])
         else:raise ValueError(op)
     ref={};store(ref,p['output'],val[p['output']]);want=x
     if nonlinear:want=quadratic.reference(p['src'],x)[p['src']['output']]
     else:
         for stage in p['src']['stages']:want=(np.asarray(stage['matrix'])@want)%T
+        if 'bias' in p['src']:
+            want = (want + p['src']['bias']['value']) % T
     physical_output=out_layout.embed(want) if typed else want
     if public_dot:
         assert want.shape == (1,), 'public dot must have exactly one logical output'
@@ -89,8 +99,11 @@ def trial(name,seed,cache_check=False):
     if nonlinear:stats['quadratic_certificate']=certificate
     stats.update(case=name,seed=seed,mapper_seconds=t,slots_checked=v.N,logical_basis_coefficients=basis_count,opcodes=dict(count),output=want.tolist(),selected=p.get('selected',[]),standard_ge=sorted(standard),hoist_ge=sorted(hoisted),hashes=hashes,cache_on_off_identical=cache_check,validation='PASS')
     if public_dot:
-        stats.update(logical_outputs_checked=1, logical_basis_coefficients=p['n'],
-                     padding_basis_coefficients=basis_count-p['n'])
+        witnesses = p['n'] + int('bias' in p['src'])
+        stats.update(logical_outputs_checked=1, logical_basis_coefficients=witnesses,
+                     padding_basis_coefficients=basis_count-witnesses)
+        if 'bias' in p['src']:
+            stats['affine_origin_checked'] = True
     out=path/f'verified-seed{seed}.json';out.write_text(json.dumps(stats,indent=2)+'\n'); print(name,seed,'PASS',stats['pisa'],stats['execution_ms'],flush=True)
     return stats
 

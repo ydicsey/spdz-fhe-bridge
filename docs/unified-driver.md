@@ -9,6 +9,7 @@ the repository setup instructions, then run:
 ./fhecc cases/chain8.mpc --contract bgv-test-65537-logical-v1 --out results/unified-NEW
 ./fhecc cases/quadratic4_unqualified.mpc --contract bgv-test-65537-logical-v1 --batch 128 --out results/dense-NEW
 ./fhecc cases/public_dot4.mpc --contract bgv-test-65537-public-dot-v1 --out results/dot-NEW
+./fhecc cases/public_score4.mpc --contract bgv-test-65537-public-dot-v1 --out results/score-NEW
 ```
 
 `python fhecc ...` is equivalent. The native SDK/backend path is qualified on
@@ -52,7 +53,7 @@ There is no free host repacking between encrypted graph operations.
 | Family | Initial/final physical contract | Qualified domain |
 | --- | --- | --- |
 | Linear | Repeated vector in the pow(5,i) orbit, other orbit zero | Existing public square-matrix chain, widths dividing 8192 in 2..64; batch=1 |
-| Public dot | Same input packing, one scalar repeated at lane 0 in each output period, all other output slots zero | Single fixed-width public-row dot product and final scalar reveal, widths dividing 8192 in 2..64; batch=1 |
+| Public dot / affine score | Same input packing, one scalar repeated at lane 0 in each output period, all other output slots zero | Single fixed-width public-row dot product with optional public literal bias and final scalar reveal, widths dividing 8192 in 2..64; batch=1 |
 | Quadratic canonical | Same canonical periodic vector | Existing degree-at-most-two DAG, widths dividing the orbit in 2..16; batch=1 |
 | Feature-major | One ciphertext per feature, independent examples in natural slots, zero padding | Existing qualified quadratic graph, batch 1..16384; bounded RELIN placement family |
 | P6 | Declared shared-orbit P/F endpoints and actual encrypted internal conversions | Existing width/period constraints (n*batch <=128), prefix budget 4096 and original phase/type/key gates |
@@ -79,6 +80,30 @@ output, the scalar occupies indices `(5^j mod (2*N) - 1) / 2` for orbit
 positions `j` divisible by `n`. The rest of both output orbits are zero.
 This contract requires batch 1, public weights, and a direct reduction of the
 original input to one output. Use `bgv-test-65537-logical-v1` for vector paths.
+
+### One public bias (v4.2)
+
+The scalar contract also accepts `sint.dot_product(weights, x) + bias` with
+one compile-time scalar bias. MP-SPDZ emits scalar `addsi` for a Python
+integer, or scalar `addm` fed directly by a scalar `ldi` for a
+`cint(literal)`. The importer proves the dot producer, direct literal
+definition when present, fresh result, and final reveal of the score.
+Additional bias operations, secret biases and clear-register computations
+outside the direct literal form are rejected.
+
+The score is `(sum(weights[i] * x[i]) + bias) mod 65537` with the same input,
+scalar lane and zero padding. Pack the public bias as `[bias, 0, ..., 0]` in
+the output period. The pinned Intel mixed `ADD` adds its centered plaintext
+lift to ciphertext component `c0` and copies `c1` under the factor-1 BGV
+context. Each of three active limbs and two units emits an ADD and a COPY,
+for 12 P-ISA instructions. The sufficient coefficient-phase bound increases
+by the maximum absolute coefficient of that centered lift.
+
+For affine scores the certificate checks the origin in addition to all input
+basis vectors. The origin detects a wrong constant even when every basis
+vector agrees. Each witness checks the scalar and all period padding.
+Native verification compares the actual mixed ADD coefficients and all slots
+against the original row and bias. See ADR-023.
 
 ## Automatic decisions and qualification
 
@@ -138,9 +163,11 @@ python -m pytest -q tests
 python scripts/run_unified.py --out results/unified-regression-NEW
 ```
 
-The native harness runs eight source/batch variants with two seeds each:
+The native harness runs ten source/batch variants with two seeds each:
 matvec8, fused chain8, canonical quadratic4, P6 quadratic4 batch2, dense128 and
-branches64, plus dense dot4 and sparse dot8 with modular boundary weights.
+branches64, dense dot4 and sparse dot8 with modular boundary weights, dense
+score4 with a negative immediate, and an eight-lane all-zero row with a
+nonzero literal bias.
 It checks actual paths, P-ISA, field schedule, bytecode identity,
 artifact binding and independent coefficient/all-slot coverage. Negative cases
 include cubic degree, another owner, fixed point/multiple blocks, multiple inputs,
@@ -151,6 +178,9 @@ The scalar cases check one logical output and every physical slot. Negative
 cases cover secret weights, a multi-row result, batch 2 and the vector
 contract. Unit tests corrupt an otherwise unused output lane and check that
 the basis certificate rejects it.
+The affine cases also check the origin and exercise two source forms for a
+public literal. Secret, computed-clear and repeated bias additions fail
+before publishing an artifact.
 Hosted status and exact SHAs are recorded in the PR checks; historical evidence
 is not treated as a new PASS. This extends the [coverage map](frontend-coverage.md),
 not general VM coverage or physical end-to-end acceptance.

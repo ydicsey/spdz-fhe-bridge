@@ -21,7 +21,10 @@ CASES = [
     ('quadratic4_branches', 64, 'feature-global', 4136, CONTRACT),
     ('public_dot4', 1, 'public-dot-joint', 1324, PUBLIC_DOT_CONTRACT),
     ('public_dot8_sparse', 1, 'public-dot-joint', 1228, PUBLIC_DOT_CONTRACT),
+    ('public_score4', 1, 'public-dot-joint', 1336, PUBLIC_DOT_CONTRACT),
+    ('public_score8_bias_only', 1, 'public-dot-joint', 24, PUBLIC_DOT_CONTRACT),
 ]
+AFFINE_CASES = {'public_score4', 'public_score8_bias_only'}
 
 
 def reject_source(out, label, name, contract, *, batch=1, reason=None):
@@ -73,6 +76,7 @@ def main():
             output_width = 1 if contract == PUBLIC_DOT_CONTRACT else width
             assert manifest['abi']['output_width'] == output_width
             assert cert['logical_outputs_checked'] == batch * output_width
+            affine = name in AFFINE_CASES
             if contract == PUBLIC_DOT_CONTRACT:
                 abi = manifest['abi']['physical']
                 assert abi['period'] == width and abi['output_period_lanes'] == [0]
@@ -80,12 +84,18 @@ def main():
                 verified = json.loads((target / ('verified-seed' + str(seed) + '.json')).read_text())
                 assert len(verified['output']) == verified['logical_outputs_checked'] == 1
                 assert 0 <= verified['output'][0] < 65537
-                assert verified['logical_basis_coefficients'] == width
-                assert verified['padding_basis_coefficients'] == width * (width - 1)
+                assert cert.get('affine_origin_checked', False) == affine
+                assert verified.get('affine_origin_checked', False) == affine
+                witnesses = width + int(affine)
+                assert verified['logical_basis_coefficients'] == witnesses
+                assert verified['padding_basis_coefficients'] == witnesses * (width - 1)
+                if name == 'public_score8_bias_only':
+                    assert verified['output'] == [32769]
                 assert cert['coefficients_checked'] == 98304 and cert['slots_checked'] == 16384
             hashes.append(manifest['source_sha256'])
             samples.append(dict(case=name, batch=batch, seed=seed, path=path, pisa=count,
                                 contract=contract, logical_outputs_checked=cert['logical_outputs_checked'],
+                                affine_origin_checked=affine,
                                 coefficients_checked=cert['coefficients_checked'],
                                 slots_checked=cert['slots_checked']))
         assert len(set(hashes)) == 1
@@ -99,6 +109,10 @@ def main():
                                    batch=2, reason='public dot requires batch=1'))
     negatives.append(reject_source(out, 'public-dot-vector-contract', 'public_dot4', CONTRACT,
                                    reason='square public matrix times vector only'))
+    for name, reason in (('public_score_secret_bias', 'unsupported opcode: inputmixed'),
+                         ('public_score_computed_bias', 'public bias requires one direct scalar ldi'),
+                         ('public_score_two_biases', 'public bias requires one addition after the dot product')):
+        negatives.append(reject_source(out, name, name, PUBLIC_DOT_CONTRACT, reason=reason))
     for label, extra in (('implicit-domain', []), ('assertions-disabled', ['-O'])):
         target = out / label
         command = [sys.executable, *extra, str(ROOT / 'fhecc'),

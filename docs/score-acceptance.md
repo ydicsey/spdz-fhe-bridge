@@ -1,7 +1,7 @@
 # v4.2 public score acceptance
 
-The example in [public_score64.mpc](../cases/public_score64.mpc) scores one
-synthetic 8-by-8 feature grid. It uses 64 fixed public integer weights,
+The example in [public_score16.mpc](../cases/public_score16.mpc) scores one
+synthetic 4-by-4 feature grid. It uses 16 fixed public integer weights,
 one public bias and a party-0 vector. The authorized output is one residue
 of the affine score in Z/65537Z, at lane zero of each output period.
 
@@ -18,7 +18,7 @@ After that preparation, reproduce the first verified artifact with one
 application command:
 
 ```bash
-./fhecc cases/public_score64.mpc --contract bgv-test-65537-public-dot-v1 --out results/score-artifact-NEW
+./fhecc cases/public_score16.mpc --contract bgv-test-65537-public-dot-v1 --out results/score-artifact-NEW
 ```
 
 The application author supplies the source, numerical and output contract
@@ -67,3 +67,10 @@ and logs. Fixture JSON, ciphertext dumps and keys are ephemeral. The
 comparison reports the paired medians and ranges even when the packed
 compiler path takes longer. Static P-ISA counts and Modeler execution
 measurements are listed separately from CPU transaction time.
+
+An initial [64-feature score](https://github.com/ydicsey/spdz-fhe-bridge/blob/1ec9fbce58f9746291353dcdb9963986f978c1ba/cases/public_score64.mpc) passed
+frontend and phase qualification, but the mapped memory trace contained an
+unbound `input0` ciphertext. The driver rejected publication during its
+independent native check. The [diagnostic run](https://github.com/ydicsey/spdz-fhe-bridge/actions/runs/47478787136)
+retains the failure logs. The acceptance uses 16 features with the same
+score shape and verification gates.

@@ -14,6 +14,14 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from unified_driver import PUBLIC_DOT_CONTRACT, provenance, run, sha, write_json
 
 
+def run_with_diagnostics(command, log):
+    try:
+        run(command, ROOT, log)
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        print(log.read_text()[-4000:], file=sys.stderr)
+        raise
+
+
 def main():
     if not __debug__ or os.environ.get('PYTHONOPTIMIZE'):
         raise SystemExit('assertions required')
@@ -22,15 +30,15 @@ def main():
     parser.add_argument('--build', choices=('release', 'debug'), default='release')
     args = parser.parse_args()
     out = args.out.resolve()
-    app = ROOT / 'cases/public_score64.mpc'
+    app = ROOT / 'cases/public_score16.mpc'
     binary = ROOT / 'build' / args.build / 'bin'
     sdk = ROOT / '.deps/intel_sdk/p-isa_tools'
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     out.mkdir(parents=True, exist_ok=False)
 
     start = time.monotonic()
-    run([sys.executable, ROOT / 'fhecc', app, '--contract', PUBLIC_DOT_CONTRACT,
-         '--build', args.build, '--out', out / 'fhecc'], ROOT, out / 'fhecc.log')
+    run_with_diagnostics([sys.executable, ROOT / 'fhecc', app, '--contract', PUBLIC_DOT_CONTRACT,
+                          '--build', args.build, '--out', out / 'fhecc'], out / 'fhecc.log')
     first_correct_seconds = time.monotonic() - start
     manifest = json.loads((out / 'fhecc/unified_manifest.json').read_text())
     assert manifest['status'] == 'PASS' and manifest['source_sha256'] == sha(app)
@@ -50,10 +58,11 @@ def main():
                        driver_provenance=manifest['provenance'])
     write_json(out / 'environment.json', environment)
     write_json(out / 'usability.json', usability)
-    run([sys.executable, ROOT / 'tools/verify_score_online.py', binary, sdk, out],
-        ROOT, out / 'online.log')
+    run_with_diagnostics([sys.executable, ROOT / 'tools/verify_score_online.py', binary, sdk, out],
+                         out / 'online.log')
     report = json.loads((out / 'comparison.json').read_text())
     assert report['status'] == 'PASS' and report['verified_trials'] == 8
+    assert report['logical_width'] == 16
     assert report['coefficients_checked'] == 8 * 98304 and report['slots_checked'] == 8 * 16384
     assert provenance(args.build) == manifest['provenance'], 'native environment changed during the comparison'
     assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip() == commit

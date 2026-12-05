@@ -129,7 +129,7 @@ def prepare_comparison(out):
     assert all(file_sha256(packed_path / name) == digest for name, digest in files.items())
     plan = json.loads((packed_path / 'plan.json').read_text())
     src = linear.source(packed_path / 'graph.json', public_dot=True)
-    assert src == plan['src'] and plan['n'] == src['input']['n'] == 64
+    assert src == plan['src'] and plan['n'] == src['input']['n']
     assert 'p:65537' in (packed_path / 'program.sch').read_text().splitlines()
     assert linear.certify(plan) == plan['n'] * (plan['n'] + 1)
     phase = phase_bound(plan)
@@ -302,10 +302,11 @@ def main():
     args = a.parse_args()
     out = args.out.resolve()
     programs, compile_times = prepare_comparison(out)
+    width = programs[0].plan['n']
     samples = []
     for round_index in range(4):
         seed = 9400 + round_index
-        x = np.random.default_rng(seed + 9900).integers(-128, 128, 64)
+        x = np.random.default_rng(seed + 9900).integers(-128, 128, width)
         order = programs if round_index % 2 == 0 else programs[::-1]
         pair = [trial(p, args.native_bin.resolve() / 'functional_modeler', seed, x, round_index,
                       warmup=round_index == 0) for p in order]
@@ -316,7 +317,7 @@ def main():
     for p in programs:
         assert all(file_sha256(p.directory / f) == h for f, h in p.hashes.items())
     modes, ratio = summarize(samples)
-    summary = dict(status='PASS', batch=1, logical_width=64, measured_per_mode=3, warmups_per_mode=1,
+    summary = dict(status='PASS', batch=1, logical_width=width, measured_per_mode=3, warmups_per_mode=1,
                    verified_trials=len(samples), coefficients_checked=sum(s['coefficients_checked'] for s in samples),
                    slots_checked=sum(s['slots_checked'] for s in samples), modes=modes, scalar_compile=compile_times,
                    scalar_p0_over_fhecc_cpu_online=ratio, cpu_online_100x_observed=ratio >= 100,

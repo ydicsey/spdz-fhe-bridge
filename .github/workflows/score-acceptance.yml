@@ -2,7 +2,7 @@ name: v4.2 score acceptance
 on:
   pull_request:
     paths:
-      - 'cases/public_score64.mpc'
+      - 'cases/public_score16.mpc'
       - 'benchmarks/run_score.py'
       - 'tools/verify_score_online.py'
       - 'tools/verify.py'

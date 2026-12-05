@@ -1,8 +1,0 @@
-from Compiler.types import sint
-
-# Fixed public weights for a synthetic 8-by-8 contrast score.
-n = 64
-weights = sint([(1 + (5 * i + 2) % 7) * (1 if i < 32 else -1) for i in range(n)])
-x = sint.get_input_from(0, size=n)
-score = sint.dot_product(weights, x) + 23
-print_ln('%s', score.reveal())

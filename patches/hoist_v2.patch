@@ -68,6 +68,27 @@
      kernel_file_name << ".csv";
  
      return std::filesystem::path(kernel_cache.getDirname()) / kernel_file_name.str();
+@@ -524,7 +530,18 @@
+         else
+             return false;
+     };
+-    std::sort(input_names.begin(), input_names.end(), comp);
+-
++    if (name == "hoist")
++    {
++        // Only the ciphertext is a positional operand in the HOIST trace.
++        // Key and twiddle roots retain their kernel names in naming_map.
++        if (std::find(input_names.begin(), input_names.end(), "input0") == input_names.end())
++            throw std::runtime_error("HOIST kernel is missing ciphertext input0");
++        input_names = {"input0"};
++    }
++    else
++    {
++        std::sort(input_names.begin(), input_names.end(), comp);
++    }
++
+     for (auto &output : non_repeat_outputs)
+     {
 --- a/kerngen/pisa_generators/manifest.json
 +++ b/kerngen/pisa_generators/manifest.json
 @@ -11,7 +11,8 @@

@@ -23,8 +23,9 @@ CASES = [
     ('public_dot8_sparse', 1, 'public-dot-joint', 1228, PUBLIC_DOT_CONTRACT),
     ('public_score4', 1, 'public-dot-joint', 1336, PUBLIC_DOT_CONTRACT),
     ('public_score8_bias_only', 1, 'public-dot-joint', 24, PUBLIC_DOT_CONTRACT),
+    ('public_score64', 1, 'public-dot-joint', 9274, PUBLIC_DOT_CONTRACT),
 ]
-AFFINE_CASES = {'public_score4', 'public_score8_bias_only'}
+AFFINE_CASES = {'public_score4', 'public_score8_bias_only', 'public_score64'}
 
 
 def reject_source(out, label, name, contract, *, batch=1, reason=None):
@@ -91,6 +92,10 @@ def main():
                 assert verified['padding_basis_coefficients'] == witnesses * (width - 1)
                 if name == 'public_score8_bias_only':
                     assert verified['output'] == [32769]
+                if name == 'public_score64':
+                    plan = json.loads((target / 'plan.json').read_text())
+                    hoist_outputs = [len(row[4:-2]) for row in plan['rows'] if row[0] == 'hoist']
+                    assert width == 64 and hoist_outputs == [7]
                 assert cert['coefficients_checked'] == 98304 and cert['slots_checked'] == 16384
             hashes.append(manifest['source_sha256'])
             samples.append(dict(case=name, batch=batch, seed=seed, path=path, pisa=count,

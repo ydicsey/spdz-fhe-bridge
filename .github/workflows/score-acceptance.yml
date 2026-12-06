@@ -2,7 +2,10 @@ name: v4.2 score acceptance
 on:
   pull_request:
     paths:
+      - 'cases/public_score4_contrast.mpc'
       - 'cases/public_score16.mpc'
+      - 'cases/public_score32.mpc'
+      - 'cases/public_score64.mpc'
       - 'benchmarks/run_score.py'
       - 'tools/verify_score_online.py'
       - 'tools/verify.py'
@@ -36,7 +39,11 @@ jobs:
         run: time -p scripts/build.sh release
       - name: Score acceptance and paired key reuse comparison
         timeout-minutes: 35
-        run: python benchmarks/run_score.py --out results/score --compare-key-reuse
+        run: |
+          python benchmarks/run_score.py --out results/score --compare-key-reuse
+          for width in 4 32 64; do
+            python benchmarks/run_score.py --out "results/score/width-$width" --width "$width" --compare-key-reuse
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
@@ -46,6 +53,10 @@ jobs:
             results/score/samples.json
             results/score/environment.json
             results/score/usability.json
+            results/score/width-*/summary.json
+            results/score/width-*/samples.json
+            results/score/width-*/environment.json
+            results/score/width-*/usability.json
             results/score/**/manifest.json
             results/score/**/unified_manifest.json
             results/score/**/correctness_certificate.json

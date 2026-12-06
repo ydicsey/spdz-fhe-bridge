@@ -108,3 +108,24 @@ randomized ciphertexts. A deployment needs vetted parameters and sampling,
 isolated private keys, a key lifetime policy, and authorization for
 decryption. The published benchmark uses reproducible NumPy test seeds and
 synthetic data for a fixed BGV test context. [OpenFHE BGV example](https://github.com/openfheorg/openfhe-development/blob/main/src/pke/examples/simple-integers-bgvrns.cpp) · [FHE security guidelines](https://eprint.iacr.org/2024/463)
+
+## Width comparison
+
+Use `--width` to select the contrast-score fixture. The default is 16.
+The cases at widths 4, 16, 32 and 64 share the weight formula and public
+bias. Each round uses the same deterministic input vector prefix across
+widths. Key generation and request encryption streams are separated by
+width. Each width pairs the existing packed driver with the matched
+one-ciphertext-per-feature scalar control under both key policies.
+
+```bash
+for width in 4 16 32 64; do
+  python benchmarks/run_score.py --out "results/score-width-$width-NEW" --width "$width" --compare-key-reuse
+done
+```
+
+The score acceptance workflow runs all four on one CPU runner and records
+each width's independent validation, instruction counts and CPU online
+medians and ranges. Use any observed latency crossover to bracket a
+follow-up measurement for this workload and key policy. The measured
+widths describe the score family and host in the artifact.

@@ -179,15 +179,16 @@ def prepare_reused_keys(program):
     from verify import rotation_fixture, rotation_sets
 
     standard, hoisted = rotation_sets(program.plan)
+    seed = np.random.SeedSequence([REUSE_KEY_SEED, program.plan['n']])
     _, secret, memory, tw, itw, keys, hkeys = rotation_fixture(
-        REUSE_KEY_SEED, standard, hoisted, required_only=True)
+        seed, standard, hoisted, required_only=True)
     return ReusedKeys(program, secret, MappingProxyType(memory), tw, itw, keys, hkeys)
 
 
-def request_rng(seed, mode):
+def request_rng(seed, mode, width):
     # Reproducible test streams for independent requests under the reused key.
     mode_id = {'scalar-p0': 1, 'fhecc': 2}[mode]
-    return np.random.default_rng([REUSE_KEY_SEED, mode_id, seed])
+    return np.random.default_rng([REUSE_KEY_SEED, mode_id, seed, width])
 
 
 def make_fixture(program, seed, x, standard, hoisted, *, reused_keys=None):
@@ -195,11 +196,12 @@ def make_fixture(program, seed, x, standard, hoisted, *, reused_keys=None):
 
     p = program.plan
     if reused_keys is None:
+        key_seed = np.random.SeedSequence([seed, p['n']])
         rng, secret, memory, tw, itw, keys, hkeys = rotation_fixture(
-            seed, standard, hoisted, required_only=True)
+            key_seed, standard, hoisted, required_only=True)
     else:
         assert reused_keys.program is program, 'key material belongs to another program'
-        rng = request_rng(seed, program.mode)
+        rng = request_rng(seed, program.mode, p['n'])
         secret = reused_keys.secret
         memory = dict(reused_keys.memory)
         tw, itw = reused_keys.twiddle, reused_keys.inverse_twiddle

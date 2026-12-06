@@ -9,7 +9,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import compiler as linear
 from noise import pack_period
 import validate as v
-from verify_score_online import check_pair, scalar_phase, scalar_plan, scalar_reference
+from verify_score_online import (
+    check_fresh_masks, check_pair, encryption_mask_hash, request_rng, scalar_phase, scalar_plan, scalar_reference,
+)
 
 
 def test_scalar_reference_matches_modular_score_and_padding():
@@ -40,3 +42,23 @@ def test_pair_rejects_disagreement_or_incomplete_validation(field, corrupt):
     b[field] = corrupt
     with pytest.raises(AssertionError):
         check_pair([a, b])
+
+
+def test_reused_keys_encrypt_identical_plaintext_with_fresh_request_masks():
+    rng = np.random.default_rng(8110)
+    secret_poly = rng.integers(-1, 2, v.N)
+    secret = [v.ntt(secret_poly, q, g) for q, g in zip(v.QS, v.GS)]
+    plaintext = pack_period([1, 65536, 0, 3])
+    samples = []
+    for mode, seed in [('fhecc', 9400), ('fhecc', 9401), ('scalar-p0', 9400)]:
+        memory = {}
+        v.encrypt(memory, 'answer', plaintext, secret, request_rng(seed, mode))
+        np.testing.assert_array_equal(v.decrypt(memory, 'answer', secret), plaintext)
+        samples.append(dict(input_ciphertexts=1, mask_sha256=[encryption_mask_hash(memory['answer_1_0_0'])]))
+    assert check_fresh_masks(samples) == 3
+
+
+def test_reuse_rejects_a_mask_repeated_across_requests():
+    sample = dict(input_ciphertexts=1, mask_sha256=['repeated'])
+    with pytest.raises(AssertionError, match='reused encryption mask'):
+        check_fresh_masks([sample, sample])

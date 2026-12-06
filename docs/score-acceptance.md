@@ -73,4 +73,38 @@ frontend and phase qualification, but the mapped memory trace contained an
 unbound `input0` ciphertext. The driver rejected publication during its
 independent native check. The [diagnostic run](https://github.com/ydicsey/spdz-fhe-bridge/actions/runs/47478787136)
 retains the failure logs. The acceptance uses 16 features with the same
-score shape and verification gates.
+score shape and verification gates. The 64-feature case is now part of the
+Unified Driver regression after the Mapper binding repair. [ADR-004 follow-up](decisions.md#adr-004-follow-up-bind-the-hoist-ciphertext-operand)
+
+## Key reuse across requests
+
+Run both key policies on one runner and one compiled score.
+
+```bash
+python benchmarks/run_score.py --out results/score-key-reuse-NEW --compare-key-reuse
+```
+
+The fresh and reused policies alternate order across rounds. Each policy
+runs one warmup and three measured pairs on the same logical inputs. The
+reused policy prepares the synthetic secret, required evaluation keys and
+fixed context tables once per strategy. It records that setup separately.
+Each timed request re-encodes public operands, encrypts its input, writes a
+local fixture containing the evaluation keys, launches a new Modeler and
+decrypts the result. The per-request times therefore still include the
+full fixture serialization and Modeler startup.
+
+The private key stays in the benchmark process. Each prepared key state
+is bound to one program. Each new request gets a deterministic test stream
+separate from key generation and from the other strategy. The local
+verification replay reconstructs the original input without sending a
+second request to the Modeler. Across all reused-key trials the verifier
+checks an encryption-mask fingerprint for every input ciphertext and
+rejects repeats. Both policies use the same independent ciphertext,
+all-slot, padding and score checks. The summary reports fresh-key results
+at the top level and reused-key results under `key_reuse`.
+
+Within one approved BGV key domain, a key can serve multiple independently
+randomized ciphertexts. A deployment needs vetted parameters and sampling,
+isolated private keys, a key lifetime policy, and authorization for
+decryption. The published benchmark uses reproducible NumPy test seeds and
+synthetic data for a fixed BGV test context. [OpenFHE BGV example](https://github.com/openfheorg/openfhe-development/blob/main/src/pke/examples/simple-integers-bgvrns.cpp) · [FHE security guidelines](https://eprint.iacr.org/2024/463)

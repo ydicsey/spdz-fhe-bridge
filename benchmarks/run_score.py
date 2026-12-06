@@ -14,6 +14,14 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from unified_driver import PUBLIC_DOT_CONTRACT, provenance, run, sha, write_json
 
 
+SCORE_CASES = {
+    4: 'public_score4_contrast.mpc',
+    16: 'public_score16.mpc',
+    32: 'public_score32.mpc',
+    64: 'public_score64.mpc',
+}
+
+
 def run_with_diagnostics(command, log):
     try:
         run(command, ROOT, log)
@@ -28,11 +36,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--build', choices=('release', 'debug'), default='release')
+    parser.add_argument('--width', type=int, choices=SCORE_CASES, default=16,
+                        help='feature count for the matched synthetic contrast score')
     parser.add_argument('--compare-key-reuse', action='store_true',
                         help='interleave fresh-key and reused-key CPU transactions')
     args = parser.parse_args()
     out = args.out.resolve()
-    app = ROOT / 'cases/public_score16.mpc'
+    app = ROOT / 'cases' / SCORE_CASES[args.width]
     binary = ROOT / 'build' / args.build / 'bin'
     sdk = ROOT / '.deps/intel_sdk/p-isa_tools'
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
@@ -66,11 +76,11 @@ def main():
     run_with_diagnostics(compare, out / 'online.log')
     report = json.loads((out / 'comparison.json').read_text())
     assert report['status'] == 'PASS' and report['verified_trials'] == 8
-    assert report['logical_width'] == 16
+    assert report['logical_width'] == args.width
     assert report['coefficients_checked'] == 8 * 98304 and report['slots_checked'] == 8 * 16384
     if args.compare_key_reuse:
         reused = report['key_reuse']
-        assert reused['verified_trials'] == 8 and reused['distinct_encryption_masks'] == 4 * (16 + 1)
+        assert reused['verified_trials'] == 8 and reused['distinct_encryption_masks'] == 4 * (args.width + 1)
         assert reused['coefficients_checked'] == 8 * 98304 and reused['slots_checked'] == 8 * 16384
     assert provenance(args.build) == manifest['provenance'], 'native environment changed during the comparison'
     assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip() == commit

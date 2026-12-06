@@ -50,12 +50,18 @@ def test_reused_keys_encrypt_identical_plaintext_with_fresh_request_masks():
     secret = [v.ntt(secret_poly, q, g) for q, g in zip(v.QS, v.GS)]
     plaintext = pack_period([1, 65536, 0, 3])
     samples = []
-    for mode, seed in [('fhecc', 9400), ('fhecc', 9401), ('scalar-p0', 9400)]:
+    requests = (
+        ('fhecc', 9400, 16),
+        ('fhecc', 9401, 16),
+        ('scalar-p0', 9400, 16),
+        ('fhecc', 9400, 32),
+    )
+    for mode, seed, width in requests:
         memory = {}
-        v.encrypt(memory, 'answer', plaintext, secret, request_rng(seed, mode))
+        v.encrypt(memory, 'answer', plaintext, secret, request_rng(seed, mode, width))
         np.testing.assert_array_equal(v.decrypt(memory, 'answer', secret), plaintext)
         samples.append(dict(input_ciphertexts=1, mask_sha256=[encryption_mask_hash(memory['answer_1_0_0'])]))
-    assert check_fresh_masks(samples) == 3
+    assert check_fresh_masks(samples) == 4
 
 
 def test_reuse_rejects_a_mask_repeated_across_requests():

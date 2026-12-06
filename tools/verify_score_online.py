@@ -1,5 +1,6 @@
 """Paired, independently verified CPU transactions for one v4.2 score."""
 import argparse
+from collections.abc import Mapping
 from dataclasses import dataclass
 import csv
 import gc
@@ -11,6 +12,7 @@ import statistics
 import subprocess
 import tempfile
 import time
+from types import MappingProxyType
 
 import numpy as np
 
@@ -22,6 +24,7 @@ from verify_batch_online import execution_ms
 
 HEADER = ['op', 'scheme', 'n', 'key_rns', 'output', 'input0', 'input1']
 RAW_ARTIFACTS = ('plan.json', 'trace.csv', 'trace_pisa.csv', 'trace_pisa.tw.mem')
+REUSE_KEY_SEED = 9709
 
 
 def write_json(path, data):
@@ -99,6 +102,17 @@ class Program:
     hashes: dict[str, str]
 
 
+@dataclass(frozen=True)
+class ReusedKeys:
+    program: Program
+    secret: list[np.ndarray]
+    memory: Mapping[str, np.ndarray]
+    twiddle: list[np.ndarray]
+    inverse_twiddle: dict[str, list[np.ndarray]]
+    rotation_keys: dict[int, dict[str, np.ndarray]]
+    hoist_keys: dict[int, dict[str, np.ndarray]]
+
+
 def inspect_program(mode, path, plan, phase):
     assert phase['qualified']
     with (path / 'trace.csv').open(newline='') as f:
@@ -161,12 +175,35 @@ def prepare_comparison(out):
     return [scalar, packed], dict(lower_and_map_seconds=scalar_seconds, mapper_seconds=mapper_seconds)
 
 
-def make_fixture(program, seed, x, standard, hoisted):
+def prepare_reused_keys(program):
+    from verify import rotation_fixture, rotation_sets
+
+    standard, hoisted = rotation_sets(program.plan)
+    _, secret, memory, tw, itw, keys, hkeys = rotation_fixture(
+        REUSE_KEY_SEED, standard, hoisted, required_only=True)
+    return ReusedKeys(program, secret, MappingProxyType(memory), tw, itw, keys, hkeys)
+
+
+def request_rng(seed, mode):
+    # Reproducible test streams for independent requests under the reused key.
+    mode_id = {'scalar-p0': 1, 'fhecc': 2}[mode]
+    return np.random.default_rng([REUSE_KEY_SEED, mode_id, seed])
+
+
+def make_fixture(program, seed, x, standard, hoisted, *, reused_keys=None):
     from verify import rotation_fixture, store_periodic_plaintexts
 
     p = program.plan
-    rng, secret, memory, tw, itw, keys, hkeys = rotation_fixture(
-        seed, standard, hoisted, required_only=True)
+    if reused_keys is None:
+        rng, secret, memory, tw, itw, keys, hkeys = rotation_fixture(
+            seed, standard, hoisted, required_only=True)
+    else:
+        assert reused_keys.program is program, 'key material belongs to another program'
+        rng = request_rng(seed, program.mode)
+        secret = reused_keys.secret
+        memory = dict(reused_keys.memory)
+        tw, itw = reused_keys.twiddle, reused_keys.inverse_twiddle
+        keys, hkeys = reused_keys.rotation_keys, reused_keys.hoist_keys
     store_periodic_plaintexts(p, memory)
     for name, residue in p.get('scalar_plaintexts', {}).items():
         weight = residue if residue <= v.T // 2 else residue - v.T
@@ -200,16 +237,19 @@ def read_output(path, stores):
     return values
 
 
-def trial(program, binary, seed, x, round_index, warmup):
+def trial(program, binary, seed, x, round_index, warmup, *, reused_keys=None):
     from verify import periodic_ring_reference, rotation_sets
 
     plan = program.plan
     standard, hoisted = rotation_sets(plan)
+    policy = 'fresh' if reused_keys is None else 'reused'
+    log_prefix = 'modeler' if policy == 'fresh' else 'modeler-reused'
     with tempfile.TemporaryDirectory(prefix='score-fixture-') as temp:
         fixture, output = Path(temp) / 'input.json', Path(temp) / 'output.csv'
-        log = program.directory / f'modeler-round{round_index}.log'
+        log = program.directory / f'{log_prefix}-round{round_index}.log'
         begin = time.monotonic()
-        secret, memory, tw, itw, keys, hkeys, setup_end = make_fixture(program, seed, x, standard, hoisted)
+        secret, memory, tw, itw, keys, hkeys, setup_end = make_fixture(
+            program, seed, x, standard, hoisted, reused_keys=reused_keys)
         encrypt_end = time.monotonic()
         assert program.loads <= memory.keys()
         fixture_sha = encode_fixture(fixture, memory, tw, itw)
@@ -237,7 +277,8 @@ def trial(program, binary, seed, x, round_index, warmup):
         log.write_text(proc.stdout + proc.stderr)
 
         # Recreate the input-only transport and check native results after timing.
-        other_secret, memory, tw, itw, keys, hkeys, _ = make_fixture(program, seed, x, standard, hoisted)
+        other_secret, memory, tw, itw, keys, hkeys, _ = make_fixture(
+            program, seed, x, standard, hoisted, reused_keys=reused_keys)
         assert all(np.array_equal(a, b) for a, b in zip(secret, other_secret))
         assert encode_fixture(Path(temp) / 'replay.json', memory, tw, itw) == fixture_sha
         if program.mode == 'fhecc':
@@ -252,19 +293,43 @@ def trial(program, binary, seed, x, round_index, warmup):
         np.testing.assert_array_equal(slots, pack_period([correct] + [0] * (plan['n'] - 1)))
         assert score == correct
         output_sha = file_sha256(output)
+        input_tags = plan.get('inputs', ['ctin'])
+        if reused_keys is not None:
+            # One c1 unit per input ciphertext detects a repeated encryption mask.
+            masks = [encryption_mask_hash(memory[f'{tag}_1_0_0']) for tag in input_tags]
         validation_end = time.monotonic()
-    return dict(validation='PASS', mode=program.mode, round=round_index, warmup=warmup, seed=seed,
-                input_sha256=hashlib.sha256(x.astype('<i8').tobytes()).hexdigest(),
-                score=score, pisa=plan['estimated_pisa'], fixture_bytes=fixture_bytes,
-                fixture_sha256=fixture_sha, output_sha256=output_sha, server_expected_outputs=0,
-                logical_outputs_checked=1, coefficients_checked=sum(len(a) for a in expected.values()),
-                slots_checked=len(slots), input_ciphertexts=len(plan.get('inputs', ['ctin'])),
-                ordinary_rotation_keys=len(standard), inverse_hoist_keys=len(hoisted),
-                cpu_online_seconds=end-begin, key_and_public_setup_seconds=setup_end-begin,
-                encryption_seconds=encrypt_end-setup_end, serialization_seconds=modeler_start-encrypt_end,
-                modeler_wall_seconds=modeler_end-modeler_start, modeler_execution_ms=execution_ms(proc.stdout),
-                output_read_seconds=read_end-modeler_end, decode_seconds=end-read_end,
-                independent_validation_seconds=validation_end-end)
+    sample = dict(
+        validation='PASS', mode=program.mode, round=round_index, warmup=warmup, seed=seed,
+        key_policy=policy, input_sha256=hashlib.sha256(x.astype('<i8').tobytes()).hexdigest(),
+        score=score, pisa=plan['estimated_pisa'], fixture_bytes=fixture_bytes,
+        fixture_sha256=fixture_sha, output_sha256=output_sha, server_expected_outputs=0,
+        logical_outputs_checked=1, coefficients_checked=sum(len(a) for a in expected.values()),
+        slots_checked=len(slots), input_ciphertexts=len(input_tags),
+        ordinary_rotation_keys=len(standard), inverse_hoist_keys=len(hoisted),
+        cpu_online_seconds=end-begin, key_and_public_setup_seconds=setup_end-begin,
+        encryption_seconds=encrypt_end-setup_end, serialization_seconds=modeler_start-encrypt_end,
+        modeler_wall_seconds=modeler_end-modeler_start, modeler_execution_ms=execution_ms(proc.stdout),
+        output_read_seconds=read_end-modeler_end, decode_seconds=end-read_end,
+        independent_validation_seconds=validation_end-end,
+    )
+    if reused_keys is not None:
+        sample['mask_sha256'] = masks
+    return sample
+
+
+def encryption_mask_hash(coefficients):
+    return hashlib.sha256(coefficients.astype('<u8', copy=False).tobytes()).hexdigest()
+
+
+def check_fresh_masks(samples):
+    seen = set()
+    for sample in samples:
+        masks = set(sample['mask_sha256'])
+        assert len(masks) == len(sample['mask_sha256']) == sample['input_ciphertexts'], (
+            'invalid input mask count')
+        assert seen.isdisjoint(masks), 'reused encryption mask across requests'
+        seen.update(masks)
+    return len(seen)
 
 
 def check_pair(samples):
@@ -299,29 +364,62 @@ def main():
     a.add_argument('native_bin', type=Path)
     a.add_argument('sdk_tools', type=Path)
     a.add_argument('out', type=Path)
+    a.add_argument('--compare-key-reuse', action='store_true',
+                   help='also benchmark a single in-memory test key context per mode')
     args = a.parse_args()
     out = args.out.resolve()
     programs, compile_times = prepare_comparison(out)
     width = programs[0].plan['n']
+    reused_keys = {}
+    key_setup_seconds = {}
+    if args.compare_key_reuse:
+        for program in programs:
+            start = time.monotonic()
+            reused_keys[program.mode] = prepare_reused_keys(program)
+            key_setup_seconds[program.mode] = time.monotonic() - start
+    policies = ('fresh', 'reused') if args.compare_key_reuse else ('fresh',)
+    binary = args.native_bin.resolve() / 'functional_modeler'
     samples = []
     for round_index in range(4):
         seed = 9400 + round_index
         x = np.random.default_rng(seed + 9900).integers(-128, 128, width)
         order = programs if round_index % 2 == 0 else programs[::-1]
-        pair = [trial(p, args.native_bin.resolve() / 'functional_modeler', seed, x, round_index,
-                      warmup=round_index == 0) for p in order]
-        check_pair(pair)
-        samples.extend(pair)
+        policy_order = policies if round_index % 2 == 0 else policies[::-1]
+        round_samples = []
+        for policy in policy_order:
+            material = reused_keys if policy == 'reused' else {}
+            pair = [trial(p, binary, seed, x, round_index, warmup=round_index == 0,
+                          reused_keys=material.get(p.mode)) for p in order]
+            check_pair(pair)
+            round_samples.extend(pair)
+        for name in ('input_sha256', 'score'):
+            assert len({s[name] for s in round_samples}) == 1, f'key policies differ in {name}'
+        samples.extend(round_samples)
         write_json(out / 'samples.json', samples)
         print(f'round {round_index} seed {seed} passed', flush=True)
     for p in programs:
         assert all(file_sha256(p.directory / f) == h for f, h in p.hashes.items())
-    modes, ratio = summarize(samples)
+    fresh = [s for s in samples if s['key_policy'] == 'fresh']
+    modes, ratio = summarize(fresh)
     summary = dict(status='PASS', batch=1, logical_width=width, measured_per_mode=3, warmups_per_mode=1,
-                   verified_trials=len(samples), coefficients_checked=sum(s['coefficients_checked'] for s in samples),
-                   slots_checked=sum(s['slots_checked'] for s in samples), modes=modes, scalar_compile=compile_times,
+                   verified_trials=len(fresh), coefficients_checked=sum(s['coefficients_checked'] for s in fresh),
+                   slots_checked=sum(s['slots_checked'] for s in fresh), modes=modes, scalar_compile=compile_times,
                    scalar_p0_over_fhecc_cpu_online=ratio, cpu_online_100x_observed=ratio >= 100,
                    scope='CPU local-file score transaction; compile and independent checks measured separately')
+    if args.compare_key_reuse:
+        reused = [s for s in samples if s['key_policy'] == 'reused']
+        unique_masks = check_fresh_masks(reused)
+        reused_modes, reused_ratio = summarize(reused)
+        summary['key_reuse'] = dict(
+            key_setup_seconds=key_setup_seconds, modes=reused_modes,
+            scalar_p0_over_fhecc_cpu_online=reused_ratio,
+            cpu_online_100x_observed=reused_ratio >= 100,
+            verified_trials=len(reused), distinct_encryption_masks=unique_masks,
+            coefficients_checked=sum(s['coefficients_checked'] for s in reused),
+            slots_checked=sum(s['slots_checked'] for s in reused),
+            scope='reuse one synthetic key and context per mode; '
+                  're-encode public operands and serialize evaluation keys on every request',
+        )
     write_json(out / 'comparison.json', summary)
 
 

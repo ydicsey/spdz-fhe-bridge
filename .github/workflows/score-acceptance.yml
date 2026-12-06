@@ -1,0 +1,56 @@
+name: v4.2 score acceptance
+on:
+  pull_request:
+    paths:
+      - 'cases/public_score16.mpc'
+      - 'benchmarks/run_score.py'
+      - 'tools/verify_score_online.py'
+      - 'tools/verify.py'
+      - 'tools/test_native.py'
+      - '.github/workflows/score-acceptance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  score:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13.5'
+          cache: pip
+      - name: Ensure native build dependencies
+        timeout-minutes: 5
+        run: bash scripts/ci_native_dependencies.sh
+      - name: Install locked Python dependencies
+        run: time -p python -m pip install -r requirements.txt
+      - name: Bootstrap pinned upstreams
+        timeout-minutes: 10
+        run: time -p python scripts/bootstrap.py
+      - name: Native release build
+        timeout-minutes: 20
+        run: time -p scripts/build.sh release
+      - name: Score acceptance and paired key reuse comparison
+        timeout-minutes: 35
+        run: python benchmarks/run_score.py --out results/score --compare-key-reuse
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: score-acceptance-${{ github.sha }}
+          path: |
+            results/score/summary.json
+            results/score/samples.json
+            results/score/environment.json
+            results/score/usability.json
+            results/score/**/manifest.json
+            results/score/**/unified_manifest.json
+            results/score/**/correctness_certificate.json
+            results/score/**/decision.json
+            results/score/**/*.log
+          include-hidden-files: true
+          retention-days: 30
+          if-no-files-found: warn

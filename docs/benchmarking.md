@@ -54,3 +54,7 @@ Compare equivalent applications (public matvec, linear chain, dot product, quadr
 | Correctness and performance | Apply existing independent correctness gates and matched timing protocol; report throughput, latency and scope separately. |
 
 Record tool versions, source/config hashes, task definitions, raw observations and limitations. Do not infer developer time from source lines or P-ISA counts. A simple unified CLI and automated strategy selection are goals, not current acceptance claims. Report partial and failed tasks explicitly; never weaken cryptographic or correctness constraints to improve usability metrics.
+
+The [v4.2 score acceptance](score-acceptance.md) supplies one reproducible
+application workflow, first verified artifact time and a paired CPU online
+comparison against a matched scalar P0 control.

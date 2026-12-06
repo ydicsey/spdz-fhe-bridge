@@ -47,6 +47,25 @@ def test_native_bad():
     for name,args in tests.items():
         d=p/name;d.mkdir(exist_ok=True);(d/'trace.csv').write_text('op,scheme,n,key_rns,output,input0,input1\nhoist,BGV,16384,4,'+args+'\n')
         r=subprocess.run([str(B/'program_mapper'),'--kernlib','CSV','trace.csv',str(S/'kerngen/kerngen.py')],cwd=d,capture_output=True,text=True,timeout=20);(d/'reject.log').write_text(r.stdout+r.stderr);assert r.returncode!=0 and not (d/'trace_pisa.csv').exists();out.append(dict(case=name,returncode=r.returncode))
+
+    missing_input = p / 'missing_input0'
+    missing_input.mkdir()
+    (missing_input / 'trace.csv').write_text(
+        'op,scheme,n,key_rns,output,input0,input1\n'
+        'hoist,BGV,16384,4,ct0-2-3,ct1-2-3,ctin-2-3,5;25\n')
+    kernel = missing_input / 'kerngen'
+    kernel.write_text(
+        '#!/bin/sh\n'
+        "printf '%s\\n' '14, add, output0_0_0_0, aux_0_0_0, aux_0_0_1, 0' "
+        "'14, add, output1_0_0_0, aux_0_0_0, aux_0_0_1, 0'\n")
+    kernel.chmod(0o755)
+    result = subprocess.run([str(B / 'program_mapper'), '--kernlib', 'CSV', 'trace.csv', str(kernel)],
+                            cwd=missing_input, capture_output=True, text=True, timeout=20)
+    log = result.stdout + result.stderr
+    (missing_input / 'reject.log').write_text(log)
+    assert result.returncode != 0 and 'HOIST kernel is missing ciphertext input0' in log, log
+    assert not (missing_input / 'trace_pisa.csv').exists()
+    out.append(dict(case='missing_input0', returncode=result.returncode))
     return out
 
 def test_cache_keys():
